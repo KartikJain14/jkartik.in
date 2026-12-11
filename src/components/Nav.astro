@@ -3,13 +3,13 @@ interface Props { active?: string }
 const { active } = Astro.props;
 
 const links = [
-  { href: '/resume/', label: 'Résumé', key: 'resume' },
   { href: '/hire/', label: 'Hire', key: 'hire' },
-  { href: 'https://github.com/KartikJain14', label: 'GitHub' },
-  { href: 'https://www.linkedin.com/in/kartikjain1410/', label: 'LinkedIn' },
-  { href: 'mailto:contact@jkartik.in', label: 'Email' },
+  { href: '/resume/', label: 'Résumé', key: 'resume' },
   { href: '/blog/', label: 'Blog', key: 'blog' },
   { href: '/projects/', label: 'Projects', key: 'projects' },
+  { href: 'mailto:contact@jkartik.in', label: 'Email' },
+  { href: 'https://www.linkedin.com/in/kartikjain1410/', label: 'LinkedIn' },
+  { href: 'https://github.com/KartikJain14', label: 'GitHub' },
 ];
 ---
 <nav>
@@ -17,7 +17,7 @@ const links = [
     <a class="wordmark" href="/">Kartik Jain</a>
     <div class="nav-links">
       {links.map((l) => (
-        <a href={l.href} class={l.key && active === l.key ? 'here' : undefined}>{l.label}</a>
+        <a href={l.href} class:list={{ 'nav-hire': l.key === 'hire', here: l.key && active === l.key }}>{l.label}</a>
       ))}
     </div>
 
