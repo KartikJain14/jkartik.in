@@ -118,6 +118,8 @@ The theme was architects in the AI era, and we used AI throughout. The productio
 
 I think that condition is why this format makes sense now. Generating a long architecture document costs almost nothing today. Standing in front of experienced engineers and explaining why you *didn't* use Kafka still takes knowing the answer. The microservices version came easily. Throwing most of it away was the actual work.
 
+That matches a wider pattern with [AI in web development](https://weareheylo.studio/latest/ai-in-web-development): models speed up the first draft, but architecture calls and trade-offs still have to stay human.
+
 ## Why I'd pick this over a normal hackathon
 
 I still like building things overnight, and I've judged and mentored at those hackathons too. But this one was better in ways I keep thinking about:
