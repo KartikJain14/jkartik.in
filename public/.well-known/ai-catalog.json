@@ -1,0 +1,50 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "Kartik Jain",
+    "identifier": "https://jkartik.in/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:jkartik.in:portfolio-search:api",
+      "displayName": "Portfolio Search API",
+      "description": "OpenAPI description of the public portfolio search API.",
+      "type": "application/json",
+      "url": "https://jkartik.in/openapi.json",
+      "representativeQueries": [
+        "Find posts by Kartik Jain about storage engines",
+        "Search for backend projects in Kartik Jain’s portfolio"
+      ]
+    },
+    {
+      "identifier": "urn:air:jkartik.in:portfolio:mcp",
+      "displayName": "Portfolio MCP Server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://jkartik.in/mcp/server-card",
+      "representativeQueries": [
+        "Search Kartik Jain’s portfolio for developer projects",
+        "Read Kartik Jain’s freelance services page"
+      ]
+    },
+    {
+      "identifier": "urn:air:jkartik.in:portfolio:a2a",
+      "displayName": "Portfolio A2A Agent",
+      "type": "application/a2a-agent-card+json",
+      "url": "https://jkartik.in/.well-known/agent-card.json",
+      "representativeQueries": [
+        "Find Kartik Jain’s articles on backend engineering",
+        "What public projects mention community infrastructure?"
+      ]
+    },
+    {
+      "identifier": "urn:air:jkartik.in:portfolio-research:skill",
+      "displayName": "Portfolio Research Skill",
+      "type": "text/markdown",
+      "url": "https://jkartik.in/.well-known/agent-skills/portfolio-research/SKILL.md",
+      "representativeQueries": [
+        "Find official sources for Kartik Jain’s projects and experience",
+        "Locate Kartik Jain’s résumé and freelance contact details"
+      ]
+    }
+  ]
+}

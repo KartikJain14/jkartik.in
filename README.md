@@ -117,8 +117,9 @@ The résumé served at `/Kartik_Resume.pdf` is a **committed file** — the buil
 
 ## Docker
 
-One multi-stage image builds the site, then ships only nginx + the static `dist/`
-(~97 MB, no app server — consistent with the site being 100% static).
+One multi-stage image builds the site. Nginx serves the static pages and assets, and
+forwards agent search, Markdown requests, MCP, and A2A to a loopback Node process.
+The Node process uses an index built from the public HTML pages in the sitemap.
 
 ```bash
 docker compose up --build      # → http://localhost:8080
@@ -131,6 +132,13 @@ docker run -p 8080:80 jkartik-in
   runs `npm run build`, then is discarded.
 - `.git` is intentionally **kept** out of `.dockerignore` — the sitemap's `lastmod` values
   come from each file's last commit, so the build needs history.
+
+Use the Docker preview to check discovery headers and agent endpoints.
+
+```bash
+curl -i -H 'Accept: text/markdown' http://localhost:8080/
+curl -i 'http://localhost:8080/.well-known/search?q=backend'
+```
 
 ## Deploy (GHCR + Watchtower on your Ubuntu server)
 

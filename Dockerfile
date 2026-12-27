@@ -16,10 +16,19 @@ RUN npm ci
 
 # the rest (including .git, for accurate sitemap dates) + build
 COPY . .
-RUN npm run build && npm run check:seo
+RUN npm run build && npm run check:seo \
+    && mv dist/.agent-content/index.json /app/agent-index.json \
+    && rmdir dist/.agent-content
 
-# ---- runtime stage: nginx serving the static output (no app server) ----
+# ---- runtime stage: nginx serves static files and proxies the public agent endpoints ----
 FROM nginx:alpine AS runtime
+RUN apk add --no-cache nodejs
+WORKDIR /app
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/agent-server.mjs docker/agent-protocols.mjs ./docker/
+COPY src/lib/agent-search.mjs ./src/lib/
+COPY --from=build /app/agent-index.json ./agent-index.json
 COPY --from=build /app/dist /usr/share/nginx/html
+ENV PORTFOLIO_AGENT_INDEX=/app/agent-index.json
 EXPOSE 80
+CMD ["node", "docker/agent-server.mjs", "--with-nginx"]

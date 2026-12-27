@@ -5,86 +5,41 @@
 
 User-agent: *
 Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 # --- Search engines ---
 User-agent: Googlebot
-Allow: /
-
 User-agent: Bingbot
-Allow: /
-
 User-agent: DuckDuckBot
-Allow: /
-
 User-agent: Applebot
-Allow: /
-
 User-agent: YandexBot
-Allow: /
-
 # --- OpenAI (ChatGPT search + browsing + training) ---
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
 User-agent: GPTBot
-Allow: /
-
 # --- Anthropic (Claude search + browsing + training) ---
 User-agent: Claude-SearchBot
-Allow: /
-
 User-agent: Claude-User
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
 User-agent: Claude-Web
-Allow: /
-
 User-agent: anthropic-ai
-Allow: /
-
 # --- Perplexity ---
 User-agent: PerplexityBot
-Allow: /
-
 User-agent: Perplexity-User
-Allow: /
-
 # --- Google Gemini / Apple Intelligence (training opt-in tokens) ---
 User-agent: Google-Extended
-Allow: /
-
 User-agent: Applebot-Extended
-Allow: /
-
 # --- Other AI assistants and datasets ---
 User-agent: DuckAssistBot
-Allow: /
-
 User-agent: MistralAI-User
-Allow: /
-
 User-agent: meta-externalagent
-Allow: /
-
 User-agent: Amazonbot
-Allow: /
-
 User-agent: cohere-ai
-Allow: /
-
 User-agent: YouBot
-Allow: /
-
 User-agent: CCBot
-Allow: /
-
 User-agent: Bytespider
 Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: https://jkartik.in/sitemap.xml
+Agentmap: https://jkartik.in/.well-known/ai-catalog.json

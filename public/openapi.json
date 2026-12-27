@@ -1,0 +1,92 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kartik Jain Portfolio Search",
+    "description": "Search the published portfolio, including projects, research, articles, résumé pages, and freelance services.",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "https://jkartik.in" }],
+  "externalDocs": {
+    "description": "Portfolio Search API guide",
+    "url": "https://jkartik.in/.well-known/search-docs.md"
+  },
+  "paths": {
+    "/.well-known/search": {
+      "get": {
+        "operationId": "searchPortfolio",
+        "summary": "Search the public portfolio",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Search terms. Omit this parameter or pass an empty value for a list of starting pages. Supply at most one value.",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 200 },
+            "example": "storage engine"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results, an empty result set, or a list of starting pages.",
+            "content": {
+              "text/markdown": { "schema": { "type": "string" } },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["results"],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["title", "url", "description"],
+                        "properties": {
+                          "title": { "type": "string" },
+                          "url": { "type": "string", "format": "uri" },
+                          "description": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query exceeds the length limit or the q parameter appears more than once.",
+            "content": {
+              "text/markdown": { "schema": { "type": "string" } },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "getPortfolioApiHealth",
+        "summary": "Check search API availability",
+        "responses": {
+          "200": {
+            "description": "The search service is available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": { "status": { "const": "ok" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

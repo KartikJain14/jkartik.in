@@ -1,0 +1,20 @@
+{
+  "protocol_version": "1.0",
+  "organization": {
+    "name": "Kartik Jain",
+    "domain": "jkartik.in"
+  },
+  "apis": [
+    {
+      "type": "openapi",
+      "url": "https://jkartik.in/openapi.json",
+      "description": "Search Kartik Jain’s public portfolio, projects, research, and writing."
+    },
+    {
+      "type": "mcp",
+      "url": "https://jkartik.in/mcp",
+      "description": "Search the public portfolio and retrieve public page content."
+    }
+  ],
+  "web": {}
+}

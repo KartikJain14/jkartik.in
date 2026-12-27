@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { DEFAULT_OG, NAME, website, personCompact } from '../lib/seo';
 import { imageSize, imageType } from '../lib/image-size';
+import { agentSearchMetadata } from '../lib/agent-search.mjs';
 
 interface Props {
   title: string;
@@ -53,6 +54,7 @@ const clamp = (s: string, n = 155) => {
   return cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:—–-]+$/, '') + '…';
 };
 const metaDescription = clamp(description);
+const agentSearch = agentSearchMetadata(Astro.site);
 
 const imageUrl = new URL(image, Astro.site).href;
 const isDefaultImage = image === DEFAULT_OG.src;
@@ -79,8 +81,10 @@ const siteGraph = {
   <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
   <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)" />
+  {Object.entries(agentSearch).map(([name, content]) => <meta name={`agent:${name}`} content={content} />)}
 
   <link rel="canonical" href={canonical} />
+  <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
   <link rel="alternate" type="application/rss+xml" title="Kartik Jain — Writing" href="/rss.xml" />
   <link rel="alternate" type="text/plain" title="Kartik Jain — profile for AI assistants" href="/llms.txt" />
   <link rel="author" type="text/plain" href="/humans.txt" />
@@ -151,6 +155,10 @@ const siteGraph = {
   <slot />
 
   <Footer />
+
+  <script>
+    import '../lib/portfolio-webmcp';
+  </script>
 
   <script is:inline>
     (function () {

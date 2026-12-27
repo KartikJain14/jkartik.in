@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/build-agent-content.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "preview": "astro preview",
@@ -18,6 +18,7 @@
     "marked": "^18.0.7"
   },
   "devDependencies": {
-    "@types/node": "^26.1.2"
+    "@types/node": "^26.1.2",
+    "parse5": "^7.3.0"
   }
 }
