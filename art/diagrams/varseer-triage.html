@@ -1,0 +1,47 @@
+<meta name="phone">
+<style>
+  h1 { text-wrap: balance; }
+  .top { display: grid; grid-template-columns: 170px 270px 1fr; margin-top: 32px; }
+  .n { display: grid; grid-template-columns: 30px auto 1fr; align-items: center; font-size: 20px; line-height: 1.2; }
+  .n .num { font-size: 44px; margin-right: 14px; }
+  .words { display: grid; align-content: space-between; height: 128px; }
+  .words .num { min-width: 56px; }
+  .ink { padding: 15px 20px 14px; height: 128px; display: grid; grid-template-columns: auto 1fr; gap: 0 20px; align-items: center; font-size: 19px; line-height: 1.28; }
+  .ink .num { font-size: 44px; }
+  .ink.only-m { display: none; }
+  .rest { display: flex; gap: 44px; margin: 40px 0 14px; }
+  @media (max-width: 640px) {
+    .top { grid-template-columns: 104px 1fr; margin-top: 20px; } .words { height: 77px; }
+    .n { font-size: 17px; grid-template-columns: 26px auto 1fr; } .n .num { font-size: 33px; margin-right: 10px; } .words .num { min-width: 42px; }
+    .rest { display: block; margin: 26px 0 12px; } .rest .n + .n { margin-top: 10px; }
+    .rest .num { min-width: 42px; }
+    .ink.only-m { display: grid; } .ink { height: auto; font-size: 16.5px; padding: 14px 14px 13px; margin-top: 22px; gap: 0 14px; } .ink .num { font-size: 33px; }
+  }
+</style>
+<main>
+  <h1>What the LLM did with 1,470 shortlisted functions</h1>
+  <p class="sub">49 families, the top 30 of each. One square is one function.</p>
+  <div class="top">
+    <svg class="only-w flagged" data-cols="10" data-pitch="14.32" width="143" height="129"></svg><svg class="only-m flagged" data-cols="10" data-pitch="8.62" width="86" height="78"></svg>
+    <div class="words"><div class="n"><i data-k="hit"></i><span class="num">9</span><span>flagged, <br class="only-w">real variants</span></div><div class="n"><i data-k="wrong"></i><span class="num">81</span><span>flagged, <br class="only-w">not variants</span></div></div>
+    <div class="ink only-w"><span class="num">5.4×</span><span>denser in real variants: 10.0% of what it flagged (precision), against 1.8% of the whole shortlist (the base rate).</span></div>
+  </div>
+  <div class="rest"><div class="n"><i data-k="miss"></i><span class="num">18</span><span>real variants missed, of the <br>27 that made the shortlist</span></div><div class="n"><i data-k="quiet"></i><span class="num">1,362</span><span>left alone,<br>correctly</span></div></div>
+  <svg class="only-w others" data-cols="69" data-pitch="14.32" width="988" height="287"></svg><svg class="only-m others" data-cols="46" data-pitch="8.62" width="396" height="259"></svg>
+  <div class="ink only-m"><span class="num">5.4×</span><span>denser in real variants: 10.0% of what it flagged (precision), against 1.8% of the whole shortlist (the base rate).</span></div>
+</main>
+<script>
+  const ink = '#14161c';
+  const square = (kind, x, y, s, l) => kind === 'hit' ? `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${ink}"/>`
+    : kind === 'quiet' ? `<rect x="${x + s / 3}" y="${y + s / 3}" width="${s / 3}" height="${s / 3}" fill="${ink}"/>`
+    : `<path d="M${x + l / 2} ${y + l / 2}h${s - l}v${s - l}h${l - s}z${kind === 'wrong' ? `M${x + l / 2} ${y + s - l / 2}l${s - l} ${l - s}` : ''}" fill="none" stroke="${ink}" stroke-width="${l}"/>`;
+  const fill = (sel, kinds) => document.querySelectorAll(sel).forEach((svg) => {
+    const cols = +svg.dataset.cols, pitch = +svg.dataset.pitch, big = pitch > 10, s = big ? 12 : 7, l = big ? 2 : 4 / 3, grain = big ? 2 : 3, snap = (v) => Math.round(v * grain) / grain;
+    const list = kinds.flatMap(([k, n]) => Array(n).fill(k));
+    const at = (i) => sel === '.flagged' ? [Math.floor(i / 9), i % 9] : [i % cols, Math.floor(i / cols)];
+    svg.innerHTML = list.map((k, i) => square(k, ...at(i).map((n) => snap(n * pitch)), s, l)).join('');
+  });
+  // the flagged stand in columns of nine: one column in ten is real
+  fill('.flagged', [['hit', 9], ['wrong', 81]]); fill('.others', [['miss', 18], ['quiet', 1362]]);
+  document.querySelectorAll('i[data-k]').forEach((i) => { i.innerHTML = `<svg width="18" height="18">${square(i.dataset.k, 0, 0, 18, 2)}</svg>`; });
+</script>

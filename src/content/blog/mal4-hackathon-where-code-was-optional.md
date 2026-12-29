@@ -1,29 +1,29 @@
 ---
-title: "Clinic booking system design: PostgreSQL locks and ADRs at MAL 4"
-description: "How our three-person team designed a clinic appointment prototype at MAL 4 using PostgreSQL row locks, a partial unique index, idempotency keys and 19 ADRs."
-seoDescription: "Clinic appointment system design at MAL 4: PostgreSQL row locks, a partial unique index, idempotent retries and architecture decision records."
+title: "We won a hackathon where the code was optional"
+short: "MAL 4"
+description: "MAL 4 scored architecture instead of demos. How three of us won it with a clinic booking design, and why most of our first idea didn't survive the day."
+seoDescription: "How we won MAL 4, a hackathon that scored architecture: a clinic booking design, 19 decision records, and a Postgres rule that stops double booking."
 date: 2026-11-02
 updated: 2026-11-13
-socialImage: "/blog/mal4-race.png"
 tag: "System design"
 cover: "/blog/mal4-cover.jpg"
 ---
 
-**A clinic booking system can prevent double booking by serializing confirmations with PostgreSQL row locks and enforcing one confirmed appointment per slot with a partial unique index.** Idempotency keys handle retries when a phone loses the response after a successful request. These became central decisions in our MAL 4 architecture and prototype.
+Most hackathons I've been to reward whatever looks best at the end. You build fast, you hide the rough parts, and you hope nobody clicks the wrong button while the judges are watching.
 
-[Manan Gandhi](https://manan.cloud), [Naitik Lodha](https://naitiklodha.in) and I entered as a team of three and won first prize. MAL 4, held at Paytm Mumbai on 1 November 2026, judged architecture with working code optional. We produced a brief, high-level and low-level designs, 19 architecture decision records, and a React Native prototype.
+MAL 4 was the opposite. Working code was optional, and a login screen earned you nothing. What got scored was whether you could explain your system and defend it: what it promises, what happens when it breaks, and what you'd change when the requirements move.
 
-This is a hackathon case study, not a production deployment. It explains why we replaced our initial microservice design with a modular API, how the booking invariant is enforced, and what the failure walkthroughs revealed.
+[Manan Gandhi](https://manan.cloud), [Naitik Lodha](https://naitiklodha.in) and I won first prize, and ₹20,000 with it. The cash was nice. But I came away thinking I'd learnt things I might not have picked up in five years at a normal job. This is what the day was, how our first design lost to our own notes, and the one database rule we ended up trusting most.
 
-## What did the MAL 4 architecture hackathon require?
+## What MAL 4 was
 
 [Mobile Architecture Lab](https://mobilearchitecturelab.com/) is a Mumbai engineering lab for senior mobile engineers. [MAL 4](https://mobilearchitecturelab.com/mal4) was its one-day hackathon, held on 1 November at Paytm in Mumbai from 10 to 6, with the theme "Architects in AI Era" and support from Measure, Google for Developers, Paytm and Ocean AI. Teams were up to three people, and the room had working professionals and experts as well as students like us.
 
 Each team drew one of four domains at random: fintech, healthtech, proptech or martech. We got healthtech, which meant appointment coordination. Patients request slots, clinics confirm or decline them, and two business rules hold it together: a confirmed slot can't go to two patients, and a cancellation has to update availability consistently.
 
-That's a small product. Which was the point: the event's line was to build something "small enough to finish—and thoughtful enough to defend."
+That's a small product, and it was meant to be. The event's line was to build something "small enough to finish—and thoughtful enough to defend."
 
-## How was architecture evaluated at MAL 4?
+## How it was different
 
 | | A typical hackathon | MAL 4 |
 |---|---|---|
@@ -38,7 +38,7 @@ The rubric made the priorities obvious. **60% of the score was architecture**: p
 
 Judges also checked that your diagrams, decision records and walkthroughs agreed with each other. So you can't just paste in a clever diagram you don't believe in.
 
-## What is an architecture decision record (ADR)?
+## I didn't know what an ADR was
 
 I walked in with no idea what an Architecture Decision Record was. The briefing at the start explained it well enough that we could use it straight away, and it's the thing I'm taking with me.
 
@@ -50,9 +50,9 @@ An ADR is a short record of one decision: the context, the alternatives you cons
 >
 > **Reconsider when:** Measured lock contention on Postgres limits throughput after query and transaction tuning.
 
-That last line is what changed how I think about this. A decision isn't permanent, and it isn't a matter of taste either. It comes with the evidence that would overturn it.
+That last line changed how I think about this. Every decision comes with the evidence that would overturn it.
 
-## Why did we replace microservices with a modular API?
+## Our first design lost to our own ADRs
 
 We started with the design you draw when you want to impress someone: nine microservices on Kubernetes, a Redis lock per slot with fencing tokens, Kafka for events, ClickHouse for the audit log. It's all in the [production design](https://github.com/KartikJain14/mal-hackathon/blob/main/docs/architecture/production-design.md), and it does look serious.
 
@@ -69,7 +69,7 @@ All of those tools are good, and none of them was earning its place yet. Every r
 
 If a normal hackathon had given me that same problem, I'd have built the microservices and been proud of them.
 
-## How do PostgreSQL locks and a partial unique index prevent double booking?
+## One rule, enforced by the database
 
 The most useful moment came early. Pending requests don't hold a slot, so any number of patients can ask for the same one. That moves the race: it doesn't happen when a patient taps Request, it happens when clinic staff tap Confirm.
 
@@ -94,7 +94,7 @@ CREATE UNIQUE INDEX one_confirmation
 
 It's a *partial* index so a cancelled appointment doesn't block the slot from being booked again. A row lock and one index ended up doing the job I'd assumed needed Redis.
 
-## How do idempotency keys handle booking retries?
+## The walkthroughs are where it got real
 
 Every team had to walk through three things: the core journey, a failure, and a requirement change. These were the best part of the format, because you can't bluff them.
 
@@ -104,7 +104,7 @@ Every team had to walk through three things: the core journey, a failure, and a 
 
 Pointing at the exact records a change touches, and the ones it doesn't, is a very different experience from going quiet and thinking about your codebase.
 
-## What did the booking prototype actually verify?
+## We built a prototype too
 
 Code was optional, but a prototype earned extra credit, so we built one: a React Native and Expo app for patients, hospitals and doctors, an Express and TypeScript API, PostgreSQL, and the Measure SDK. After the event we checked it against the documents. We fired 2, 50 and then 200 simultaneous confirms at one slot, and each time exactly one was confirmed.
 
@@ -112,7 +112,7 @@ We also wrote down everything else that check found, because the rules told us n
 
 It also found a real bug: a doctor can complete a visit that's still in the future, which reopens its slot, and then a second patient can be confirmed on it. Our own invariant query is what caught it. That's all in the [as-built record](https://github.com/KartikJain14/mal-hackathon/blob/main/docs/architecture/as-built.md), and I trust the project more because that page exists.
 
-## How did we use AI in the architecture process?
+## Where AI fit in
 
 The theme was architects in the AI era, and we used AI throughout. The production design started as an AI draft from our answers to scoping questions, and it helped with the other documents and the prototype too. The rules allowed all of it, with one condition: your team has to understand and defend everything you submit.
 

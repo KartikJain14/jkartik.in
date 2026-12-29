@@ -1,8 +1,8 @@
 ---
 title: "Certificate portal"
-description: "A tool that batch-generates and emails event certificates from a CSV upload — no more hand-making a few hundred PDFs after every fest."
+description: "Upload a spreadsheet of names, get every certificate made and emailed. Built by a team at ACM MPSTME; I handled deployment and email."
 tag: "Tooling"
-cover: "/projects/certificate-portal.png"
+cover: "/art/certificate-portal.png"
 stack: ["TypeScript", "Next.js", "Elysia", "PostgreSQL", "Drizzle", "Redis", "MJML", "Docker"]
 role: "Contributor"
 year: "2025–2026"
@@ -10,15 +10,16 @@ status: "Shipped"
 order: 22
 ---
 
-After an event, someone has to make a few hundred certificates and email them all out — a slow, error-prone afternoon done by hand. This portal turns it into a single CSV upload. It was a team build; I contributed the Docker and Coolify deployment, the email sending, and fixes.
+The event is over, everyone has gone home, and one person is left with a few hundred names, a certificate template and an evening they won't get back.
 
-## What it does
+This portal does that evening's work. You upload a CSV, choose the design for each kind of certificate, and it renders one per person and emails it to them.
 
-- **Batch generation** — upload a CSV of recipients and get personalised certificates rendered from a template, all in one pass.
-- **Automated delivery** — each certificate is emailed straight to its recipient, so there's no manual send step.
+## My part
 
-## Why it existed
+It was a team build and most of the code is other people's. I worked on what happens after "send":
 
-Certificate day is a recurring chore across every fest and workshop on campus, and it's exactly the kind of repetitive work worth writing once and reusing. The value wasn't novelty — it was turning a predictable few-hundred-item slog into a job you kick off and walk away from.
+- **Email.** Sending a few hundred messages with attachments, from a design that has to look right in Gmail and Outlook. The templates are written in MJML for that reason.
+- **Deployment.** The Docker setup, and running it on the chapter's own [Coolify server](/projects/acm-infrastructure/).
+- **Fixes** along the way.
 
-> Not the flashiest tool I've worked on, but every event that used it got an afternoon back.
+Every workshop and fest on campus has this same chore. Now it's one upload.

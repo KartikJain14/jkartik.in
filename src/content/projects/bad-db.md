@@ -1,8 +1,8 @@
 ---
 title: "bad-db"
-description: "A storage engine written from scratch in Java — on-disk format, a hand-rolled B-Tree index, compaction, and its own query language."
+description: "A small database storage engine written from scratch in Java: its own file format, a B-Tree index, compaction and a query language."
 tag: "Systems"
-cover: "/projects/bad-db.png"
+cover: "/art/bad-db.png"
 stack: ["Java", "B-Tree", "RandomAccessFile"]
 role: "Solo"
 year: 2026
@@ -11,23 +11,22 @@ source: "https://github.com/KartikJain14/bad-db"
 order: 7
 ---
 
-I wanted to actually understand what happens between `INSERT` and the disk, so I stopped reading about databases and wrote one. bad-db is a real storage engine — its own binary file format, a B-Tree index I implemented node-split and all, compaction, and a small query language with a parser and a REPL on top.
+I wanted to know what happens between `INSERT` and the disk, so I stopped reading about databases and wrote one. bad-db keeps a table in a binary file, finds rows through a B-Tree I wrote by hand, and answers a small query language from an interactive prompt.
 
-## What it does
+## One row, from prompt to disk
 
-- **A real on-disk format** — records live in a binary file addressed by offset through `RandomAccessFile`, not a serialized blob it reloads whole.
-- **A hand-written B-Tree** — the primary-key index is a from-scratch B-Tree (proper `insertNonFull` and node splitting) mapping keys to file offsets, so lookups don't scan.
-- **Durable CRUD** — updates and deletes use tombstone markers; compaction later reclaims the dead space, and the index rebuilds itself on reopen.
-- **BQL** — a small query language with its own tokenizer and parser, driven from an interactive REPL.
+You type a command in BQL, bad-db's query language, and a tokenizer and parser turn it into a call on the table. An insert checks the row against the schema, refuses a duplicate primary key, and appends the record to the end of the file. The position it landed at goes into the B-Tree. To read that row back, the tree turns the key into a position and the engine seeks straight to it.
 
-## The part I'm proud of
+Updates never overwrite. The new version is appended and the old one is marked as deleted, which leaves dead rows in the file until `COMPACT` rewrites it with only the live ones.
 
-The B-Tree is where the learning was. Getting `insertNonFull` and the split-child logic right — keeping the tree balanced as keys arrive in any order — is the difference between "a file with data in it" and "a database."
+The tree lives in memory. Opening a table reads the file from start to end and rebuilds it.
 
-I wrote about the on-disk format, the B-Tree split logic, and compaction in [A B-Tree on disk: writing a storage engine from scratch](/blog/btree-storage-engine/).
+## The tree
 
-## What I'd do differently
+Inserting into a B-Tree means splitting any full node on the way down, before you need the space. That took me the longest to get right, because an off-by-one in the split still gives correct answers for a while. I drew it out and explained it in [Writing a storage engine from scratch](/blog/btree-storage-engine/).
 
-It's single-threaded and has no write-ahead log, so a crash mid-write can tear a page. A WAL and a proper recovery pass are what separate a teaching engine from one you'd trust — that's the next rabbit hole.
+Deletion takes a shortcut: it copies the entries out, drops one and builds the tree again. The result is correct and slow, and a proper B-Tree delete is the obvious next thing to write.
 
-> Named honestly. It's not fast and it's not safe yet — but every layer, from the byte offsets to the query parser, is one I now understand because I had to build it.
+## Why it's called bad-db
+
+It has no write-ahead log and never forces a write to disk. Pull the plug mid-write and the file can end in half a record. It also handles one user at a time. A real engine spends much of its code on exactly those problems, and I understand why much better now that mine doesn't.

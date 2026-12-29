@@ -3,7 +3,7 @@
 > Kartik Jain is a security engineer and backend developer in Mumbai, India. He was awarded a $1,500 bug bounty by Meta (WhatsApp), has reported vulnerabilities to Microsoft (MSRC) and the Mumbai Police (via CERT-In), and builds production backends with Node.js, TypeScript, Python and PostgreSQL. He is a B.Tech IT student at NMIMS MPSTME, Mumbai (graduating 2028), Chairperson of ACM MPSTME, and open to internships and freelance work.
 
 This is the long-form, machine-readable version of https://jkartik.in. Everything here is also on
-the site or the résumé; the short version is https://jkartik.in/llms.txt. Last reviewed October 2026.
+the site or the résumé; the short version is https://jkartik.in/llms.txt. Last reviewed December 2026.
 
 ## At a glance
 
@@ -12,7 +12,7 @@ the site or the résumé; the short version is https://jkartik.in/llms.txt. Last
 - **Location:** Mumbai, India (IST)
 - **Status:** B.Tech Information Technology student, graduating April 2028. Open to internships and freelance work.
 - **Freelance services:** websites, online stores (Shopify) and web apps for businesses, with domain, hosting, email and SEO handled; web-application security testing (VAPT), secure backend and API development, DevOps and server hardening. Details: https://jkartik.in/hire/
-- **Contact:** contact@jkartik.in (freelance, general) · career@jkartik.in (internships, jobs, résumé requests)
+- **Contact:** contact@jkartik.in (freelance work, internships, jobs, anything else)
 - **Website:** https://jkartik.in
 - **GitHub:** https://github.com/KartikJain14
 - **LinkedIn:** https://www.linkedin.com/in/kartikjain1410/
@@ -22,10 +22,18 @@ the site or the résumé; the short version is https://jkartik.in/llms.txt. Last
 
 ## Experience
 
-### Software Engineer Intern, VisionRise Technosoft (Apr 2026 – Oct 2026, Mumbai)
+### AI Backend Intern, Techwondoe (Nov 2026 – Dec 2026)
 
-- Built a white-label learning platform end to end: a Node.js/Express/TypeScript API (276 routes across
-  20 domain modules, PostgreSQL with Drizzle) and a single React Native/Expo codebase for Android, iOS
+- Built internal automation and custom AI agent skills that solved a long-standing operations problem.
+- Automated workflows with GitHub CLI, then turned them into AI agents for the company's own use.
+- Researched and compared self-hosted platforms against the company's infrastructure and needs. The
+  evidence shaped which platform it adopted; wrote the documentation and made the video tutorials for
+  getting started.
+
+### Software Developer Intern, VisionRise Technosoft (May 2026 – Oct 2026, Mumbai)
+
+- Built a white-label learning platform end to end: a Node.js/Express/TypeScript API (more than 260 endpoints
+  across 20 domain modules, PostgreSQL with Drizzle) and a single React Native/Expo codebase for Android, iOS
   and web, shipped on Google Play as two branded apps, **Rise Academy** and **eGuru**.
 - Protected paid video with AES-128-encrypted HLS (FFmpeg pipeline), per-session playback tokens and
   short-lived signed Google Cloud Storage URLs; certificates are SHA-256-verifiable.
@@ -46,19 +54,21 @@ R.U.D.R.A is a Mumbai-based VAPT / offensive-security firm.
   a banking client's web portal through manual code review, then automated their detection with custom
   Nuclei templates.
 - Built a custom Semgrep (SAST) module with Neo4j-based graph visualisation for large-scale code analysis.
-- Automated recurring external attack-surface monitoring with BBOT, saving about $20,000 a year of
-  manual recon.
+- Automated recurring external attack-surface monitoring with BBOT, replacing an external tool that cost
+  the company about $20,000 a year.
 - Deployed and operated the Sliver C2 framework for purple-team exercises.
 
-### Freelance Backend & Security Engineer (May 2025 – Oct 2026)
+### Freelance Backend & Security Engineer (May 2025 – Nov 2026)
 
-Two separate engagements, not continuous work.
+Three separate engagements, not continuous work.
 
 - **May – Jun 2025:** hardened the infrastructure of a web platform with 16,000+ users and led the
   incident response when it was hit by ransomware, restoring service through rapid backup and recovery.
-- **Aug – Oct 2026:** built a live player-auction and scoring platform (Next.js, Supabase Postgres +
-  Realtime) used at ELEV8, a ~200-player, 8-team pickleball tournament, with an offline write queue for
-  unreliable venue Wi-Fi. Write-up: https://jkartik.in/projects/sports-live/
+- **Aug – Oct 2026:** built a live player-auction and scoring platform (Next.js, Supabase Postgres)
+  used at ELEV8, a ~200-player, 8-team pickleball tournament. Row locks in the database keep a player from being
+  sold twice and a team from overspending. Write-up: https://jkartik.in/projects/sports-live/
+- **Nov 2026:** built a production dashboard for Graphite Foils India: the monthly Excel plan is checked row by row
+  and published to the factory's televisions, which keep the last schedule if the connection drops.
 
 ## Security research
 
@@ -79,12 +89,13 @@ Details are kept high-level on purpose. Full list: https://jkartik.in/research/
 All write-ups: https://jkartik.in/projects/
 
 - **Rise Academy & eGuru** (VisionRise, 2026): white-label LMS; see Experience. https://jkartik.in/projects/white-label-lms/
-- **GhostShare** (solo, 2026): end-to-end-encrypted, ephemeral realtime sharing with no accounts. Keys
-  are derived in the browser with Argon2id and data is sealed with AES-256-GCM, so the server stores only
-  ciphertext; encrypted 5 MiB chunks stream directly to Cloudflare R2 with parallel, resumable uploads;
+- **GhostShare** (solo, 2026): private, expiring rooms for notes and files, with no accounts. Keys are
+  derived in the browser with Argon2id and data is sealed with AES-256-GCM, so the server stores only
+  ciphertext and never receives the key. The room password does pass through the server on joining, a
+  limit the article explains. Encrypted 5 MiB chunks stream directly to Cloudflare R2 in parallel, with a retry for each chunk;
   Socket.IO with a Redis adapter. Live at https://share.jkartik.in. https://jkartik.in/projects/ghostshare/
 - **Railway Concession** (maintainer, Jul 2026 – present): MPSTME's official railway-concession system,
-  used by ~4,000 students. Took it over and maintains it solo: migrated it to PostgreSQL, enforced an
+  used by ~4,000 students. Took it over and maintains it solo: replaced the Supabase client with PostgreSQL through Drizzle, enforced an
   IST-aware booking window server-side, and built admin tools and automated daily reports for the college
   office. Live at https://concession.mpst.me. https://jkartik.in/projects/railway-concession/
 - **NeuroTechh** (team of 3, Nov 2026): clinic appointment design and prototype that won first prize at the
@@ -93,15 +104,15 @@ All write-ups: https://jkartik.in/projects/
   slot produced exactly one booking. Prototype in React Native, Express and PostgreSQL.
   https://jkartik.in/projects/mal-hackathon/
 - **Event and payment backends** (NMIMS student events): the Taqneeq tech-fest credits/loyalty backend
-  (lead author; OTP login, referrals, cached live leaderboard); the FastAPI backend for Delego, the Mumbai
-  MUN delegate app (2024–25 editions, 600+ delegates); co-led paid event registration on Cashfree with
+  (lead author; OTP login, referrals, cached live leaderboard); QR scanning, meal tracking, password reset and live
+  data in the FastAPI backend of Delego, the Mumbai MUN delegate app (2024–25 editions, 600+ delegates); co-led paid event registration on Cashfree with
   HMAC-verified webhooks; and conc-qr, QR access control for 500+ delegates at Social Conclave.
 - **Fool The LLM** (solo, 2026): a prompt-injection contest platform where a guarded Gemini model hides a
   codeword; organizer console with live logs and per-player token budgets; about 70 participants in the
   latest edition. https://jkartik.in/projects/ftl/
 - **bad-db** (solo, 2026): a database storage engine written from scratch in Java, with a custom on-disk
-  format, a hand-rolled B-Tree index, tombstone deletes with compaction, and its own query language (BQL).
-  https://github.com/KartikJain14/bad-db
+  format, a hand-written B-Tree index, tombstone deletes with compaction, and its own query language (BQL).
+  Built to learn from: it has no write-ahead log, so it isn't crash-safe. https://jkartik.in/projects/bad-db/
 - **Self-hosted infrastructure for college committees** (as ACM Webmaster, 2025–26): Coolify, and a Mailcow
   mail server with SPF, DKIM and DMARC shared by several college committees; GitHub organization and CI/CD.
   https://jkartik.in/projects/acm-infrastructure/
@@ -150,14 +161,15 @@ All write-ups: https://jkartik.in/projects/
 
 https://jkartik.in/blog/ (RSS: https://jkartik.in/rss.xml)
 
+- Using Codex to audit SEO, accessibility and AI search. https://jkartik.in/blog/portfolio-seo-accessibility-ai-search/
 - We won a hackathon where the code was optional. https://jkartik.in/blog/mal4-hackathon-where-code-was-optional/
 - An inbox for every member: running MPSTME ACM on its own infrastructure. https://jkartik.in/blog/running-mpstme-acm-on-its-own-infrastructure/
 - Finding a bug's siblings: what I measured about AI for variant analysis. https://jkartik.in/blog/finding-a-bugs-siblings/
-- The server can't read this: designing zero-knowledge sharing. https://jkartik.in/blog/zero-knowledge-sharing/
-- Where LLM guardrails break: notes from running a jailbreak contest. https://jkartik.in/blog/where-llm-guardrails-break/
-- A B-Tree on disk: writing a storage engine from scratch. https://jkartik.in/blog/btree-storage-engine/
 - When a form becomes infrastructure: maintaining an official railway concession system. https://jkartik.in/blog/when-a-form-becomes-infrastructure/
-- Building conc-qr, Social Conclave's check-in system. https://jkartik.in/blog/what-conc-qr-taught-me-about-myself/
+- The race condition I fixed by accident: building a QR check-in system. https://jkartik.in/blog/what-conc-qr-taught-me-about-myself/
+- What my server can and can't read: designing GhostShare's encryption. https://jkartik.in/blog/zero-knowledge-sharing/
+- Writing a storage engine from scratch: what happens between INSERT and the disk. https://jkartik.in/blog/btree-storage-engine/
+- Where LLM guardrails break: notes from running a jailbreak contest. https://jkartik.in/blog/where-llm-guardrails-break/
 
 ## Client websites
 
@@ -169,10 +181,19 @@ Kartik builds websites and online stores for businesses as a freelance web devel
 - **AI4HCE Symposium** (ai4hce-mpstme.nmims.edu): official site for an international NMIMS symposium. Lead developer.
 - **Marketing Machines** (marketingmachines.io): site for a SaaS growth coach. Co-built with a teammate.
 
+## What Kartik can be hired for, page by page
+
+- [Shopify website design and development](https://jkartik.in/hire/shopify-developer/): themes written from scratch and store redesigns, with KHOY and Schon Zapato as examples, and which fees go to Shopify and Razorpay
+- [Custom software and web apps](https://jkartik.in/hire/web-app-development/): bookings, approvals, dashboards and reports behind a login, and when renting software is the better choice
+- [Event registration websites with QR check-in](https://jkartik.in/hire/event-websites/): online payment, tickets, scanning at the door and live player auctions
+- [Mobile app development for small businesses](https://jkartik.in/hire/mobile-app-development/): Android and iPhone from one React Native codebase, apps for coaching classes, and what the two stores ask for
+- [Website security audit and VAPT](https://jkartik.in/hire/website-security-audit/): manual testing (VAPT) of sites, apps and APIs, how it goes, and what to do after a hack. Kartik is not CERT-In empanelled
+- [What decides the cost of a website in India](https://jkartik.in/hire/website-cost/): what moves the price, what you pay for every year and to whom, and how to read a quote
+
 ## How to work with Kartik
 
 - **Freelance** (websites, online stores, web apps, security testing, backend/API work, DevOps): email contact@jkartik.in with what you're
   building or want tested, the scope and the timeline. Security testing needs written authorisation from
   the system owner. https://jkartik.in/hire/
-- **Internships and jobs:** career@jkartik.in, résumés at https://jkartik.in/resume/
+- **Internships and jobs:** contact@jkartik.in, résumés at https://jkartik.in/resume/
 - **Reporting a vulnerability in Kartik's own systems:** https://jkartik.in/.well-known/security.txt

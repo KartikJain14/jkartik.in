@@ -16,6 +16,10 @@ RUN npm ci
 
 # the rest (including .git, for accurate sitemap dates) + build
 COPY . .
+# analytics stay off unless both are given (see .env.example)
+ARG PUBLIC_UMAMI_SRC=
+ARG PUBLIC_UMAMI_WEBSITE_ID=
+ARG PUBLIC_RELEASE=
 RUN npm run build && npm run check:seo \
     && mv dist/.agent-content/index.json /app/agent-index.json \
     && rmdir dist/.agent-content

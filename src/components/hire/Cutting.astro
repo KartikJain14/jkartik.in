@@ -1,0 +1,42 @@
+---
+// One client review, as a piece cut out of a newspaper with one phrase inked over. The words are exactly the ones
+// the client approved; `mark` in src/data/quote-drafts.ts only says which of them to ink.
+import { bySlug, type Quote } from '../../lib/hire';
+import { sizesFor, srcsetFor } from '../../lib/content';
+interface Props { quote: Quote; /** link to the client's site further up the page */ link?: boolean }
+const { quote: q, link = false } = Astro.props;
+const work = bySlug(q.site);
+const text = q.quote.replace(/'/g, '’'), mark = q.mark ?? '', at = mark ? text.indexOf(mark) : -1;
+if (mark && at < 0) throw new Error(`src/data/quote-drafts.ts: the review for "${q.site}" has no phrase "${mark}" to mark`);
+---
+<figure class="cutting" data-seen>
+  <blockquote><p>{at < 0 ? text : <Fragment>{text.slice(0, at)}<mark>{mark}</mark>{text.slice(at + mark.length)}</Fragment>}</p></blockquote>
+  <figcaption>
+    {link && work && <img src={work.images.desktop} srcset={srcsetFor(work.images.desktop)} sizes={sizesFor('87px')} alt="" width="1200" height="750" loading="lazy" decoding="async" data-lit />}
+    <div>
+      <b>{q.name ? `${q.name}, ${q.role}` : q.role}</b>
+      {link && work && <a class="link" href={`#w-${work.slug}`} data-peek={work.images.desktop}>See the site</a>}
+      {q.draft && <span class="draft">Draft, not approved yet</span>}
+    </div>
+  </figcaption>
+</figure>
+<style>
+  /* scissors never cut quite straight. --cut is the shape of the edge; a list of cuttings gives each its own */
+  .cutting { display: grid; grid-template-rows: 1fr auto; gap: 22px; margin: 0; padding: clamp(24px, 2vw, 32px) clamp(20px, 1.8vw, 30px) clamp(22px, 1.9vw, 30px); background: var(--paper-up); clip-path: polygon(var(--cut, 0 7px, 100% 0, calc(100% - 6px) 100%, 5px calc(100% - 5px))); }
+  blockquote { margin: 0; }
+  p { font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; hanging-punctuation: first; }
+  p::before { content: '“'; } p::after { content: '”'; }
+  mark { padding: 0.06em 0.16em 0.1em; color: var(--paper-up); background: linear-gradient(var(--accent) 0 0) 0 0 / 100% 100% no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  figcaption { display: flex; gap: 14px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  figcaption img { flex: none; width: 54px; height: 54px; object-fit: cover; object-position: 20% 0; }
+  figcaption div { display: grid; justify-items: start; align-content: center; gap: 3px; line-height: 1.25; }
+  b { font-weight: 600; text-wrap: balance; }
+  @media (hover: hover) { .cutting:hover img { filter: none; } }
+  .draft { padding: 0 10px 2px; background: var(--ink); color: var(--paper); }
+  @media (pointer: coarse) { .link { padding-block: 10px; margin-block: -10px; background-origin: content-box; } }
+  /* the ink runs along the phrase when the cutting comes into view */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .cutting mark { color: inherit; background-size: 0% 100%; }
+    :global(.js) .cutting.in mark { color: var(--paper-up); background-size: 100% 100%; transition: background-size 0.7s 0.25s steps(18), color 0s 0.6s; }
+  }
+</style>

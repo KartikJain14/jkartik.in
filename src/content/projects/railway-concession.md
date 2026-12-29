@@ -1,9 +1,7 @@
 ---
 title: "Railway Concession"
-description: "MPSTME's official railway concession system, used by ~4,000 students: submissions, slot booking, admin operations and collection reporting. I took it over in 2026 and maintain it."
-seoDescription: "MPSTME's railway concession system, used by ~4,000 students: submissions, slot booking, admin tools and reports. I took it over in 2026 and maintain it."
+description: "The official system ~4,000 MPSTME students use to apply for discounted train passes. I took it over in 2026 and maintain it on my own."
 tag: "Backend"
-cover: "/projects/railway-concession.png"
 live: "https://concession.mpst.me"
 stack: ["Next.js", "PostgreSQL", "Drizzle ORM", "Nodemailer"]
 role: "Maintainer"
@@ -12,21 +10,27 @@ status: "In active use"
 order: 3
 ---
 
-The MPSTME Railway Concession system is the college's official online concession process, used by about **4,000 students**. The original version was built in 2025 by the [NeuroTechh](https://neurotechh.mpst.me) team. I took it over in July 2026 and now maintain it solo, working with the administration team to keep the process reliable as its real-world requirements change.
+Students in Mumbai can travel by train at a discount, if their college vouches for them. At MPSTME that means filling in a form, choosing a day, and collecting a signed slip from the office. About **4,000 students** do it through this website.
 
-Since taking it over I've moved it to PostgreSQL, made the booking window server-authoritative and IST-aware, built the admin tools and the automated daily collection report, added student confirmation emails, and patched vulnerable dependencies.
+The [NeuroTechh](https://neurotechh.mpst.me) team built the original in 2025. I took it over in July 2026, and I look after it alone, working with the people in the college office who use it every day.
 
-## What it does
+## What was wrong with the dates
 
-- **Student submissions** — validated personal, academic, railway, and collection details with a clear confirmation flow.
-- **Booking windows** — configurable lead time, holidays, blocked weekdays, collection dates, and per-slot capacity.
-- **Admin operations** — date and SAP ID search, student profiles, submission history, collection tracking, Excel export, and blocked SAP IDs.
-- **Operational email** — confirmation emails for students and daily reports for administrators, including out-of-schedule collections.
+The rules for which days were open used to exist twice, once in the form and once on the server, and the two could disagree. They also depended on whatever time zone the code happened to be running in. Now there is one set, applied by the server in Indian time, and the office can change it: how far ahead you may book, which weekdays are closed, which days are holidays, and how many people fit in a slot. The form asks the server and shows the answer.
 
-## The part that matters
+## What the office needed
 
-The system has to handle the process as it actually happens: missed slots, late collections, changed rules, and students who need help after the happy path has ended. The server remains authoritative for booking and validation, while the admin tools make exceptions visible instead of silently rewriting history.
+Most of what I've added is for the other side of the counter:
 
-I wrote about the engineering and responsibility behind maintaining an official system in [When a form becomes infrastructure](/blog/when-a-form-becomes-infrastructure/).
+- search by date or by student, with everything that student has ever submitted
+- marking a slip as collected, including on a day it wasn't due
+- a report by email every day, including slips collected on a different day from the one booked
+- blocking an ID that misuses the form, and exporting to Excel
 
-> The form is what students see. The real product is the process and support behind it.
+Students now get a confirmation by email. I also replaced the hosted Supabase client with PostgreSQL through Drizzle, and updated dependencies with known vulnerabilities.
+
+## Exceptions are the job
+
+People miss their slot, turn up late, or type the wrong station. The office deals with that whether or not the software admits it. I'd rather the system show an exception clearly than hide it, so a late collection is recorded as late and a changed submission keeps its history.
+
+I wrote about taking responsibility for something this many people rely on in [When a form becomes infrastructure](/blog/when-a-form-becomes-infrastructure/).

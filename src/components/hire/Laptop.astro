@@ -1,0 +1,155 @@
+---
+// A laptop that opens as you scroll, showing the featured sites, with the same site on a phone.
+// The opening is a CSS scroll-driven animation: where that isn't supported, or motion is reduced,
+// the laptop is simply open. Autoplay stops on hover, focus, off screen, and with the pause button.
+import type { Work } from '../../lib/hire';
+import Icon from '../Icon.astro';
+import { sizesFor, srcsetFor } from '../../lib/content';
+interface Props { slides: Work[] }
+const { slides } = Astro.props;
+const keys = [14, 14, 13, 12];
+// how wide the two screens are shown. Phones have three dots to a point; two are plenty for a picture this small.
+const BIG = sizesFor('(max-width: 760px) 62vw, 860px'), PHONE = sizesFor('(max-width: 760px) 16vw, 200px');
+---
+<div class="lap" data-lap>
+  <div class="lap-scene">
+    <div class="lap-body">
+      <div class="lid">
+        <div class="lid-screen">
+          {slides.map((s, i) => <img class:list={['slide', { on: i === 0 }]} src={i === 0 ? s.images.desktop : undefined} srcset={i === 0 ? srcsetFor(s.images.desktop) : undefined} sizes={BIG} data-src={i === 0 ? undefined : s.images.desktop} data-srcset={i === 0 ? undefined : srcsetFor(s.images.desktop)} alt={i === 0 ? s.images.alt : ''} data-alt={s.images.alt} width="1200" height="750" decoding="async" />)}
+        </div>
+      </div>
+      <div class="deck" aria-hidden="true">
+        <div class="keys">{keys.map((n) => <span>{Array.from({ length: n }, () => <i></i>)}</span>)}<span class="space"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="pad"></div>
+      </div>
+    </div>
+    <div class="phone lap-phone">
+      {slides.map((s, i) => <img class:list={['slide', { on: i === 0 }]} src={i === 0 ? s.images.mobile : undefined} srcset={i === 0 ? srcsetFor(s.images.mobile) : undefined} sizes={PHONE} data-src={i === 0 ? undefined : s.images.mobile} data-srcset={i === 0 ? undefined : srcsetFor(s.images.mobile)} alt="" width="780" height="1688" decoding="async" />)}
+    </div>
+  </div>
+  <div class="lap-bar">
+    <ul class="lap-thumbs">
+      {slides.map((s, i) => (
+        <li><button type="button" data-slide={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <img src={s.images.desktop} srcset={srcsetFor(s.images.desktop)} sizes={sizesFor('(max-width: 1100px) 23vw, 76px')} alt="" width="1200" height="750" loading="lazy" decoding="async" data-lit />
+          <span><b>{s.name}</b><small>{s.client}</small></span><i class="lap-time" aria-hidden="true"></i>
+        </button></li>
+      ))}
+    </ul>
+    <button type="button" class="lap-pause"><Icon name="pause" class="i-pause" /><Icon name="play" class="i-play" /><span class="sr-only" data-pause-says>Pause the slideshow, </span><span class="num"><b>1</b> of {slides.length}</span></button>
+  </div>
+</div>
+<script>
+  import { reduced } from '../../scripts/ui';
+  const lap = document.querySelector<HTMLElement>('[data-lap]')!;
+  const sets = [...lap.querySelectorAll('.lid-screen, .lap-phone')].map((s) => [...s.querySelectorAll<HTMLImageElement>('.slide')]);
+  const thumbs = [...lap.querySelectorAll<HTMLButtonElement>('[data-slide]')];
+  const pause = lap.querySelector<HTMLButtonElement>('.lap-pause')!;
+  const count = pause.querySelector('b')!;
+  const TIME = 5600;
+  let at = 0, timer = 0, stopped = reduced.matches, held = false, seen = false;
+
+  const load = (n: number) => sets.forEach((s) => { const img = s[n]; if (img.dataset.src) { if (img.dataset.srcset) img.srcset = img.dataset.srcset; img.src = img.dataset.src; img.removeAttribute('data-src'); } });
+  const show = async (n: number) => {
+    if (n === at) return;
+    load(n);
+    const want = (at = n);
+    thumbs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === n)));
+    count.textContent = String(n + 1);
+    await Promise.all(sets.map((s) => s[n].decode().catch(() => {})));
+    if (want !== at) return;
+    sets.forEach((s) => s.forEach((img, i) => {
+      img.classList.toggle('was', img.classList.contains('on') && i !== n);
+      img.classList.toggle('on', i === n);
+      img.alt = i === n && img.dataset.alt ? img.dataset.alt : '';
+    }));
+  };
+  const plan = () => {
+    clearTimeout(timer);
+    const run = !stopped && !held && seen && !document.hidden;
+    lap.classList.toggle('run', run);
+    if (!run) return;
+    load((at + 1) % thumbs.length);
+    timer = window.setTimeout(() => { lap.classList.remove('run'); void lap.offsetWidth; show((at + 1) % thumbs.length); plan(); }, TIME);
+  };
+  const stop = (s: boolean) => { stopped = s; lap.classList.toggle('stopped', s); pause.querySelector('[data-pause-says]')!.textContent = s ? 'Play the slideshow, ' : 'Pause the slideshow, '; plan(); };
+  thumbs.forEach((t, i) => t.addEventListener('click', () => { show(i); stop(true); }));
+  pause.addEventListener('click', () => stop(!stopped));
+  lap.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { held = true; plan(); } });
+  lap.addEventListener('pointerleave', () => { held = false; plan(); });
+  lap.addEventListener('focusin', () => { held = true; plan(); });
+  lap.addEventListener('focusout', () => { held = false; plan(); });
+  document.addEventListener('visibilitychange', plan);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; plan(); }, { threshold: 0.35 }).observe(lap);
+  stop(stopped);
+</script>
+<style>
+  .lap { --w: min(100%, 1020px, max(460px, (100svh - 190px) * 1.42)); }
+  .lap-scene { position: relative; width: var(--w); margin-inline: auto; padding-top: 12px; }
+  .lap-body { display: flow-root; width: 86%; perspective: clamp(560px, 122vw, 1700px); perspective-origin: 50% 30%; }
+  .lid { position: relative; padding: 1.6% 1.6% 2.4%; background: #14161c; clip-path: var(--notch); transform-origin: 50% 100%; }
+  :global([data-theme='dark']) .lid { background: #3a362e; }
+  .lid-screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #0a0c11; container-type: size; }
+  .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; visibility: hidden; }
+  .slide.was { visibility: visible; }
+  .slide.on { visibility: visible; z-index: 1; }
+  /* the next site is printed over the last one, dot by dot, in 16 steps: a new mask is expensive to draw */
+  .slide.was ~ .slide.on, .slide.on:has(~ .slide.was) { mask: linear-gradient(#000 0 0) 0 0 / 100% max(0px, var(--y)) no-repeat, url('/_d/edge-out.png') 0 var(--y) / 64px 320px repeat-x; animation: over 0.9s steps(16) both; }
+  @keyframes over { from { --y: -320px; } to { --y: 100cqh; } }
+  .deck { position: relative; display: grid; grid-template-rows: 1fr 27%; gap: 7%; aspect-ratio: 2.65; margin: -1px 0 -15.5%; padding: 2.4% 5% 2%; background: #bdb9ae; transform-origin: 50% 0; transform: rotateX(74deg); }
+  :global([data-theme='dark']) .deck { background: #57534a; }
+  .deck::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3%; background: #8a867b; }
+  :global([data-theme='dark']) .deck::after { background: #7d786c; }
+  .keys { display: grid; gap: clamp(2px, 0.4vw, 5px); }
+  .keys span { display: flex; gap: inherit; }
+  .keys i { flex: 1; background: #14161c; }
+  .space i:nth-child(3) { flex: 6; }
+  .pad { justify-self: center; width: 36%; background: #a7a398; }
+  :global([data-theme='dark']) .pad { background: #6a655a; }
+  .lap-phone { position: absolute; z-index: 2; right: 0; bottom: 3%; width: 19.5%; }
+  .phone { overflow: hidden; aspect-ratio: 780 / 1688; background: #14161c; border: clamp(4px, 0.6vw, 8px) solid #14161c; clip-path: var(--notch); container-type: size; }
+  :global([data-theme='dark']) .phone { background: #3a362e; border-color: #3a362e; }
+
+  .lap-bar { display: flex; align-items: center; gap: var(--gap); margin-top: 26px; }
+  .lap-thumbs { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+  .lap-thumbs button { position: relative; display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; width: 100%; padding: 14px 0; text-align: left; border-top: 1px solid var(--rule); color: var(--ink-2); transition: color 0.2s; }
+  .lap-thumbs img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; outline: 1px solid var(--rule); outline-offset: -1px; }
+  .lap-thumbs span { display: grid; line-height: 1.25; }
+  .lap-thumbs b { font: 400 1.18rem/1.15 var(--display); }
+  .lap-thumbs small { font-size: 1rem; }
+  .lap-thumbs [aria-pressed='true'] { color: var(--ink); }
+  .lap-time { position: absolute; left: 0; top: -1px; width: 100%; height: 4px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+  [aria-pressed='true'] .lap-time { transform: none; }
+  .run [aria-pressed='true'] .lap-time { animation: fill 5.6s steps(56); }
+  @keyframes fill { from { transform: scaleX(0); } }
+  .lap-pause { display: inline-flex; align-items: center; gap: 8px; min-width: 96px; min-height: 44px; }
+  .lap-pause :global(.i-play), .stopped :global(.i-pause) { display: none; }
+  .stopped .lap-pause :global(.i-play) { display: block; }
+  :global(html:not(.js)) .lap-pause { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .lid { animation: open linear both; animation-timeline: var(--page-scroll); animation-range: 0 min(46vh, 460px); }
+      .lap-phone { animation: stand linear both; animation-timeline: var(--page-scroll); animation-range: 12vh min(56vh, 560px); }
+      /* closed, the laptop sits smaller and higher, right under the offer */
+      .lap { animation: settle linear both; animation-timeline: var(--page-scroll); animation-range: 0 min(46vh, 460px); transform-origin: 50% 100%; }
+      @keyframes settle { from { transform: translateY(-31%); } to { transform: none; } }
+      .lap-body { animation: near linear both; animation-timeline: var(--page-scroll); animation-range: 0 min(46vh, 460px); transform-origin: 58% 100%; }
+      @keyframes near { from { scale: 0.8; } to { scale: 1; } }
+      @keyframes open { from { transform: rotateX(-64deg); filter: brightness(0.55); } to { transform: none; filter: none; } }
+      @keyframes stand { from { transform: translateY(24%); opacity: 0; } to { transform: none; opacity: 1; } }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { .slide.on { animation: none !important; mask: none !important; } }
+  @media (max-width: 1100px) { .lap-thumbs button { grid-template-columns: 1fr; } .lap-thumbs img { width: 100%; } }
+  @media (max-width: 760px) {
+    .lap-body { width: 87%; margin-left: 4%; }
+    .lap-phone { width: 22%; }
+    .lap-bar { display: grid; gap: 6px; }
+    .lap-thumbs { gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .lap-thumbs small { display: none; }
+    .lap-thumbs button { gap: 8px; padding-top: 12px; align-content: start; }
+    .lap-thumbs b { font-size: 1rem; overflow-wrap: anywhere; }
+  }
+</style>

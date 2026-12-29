@@ -1,0 +1,44 @@
+<meta name="phone">
+<style>
+  svg { margin-top: 28px; }
+  svg text { font: 21px Newsreader; white-space: pre; } svg .h { font-weight: 600; font-size: 23px; } svg .s { font-size: 19px; } svg .i { font-style: italic; font-size: 19px; }
+  svg .n { font: 22px 'Departure Mono'; } svg .t { font: 16.5px 'Departure Mono'; }
+  .key { display: flex; gap: 30px; font-size: 19px; margin-top: 18px; } .key span { display: flex; align-items: center; gap: 10px; } .key svg { margin: 0; flex: none; }
+  @media (max-width: 640px) {
+    svg { margin-top: 20px; }
+    svg text { font-size: 17px; } svg .h { font-size: 18px; } svg .s, svg .i { font-size: 16px; } svg .t { font-size: 14px; }
+    .key { display: block; font-size: 16px; margin-top: 14px; } .key span + span { margin-top: 4px; }
+  }
+</style>
+<main>
+  <h1>How sure is that gain?</h1>
+  <p class="sub">VARSEER minus each baseline, in percentage points, with the 95% paired bootstrap interval.</p>
+  <svg id="w" class="only-w" width="988" height="566"></svg>
+  <svg id="m" class="only-m" width="396" height="640"></svg>
+  <div class="key"><span><svg width="16" height="16"><rect width="16" height="16" fill="#14161c"/></svg>the whole interval is above zero</span><span><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" fill="none" stroke="#14161c" stroke-width="2"/></svg>the interval touches or crosses zero</span></div>
+</main>
+<script>
+  const ink = '#14161c', paper = '#e4e1d8', sign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1);
+  const groups = [
+    ['Hit@50', 'at least one variant in the top 50', [['Size and sink prior', 'clear win', 16.3, 6.1, 28.6], ['Whole-function embedding', 'small, above zero', 8.2, 2, 16.3], ['Clone matching', 'lower bound touches zero', 8.2, 0, 18.4]]],
+    ['Recall@50', 'share of variants that make the top 50', [['Clone matching', 'small, above zero', 7.3, 1.2, 13.9], ['Whole-function embedding', 'interval crosses zero', 4.3, -.5, 9.6]]],
+  ];
+  const T = (x, y, c, s, a = 'start') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`;
+  const head = (y, g, what) => `<text x="0" y="${y}"><tspan class="h">${g}</tspan><tspan class="s" dx="12">${what}</tspan></text>`;
+  const ends = (lo, hi) => `${lo < 0 ? '−' : ''}${Math.abs(lo).toFixed(1)} to ${hi.toFixed(1).padStart(4, '\u00a0')}`;
+  const mark = (X, y, e, lo, hi, r) => `<path d="M${X(lo)} ${y}H${X(hi)}M${X(lo)} ${y - 9}v18M${X(hi)} ${y - 9}v18" stroke="${ink}" stroke-width="2"/><rect x="${X(e) - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" fill="${lo <= 0 ? paper : ink}" stroke="${ink}" stroke-width="2"/>`;
+  const ticks = [-5, 0, 10, 20, 30];
+  const lines = (X, a, b) => ticks.map((t) => `<path d="M${X(t)} ${a}V${b}" stroke="${ink}" stroke-width="2" ${t ? 'stroke-dasharray="2 6"' : ''}/>`).join('');
+  const names = (X, y) => ticks.map((t) => T(X(t), y, 't', t ? sign(t).replace('.0', '') : '0', 'middle')).join('');
+  { // wide: a table with the plot as its middle column
+    const X = (v) => 330 + (v + 5) * 12; let y = 62, o = '', back = '';
+    o += T(988, 16, 'i', '95% interval', 'end') + T(842, 16, 'i', 'gain', 'end') + T(0, 16, 'i', 'compared with') + T(X(0), 16, 'i', 'VARSEER does better') + `<path d="M${X(0) + 176} 11h34" stroke="${ink}" stroke-width="2"/><path d="M${X(0) + 220} 11l-11 -6v12z" fill="${ink}"/><path d="M0 28H988" stroke="${ink}" stroke-width="2"/>`;
+    groups.forEach(([g, what, rows]) => { o += head(y, g, what); back += lines(X, y + 16, y + 16 + rows.length * 74); y += 46; rows.forEach(([n, verdict, e, lo, hi]) => { o += T(0, y, '', n) + T(0, y + 25, 'i', verdict) + mark(X, y + 6, e, lo, hi, 7) + T(842, y + 13, 'n', sign(e), 'end') + T(988, y + 12, 't', ends(lo, hi), 'end'); y += 74; }); y += 22; });
+    document.getElementById('w').innerHTML = back + names(X, y - 28) + o; document.getElementById('w').setAttribute('height', y - 18);
+  }
+  { // phone: words first, the interval under them
+    const X = (v) => 14 + (v + 5) * 10.4; let y = 14, o = '', back = '';
+    groups.forEach(([g, what, rows]) => { o += head(y, g, what); y += 33; rows.forEach(([n, verdict, e, lo, hi]) => { o += T(0, y, '', n) + T(0, y + 21, 'i', verdict) + T(394, y + 3, 'n', sign(e), 'end') + T(394, y + 21, 't', ends(lo, hi), 'end') + mark(X, y + 47, e, lo, hi, 6); back += lines(X, y + 31, y + 64); y += 96; }); y += 10; });
+    document.getElementById('m').innerHTML = back + names(X, y - 24) + o; document.getElementById('m').setAttribute('height', y - 16);
+  }
+</script>

@@ -1,0 +1,12 @@
+---
+// Where this page sits: a plain line of links above the title. The page itself is the title, so it isn't repeated.
+interface Props { items: [string, string][] }
+const { items } = Astro.props;
+---
+<nav class="trail" aria-label="Breadcrumb"><ol>{items.map(([name, href]) => <li><a class="link" href={href}>{name}</a></li>)}</ol></nav>
+<style>
+  ol { display: flex; flex-wrap: wrap; }
+  li { display: inline-flex; align-items: center; color: var(--ink-2); }
+  li:not(:last-child)::after { content: '/'; margin: 0 0.55em; }
+  a { padding-block: 10px; background-origin: content-box; }
+</style>

@@ -1,54 +1,49 @@
 ---
 # ══════════════════════════════════════════════════════════════
-#  PROJECT TEMPLATE — copy me, then delete what you don't need.
+#  PROJECT TEMPLATE. Copy me, then delete what you don't need.
 #
 #  1. Copy this file to a slug:  src/content/projects/my-project.md
 #  2. It publishes at:           /projects/my-project/
 #  3. Files starting with "_" are ignored, so THIS file never shows up.
 #
-#  The meta bar (role/year/status), the Live/Source buttons, and the
-#  tech chips are all rendered from the frontmatter below — you only
-#  write the case-study prose in the body.
+#  The facts beside the story (role, year, status, stack) and the Live
+#  and Source buttons come from the frontmatter below. You only write
+#  the story. How it should sound: docs/writing.md
 # ══════════════════════════════════════════════════════════════
 
 title: "Project name"
-description: "One-line summary. Shows on the card, the /projects/ listing, and as the page subtitle."
-tag: "Backend"                       # drives the auto cover art: Backend · Payments · APIs · Tooling · Realtime · Infra …
-stack: ["Node.js", "PostgreSQL", "Redis"]   # rendered as chips under the cover
-role: "Backend & infra"              # shown in the meta bar
-year: 2026                           # shown in the meta bar
+# short: "Two words"            # OPTIONAL. Shown while the page opens. Needed when the title is longer than two words.
+description: "One line, up to 155 characters. Shows on the card, in the list, under the title and in search results."
+# seoDescription: "Only if search results need a different line. Up to 155 characters, different from every other page."
+tag: "Backend"                       # Backend · Payments · APIs · Tooling · Realtime · Infra …
+stack: ["Node.js", "PostgreSQL", "Redis"]
+role: "Backend & infra"              # your part, exactly: "Solo", "Team of three, backend", "Took over, maintain solo"
+year: 2026
 status: "In production"              # e.g. In production · Shipped · Prototype
 # live: "https://example.com"        # OPTIONAL → renders a "Demo ↗" button
 # source: "https://github.com/you/repo"  # OPTIONAL → renders a "Source ↗" button
-# cover: "/projects/my-cover.jpg"    # OPTIONAL. Put it in public/projects/. Omit → auto art from the tag.
-featured: false                      # true → this becomes the big featured card at the top of /projects/
+# cover: "/projects/my-cover.jpg"    # OPTIONAL. A screenshot in public/projects/, or a dotted object, "/art/name.png". Omit → the title is the picture.
+featured: false
 order: 10                            # sort order across projects (lower = earlier)
 ---
 
-Open with the problem this project solves — the first paragraph gets a drop cap.
-Keep it human: what was broken, who it was for, why it mattered.
+Start with the situation: who had the problem, and what it looked like on the
+day. Two or three sentences. Not a definition, and not a list of features.
 
-## What it does
+## A heading that says what the section says
 
-- The headline capabilities
-- one bullet each
-- keep them concrete
+"Two rounds of bidding, one purse" is better than "How it works". Pick the one
+or two decisions that were actually difficult and explain those. Let the shape
+follow the story: two project pages with the same headings means one is wrong.
 
-## How it works
-
-Explain the interesting decision or two. Code blocks render on a dark card:
-
-```js
+```js title="server.js"
 app.get("/health", (_, res) => res.json({ ok: true }));
 ```
 
-Everything the blog theme styles works here too — **bold**, `inline code`,
-> block-quotes,
+Everything in the blog template works here too: tables, pictures
+(`![what it shows](/projects/shot.jpg)`, files in `public/projects/`) and callouts.
 
-tables, images (`![alt](/projects/shot.jpg)`, files in `public/projects/`), and
-`---` dividers.
+## What it doesn't do
 
-## What I'd do differently
-
-A short, honest reflection reads better than a victory lap. Delete the sections
-you don't need and the project page is done.
+Say what is missing, or what you would change. If other people built it with
+you, say who did which part. Then stop. No closing moral needed.

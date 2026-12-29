@@ -1,0 +1,78 @@
+<meta name="phone">
+<style>
+  .h { font: 400 28px Redaction; letter-spacing: -.01em; }
+  .t { font-size: 20px; } .m { font: 16.5px 'Departure Mono'; } .n { font: 22px 'Departure Mono'; }
+  .l { stroke: var(--ink); stroke-width: 2; fill: none; } .way { stroke-width: 6; } .k { fill: var(--ink); } .p { fill: var(--paper); } .c { text-anchor: middle; }
+  .pic { margin-top: 30px; } .sub { text-wrap: balance; }
+  @media (max-width: 640px) { .pic { margin-top: 20px; } .h { font-size: 23px; } .t { font-size: 16.5px; } .m { font-size: 14.667px; } }
+</style>
+<main>
+  <h1>Reading the row with id = 42</h1>
+  <p class="sub">The key leads straight to a byte offset, so nothing else is read.</p>
+
+  <div class="pic only-w"><svg width="988" height="500" viewBox="0 0 988 500">
+    <defs><marker id="a" markerWidth="14" markerHeight="14" refX="4" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path class="k" d="M0 0 14 7 0 14z"/></marker></defs>
+    <!-- memory -->
+    <text class="m" x="0" y="16">IN MEMORY</text>
+    <rect class="l" x="1" y="43" width="248" height="92"/>
+    <text class="h" x="20" y="82">BQL command</text>
+    <text class="t" x="20" y="112">tokenized and parsed</text>
+    <path class="l" d="M250 89H496" marker-end="url(#a)"/>
+    <text class="t" x="372" y="78" text-anchor="middle">look up 42</text>
+    <!-- tree: the root, then three nodes; the wide line is the way taken -->
+    <path class="l" d="M514 113 400 180M606 113 720 180"/>
+    <path class="l way" d="M560 113V180"/>
+    <path class="l" d="M514 65h92v48h-92zM560 65v48"/>
+    <path class="l" d="M332 180h136v46h-136zM377.300 180v46M422.700 180v46M492 180h136v46h-136zM652 180h136v46h-136zM697.300 180v46M742.700 180v46"/>
+    <rect class="k" x="537" y="180" width="46" height="46"/>
+    <text class="n p c" x="560" y="211">42</text>
+    <text class="h" x="640" y="84">B-Tree index</text>
+    <text class="t" x="640" y="112">turns a key into a byte offset</text>
+    <!-- the way down -->
+    <path class="l way" d="M560 226V350"/>
+    <path class="k" d="M546 346h28l-14 22z"/>
+    <path class="l" d="M0 270H546M574 270H988"/>
+    <!-- disk -->
+    <text class="m" x="0" y="300">ON DISK</text>
+    <text class="m" x="590" y="310">seek(offset)</text>
+    <text class="t" x="590" y="337">RandomAccessFile goes to that byte</text>
+    <path class="l" d="M1 370H987V424H1zM96 370v54M226 370v54M300 370v54M446 370v54M812 370v54M884 370v54"/>
+    <rect class="k" x="559" y="369" width="140" height="56"/>
+    <path class="l" d="M1 440v20M560 440v20M4 450H557"/>
+    <path class="k" d="M2 450l12-6v12zM559 450l-12-6v12z"/>
+    <text class="t c" x="280" y="482">the offset: how far into the file the record starts</text>
+    <text class="h" x="590" y="458">The record</text>
+    <text class="t" x="590" y="486">its bytes, decoded</text>
+  </svg></div>
+
+  <div class="pic only-m"><svg width="396" height="590" viewBox="0 0 396 590">
+    <defs><marker id="b" markerWidth="12" markerHeight="12" refX="3" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path class="k" d="M0 0 12 6 0 12z"/></marker></defs>
+    <text class="m" x="0" y="13">IN MEMORY</text>
+    <rect class="l" x="98" y="31" width="200" height="74"/>
+    <text class="h c" x="198" y="62">BQL command</text>
+    <text class="t c" x="198" y="88">tokenized and parsed</text>
+    <path class="l" d="M198 106V142" marker-end="url(#b)"/>
+    <text class="t" x="212" y="132">look up 42</text>
+    <path class="l" d="M160 194 55 262M236 194 341 262"/>
+    <path class="l way" d="M198 194V262"/>
+    <path class="l" d="M160 154h76v40h-76zM198 154v40"/>
+    <path class="l" d="M1 262h108v40h-108zM37 262v40M73 262v40M144 262h108v40h-108zM287 262h108v40h-108zM323 262v40M359 262v40"/>
+    <rect class="k" x="179" y="262" width="38" height="40"/>
+    <text class="n p c" x="198" y="290">42</text>
+    <text class="h" x="0" y="181">B-Tree index</text>
+    <text class="t" x="250" y="171">turns a key into</text><text class="t" x="250" y="192">a byte offset</text>
+    <path class="l way" d="M198 302V428"/>
+    <path class="k" d="M186 425h24l-12 19z"/>
+    <path class="l" d="M0 336H184M212 336H396"/>
+    <text class="m" x="0" y="362">ON DISK</text>
+    <text class="m" x="224" y="380">seek(offset)</text>
+    <text class="t" x="224" y="402">RandomAccessFile</text><text class="t" x="224" y="423">goes to that byte</text>
+    <path class="l" d="M1 446H395V492H1zM46 446v46M108 446v46M140 446v46M322 446v46M354 446v46"/>
+    <rect class="k" x="197" y="445" width="82" height="48"/>
+    <path class="l" d="M1 506v18M198 506v18M4 515H195"/>
+    <path class="k" d="M2 515l11-5.500v11zM197 515l-11-5.500v11z"/>
+    <text class="t" x="0" y="546">the offset: how far</text><text class="t" x="0" y="567">into the file the</text><text class="t" x="0" y="588">record starts</text>
+    <text class="h" x="222" y="526">The record</text>
+    <text class="t" x="222" y="550">its bytes, decoded</text>
+  </svg></div>
+</main>

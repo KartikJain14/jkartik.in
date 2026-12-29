@@ -1,5 +1,10 @@
 node_modules
 dist
+.drafts
+.impeccable
+public/_d
+docs
+art
 .astro
 resume/.out
 resume/CAREER.md
@@ -13,3 +18,4 @@ yarn-error.log*
 .vscode
 .DS_Store
 # NOTE: .git is intentionally NOT ignored — the sitemap reads git history to date each page.
+.lighthouseci

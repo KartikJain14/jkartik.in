@@ -1,9 +1,23 @@
 % ---------------------------------------------------------------- experience
 \section{Experience}\label{sec:exp}
 
+% ............................................................ Techwondoe
+\entry[exp:techwondoe]{Techwondoe}{Nov 2026 -- Dec 2026}
+\dek{AI Backend Intern. Built internal automation and AI agents, and did the research behind a platform decision.}
+
+\runin{Internal automation} Kartik designed and built internal automation workflows and custom AI agent
+skills that solved an operations problem the company had lived with for a long time.
+
+\runin{From scripts to agents} Kartik worked extensively with GitHub CLI to automate workflows, then
+turned them into AI agents for the company's own use.
+
+\runin{Platform research} Kartik researched and compared self-hosted platforms against the company's
+infrastructure and needs. The evidence shaped which platform it adopted, and Kartik wrote the
+documentation and made the video tutorials for getting started with it.
+
 % ............................................................ VisionRise
-\entry[exp:visionrise]{VisionRise Technosoft Pvt.\ Ltd.}{Apr 2026 -- Oct 2026 · Mumbai}
-\dek{Software Engineer Intern. Built the company's white-label learning platform and ran its production server.}
+\entry[exp:visionrise]{VisionRise Technosoft Pvt.\ Ltd.}{May 2026 -- Oct 2026 · Mumbai}
+\dek{Software Developer Intern. Built the company's white-label learning platform and ran its production server.}
 
 \begin{facts}
 \fact{Company}{Edtech and software company behind the Rise Academy / Rise Institute and eGuru brands
@@ -23,7 +37,7 @@ students on Android, iOS and the web. Kartik built it from the database schema t
 listing, then forked it into eGuru, a second branded app.
 
 \runin{Backend architecture} A Node.js/Express API in TypeScript (\tld40,000 lines), organised into
-20 domain modules that together expose 276 REST routes: admin, AI, analytics, assignments, audit,
+20 domain modules that together expose more than 260 REST endpoints: admin, AI, analytics, assignments, audit,
 auth, calendar, certificates, courses, enrollments, lessons, live classes, media, modules,
 notifications, payments, quizzes, reports, settings and users. Inputs are validated with Zod at the
 boundary, data lives in PostgreSQL with schema changes tracked as Drizzle migrations, and the
@@ -43,11 +57,11 @@ can be verified through a SHA-256 hash.
 \begin{center}
 \vspace{2pt}
 \begin{tikzpicture}[
-  font=\sffamily\footnotesize,
-  box/.style={draw=hair, line width=0.5pt, rounded corners=2pt, fill=wash, text=ink,
+  font=\small,
+  box/.style={draw=ink, line width=0.5pt, fill=paperup, text=ink,
               align=center, inner xsep=5pt, inner ysep=4pt, minimum width=36mm, minimum height=10mm},
-  arrow/.style={-{Stealth[length=4pt,width=3.5pt]}, draw=muted, line width=0.55pt},
-  tag/.style={font=\sffamily\scriptsize, text=muted}]
+  arrow/.style={-{Stealth[length=4pt,width=3.5pt]}, draw=ink, line width=0.55pt},
+  tag/.style={font=\footnotesize, text=muted}]
   \node[box] (up)  at (0,0)      {Course video\\uploaded by staff};
   \node[box] (ff)  at (5.1,0)    {FFmpeg transcode\\to AES-128 HLS};
   \node[box] (gcs) at (10.2,0)   {Google Cloud Storage\\encrypted segments};
@@ -61,7 +75,7 @@ can be verified through a SHA-256 hash.
   \draw[arrow] (url) -- (gcs);
 \end{tikzpicture}\par
 \vspace{3pt}
-{\footnotesize\itshape\color{muted}Paid-video path: content is encrypted when it is transcoded and is reachable only with a session token and an expiring URL.}
+{\small\color{muted}Paid-video path: content is encrypted when it is transcoded and is reachable only with a session token and an expiring URL.}
 \end{center}
 
 \runin{Authentication and access} Students sign in with Google or with a PIN tied to a phone number
@@ -97,7 +111,7 @@ backend, and deployed through a pipeline onto a server that Kartik set up and ma
 \dek{Security Engineer Intern for three months at a Mumbai-based VAPT and offensive-security firm: client testing, internal tooling and purple-team exercises, using BBOT, Semgrep, Neo4j, Nuclei and Sliver C2.}
 
 \runin{Attack-surface monitoring} Kartik automated recurring external attack-surface monitoring with
-BBOT, cutting manual reconnaissance and saving \tld\$20,000 a year.
+BBOT. It replaced an external tool that cost the company \tld\$20,000 a year.
 
 \runin{Static analysis at scale} Kartik single-handedly built a custom Semgrep (SAST) module with
 Neo4j-based graph visualisation, for analysing large codebases.
@@ -110,12 +124,12 @@ their detection with custom Nuclei templates.
 \runin{Purple teaming} Deployed and operated the Sliver C2 framework for purple-team exercises that
 emulated real-world intrusions.
 
-\runin{Outcome} Two high-severity findings for a client, a recurring recon task automated with a
-\tld\$20,000-a-year saving, and an in-house SAST module.
+\runin{Outcome} Two high-severity findings for a client, attack-surface monitoring that replaced
+a \tld\$20,000-a-year external tool, and an in-house SAST module.
 
 % ............................................................ Freelance
-\entry[exp:freelance]{Freelance}{May 2025 -- Oct 2026}
-\dek{Self-employed Backend \& Security Engineer. Two separate engagements, not continuous; clients are not named.}
+\entry[exp:freelance]{Freelance}{May 2025 -- Nov 2026}
+\dek{Self-employed Backend \& Security Engineer. Three separate engagements, not continuous.}
 
 \minientry{Incident response and hardening}{May -- Jun 2025 · about one month}
 A freelance client ran a web platform with 16,000+ users. Kartik hardened its server
@@ -125,12 +139,23 @@ the attack and restored service through rapid backup and recovery.
 \minientry[proj:sports]{sports-live: tournament auction and scoring platform}{Aug 2026 -- Oct 2026}
 Built for a client and used at ELEV8, a pickleball tournament in which \tld200 players were
 auctioned into 8 teams. The platform covers player registration and verification, a purse-based
-live player auction with a board for the projector, fixtures, live scoring and standings. Venue
-Wi-Fi is unreliable, so writes go into an offline queue in IndexedDB and are sent when the
-connection returns.
+live player auction with a board for the projector, fixtures, live scoring and standings. Each
+sale runs in one database function that locks the team and the player, so nobody is sold twice and
+no team overspends. The projector board polls for the current state, so it recovers from a dropped
+connection by itself.
 
 \begin{facts}
 \fact{Ownership}{Solo}
-\fact{Stack}{Next.js 16, Supabase (PostgreSQL with row-level security, Realtime, Storage),
-  server-side image processing, IndexedDB, Vitest}
+\fact{Stack}{Next.js 16, Supabase (PostgreSQL with row-level security, Storage),
+  server-side image processing, Vitest}
+\end{facts}
+
+\minientry[proj:shopfloor]{Production dashboard for Graphite Foils India}{Nov 2026}
+A supervisor uploads the monthly Excel production plan, reviews the warnings row by row and
+publishes it to the factory's televisions. They update themselves and keep showing the last schedule
+if the connection drops.
+
+\begin{facts}
+\fact{Ownership}{Solo}
+\fact{Stack}{TypeScript, Fastify, React, Vite, SQLite, ExcelJS}
 \end{facts}

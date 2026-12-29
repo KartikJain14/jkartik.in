@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+/** @param {string} publicPath @returns {{ width: number, height: number } | null} */
 export function imageSize(publicPath) {
   if (!publicPath.startsWith('/')) return null;
   let b;
@@ -42,6 +43,7 @@ export function imageSize(publicPath) {
 }
 
 /** Image MIME type from the file's magic bytes (not its extension). */
+/** @param {string} publicPath @returns {string | null} */
 export function imageType(publicPath) {
   try {
     const b = readFileSync(join(process.cwd(), 'public', decodeURIComponent(publicPath)));

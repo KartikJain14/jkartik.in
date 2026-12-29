@@ -1,0 +1,30 @@
+/* The look of every diagram in the articles: one ink on the page's paper, the page's own type. Shades are made with
+   dots and lines, never with grey areas, because the dark theme shows the same file with light and dark swapped. */
+:root { --ink: #14161c; --paper: #e4e1d8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1000px; background: var(--paper); color: var(--ink); font: 400 20px/1.35 Newsreader, serif; font-variation-settings: 'opsz' 16; }
+main { padding: 34px 6px 38px; position: relative; }
+h1 { font: 400 40px/1.05 Redaction; letter-spacing: -0.015em; }
+.sub { margin-top: 8px; font-size: 19px; line-height: 1.35; }
+b, .strong { font-weight: 600; }
+.mono, .num { font-family: 'Departure Mono'; font-weight: 400; letter-spacing: 0; }
+.num { font-size: 33px; line-height: 1; } /* 11, 22, 33, 44 px keep its pixels sharp */
+.mono { font-size: 16.5px; }
+.box { border: 2px solid var(--ink); padding: 16px 18px; background: var(--paper); }
+.ink { background: var(--ink); color: var(--paper); }
+/* shades of the one ink, light to dark */
+.d1 { background-image: radial-gradient(circle, var(--ink) 0.9px, transparent 1.2px); background-size: 8px 8px; }
+.d2 { background-image: radial-gradient(circle, var(--ink) 1.1px, transparent 1.4px); background-size: 5px 5px; }
+.d3 { background-image: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 5px); }
+svg { display: block; overflow: visible; }
+svg text { fill: var(--ink); }
+.only-m { display: none; }
+@media (max-width: 640px) {
+  body { width: 400px; font-size: 16.5px; }
+  main { padding: 22px 2px 26px; }
+  h1 { font-size: 29px; }
+  .sub { font-size: 16px; }
+  .num { font-size: 22px; }
+  .mono { font-size: 14px; }
+  .only-m { display: revert; } .only-w { display: none !important; }
+}

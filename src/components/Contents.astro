@@ -1,0 +1,17 @@
+---
+// The sections of an article. On a computer it stays beside the text and marks the section being read.
+// On a phone it is one line that sticks to the top, says the same, and opens into the list.
+interface Props { headings: { slug: string; text: string }[]; line?: boolean; label?: string }
+const { headings, line = false, label = 'In this article' } = Astro.props;
+---
+{line ? (
+  <details class="toc-line" data-toc-line>
+    <summary><span>{label}</span><b data-toc-now></b><i aria-hidden="true"></i></summary>
+    <ol data-toc>{headings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+  </details>
+) : (
+  <nav class="toc" aria-labelledby="toc-title">
+    <p id="toc-title" class="soft">{label}</p>
+    <ol data-toc>{headings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+  </nav>
+)}

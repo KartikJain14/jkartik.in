@@ -52,6 +52,7 @@ export const SERVICES = [
     serviceType: 'Web application penetration testing',
     description:
       'Manual testing of web apps and APIs for OWASP Top 10 issues such as broken access control, injection, file inclusion, authentication flaws and information disclosure, using Burp Suite, Nuclei and code review.',
+    page: '/hire/website-security-audit/',
   },
   {
     slug: 'backend-api-development',
@@ -59,6 +60,7 @@ export const SERVICES = [
     serviceType: 'Backend development',
     description:
       'REST APIs and backends in Node.js/TypeScript or Python (FastAPI, Flask) on PostgreSQL and Redis, with authentication, role-based access, payment webhooks and file/media handling built in.',
+    page: '/hire/web-app-development/',
   },
   {
     slug: 'devops-server-hardening',
@@ -75,7 +77,7 @@ const serviceNode = (s: (typeof SERVICES)[number]) => ({
   name: s.name,
   serviceType: s.serviceType,
   description: s.description,
-  url: `${SITE}/hire/`,
+  url: SITE + ('page' in s ? s.page : '/hire/'),
   provider: { '@id': PERSON_ID },
 });
 
@@ -88,7 +90,7 @@ export const personCompact = {
   name: NAME,
   url: `${SITE}/`,
   jobTitle: 'Security Engineer and Backend Developer',
-  image: `${SITE}/kartik.png`,
+  image: `${SITE}/kartik.jpg`,
   sameAs: SAME_AS,
 };
 
@@ -125,10 +127,10 @@ export const personFull = {
   image: {
     '@type': 'ImageObject',
     '@id': `${SITE}/#portrait`,
-    url: `${SITE}/kartik.png`,
-    contentUrl: `${SITE}/kartik.png`,
-    width: 488,
-    height: 488,
+    url: `${SITE}/kartik.jpg`,
+    contentUrl: `${SITE}/kartik.jpg`,
+    width: 1066,
+    height: 1066,
     caption: 'Kartik Jain',
   },
   email: 'mailto:contact@jkartik.in',
@@ -163,8 +165,15 @@ export const personFull = {
   worksFor: [
     {
       '@type': 'EmployeeRole',
-      roleName: 'Software Engineer Intern',
-      startDate: '2026-04',
+      roleName: 'AI Backend Intern',
+      startDate: '2026-11',
+      endDate: '2026-12',
+      worksFor: { '@type': 'Organization', name: 'Techwondoe', url: 'https://techwondoe.com/' },
+    },
+    {
+      '@type': 'EmployeeRole',
+      roleName: 'Software Developer Intern',
+      startDate: '2026-05',
       endDate: '2026-10',
       worksFor: {
         '@type': 'Organization',
@@ -240,7 +249,7 @@ export const personFull = {
     'React Native',
   ],
   award: [
-    '$1,500 bug bounty from Meta for a privilege-escalation vulnerability in WhatsApp (2022)',
+    '$1,500 bug bounty from Meta for a privilege-escalation vulnerability in WhatsApp',
     'First prize, MAL 4 hackathon, Mobile Architecture Lab, Mumbai (2026, team)',
     '1st place on the global leaderboard, chat.win AI Jailbreakathon',
   ],
@@ -258,6 +267,19 @@ export const website = {
   inLanguage: 'en',
   author: { '@id': PERSON_ID },
   publisher: { '@id': PERSON_ID },
+};
+
+/** The freelance side of the same person. /hire/ says everything about it, the service pages point to it. */
+export const business = {
+  '@type': 'ProfessionalService',
+  '@id': `${SITE}/hire/#business`,
+  name: 'Kartik Jain — websites, online stores and web apps',
+  url: `${SITE}/hire/`,
+  email: 'contact@jkartik.in',
+  image: `${SITE}/og/hire.png`,
+  founder: { '@id': PERSON_ID },
+  address: { '@type': 'PostalAddress', addressLocality: 'Mumbai', addressRegion: 'Maharashtra', addressCountry: 'IN' },
+  areaServed: [{ '@type': 'City', name: 'Mumbai' }, { '@type': 'Country', name: 'India' }],
 };
 
 /** BreadcrumbList from [name, path] pairs, e.g. [['Home','/'],['Writing','/blog/']]. */

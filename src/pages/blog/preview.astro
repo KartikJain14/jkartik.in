@@ -1,238 +1,201 @@
 ---
-// Personal, client-side-only live Markdown preview. No server component.
-// noindex + not linked + not in the sitemap. Desktop-only.
-// The preview renders inside an <iframe> so responsive CSS (media queries,
-// vw fonts) reacts to the chosen device width — resizable via presets + slider.
+// Write a post and see it as the site will show it. Runs entirely in the browser: nothing is sent anywhere, and the
+// draft is kept in this browser only. Not linked, not in the sitemap, noindex.
+// The preview is a real article page (the newest one) with its words replaced, in a frame, so every rule for
+// phones, tablets and laptops applies at the width you choose.
 import '../../styles/global.css';
-import templateRaw from '../../content/blog/_template.md?raw';
-import globalCssRaw from '../../styles/global.css?raw';
+import template from '../../content/blog/_template.md?raw';
+import { getPosts } from '../../lib/content';
+const model = (await getPosts())[0];
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Preview — Kartik Jain</title>
+  <meta name="description" content="A private page for writing drafts." />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)" />
   <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <script is:inline>
+    try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
+  </script>
 </head>
 <body>
-  <div class="pv-toobig">
-    <div>
-      <p class="pv-code">Preview · desktop only</p>
-      <p>The live editor needs a wider screen. Open it on a laptop.</p>
-      <a class="nf-home" href="/">← Back home</a>
-    </div>
-  </div>
-
-  <main class="pv">
-    <div class="pv-bar">
-      <span class="pv-title">Markdown preview · <b>local only</b></span>
-      <span class="pv-note">syntax colours &amp; copy button appear on the published post</span>
-      <span class="pv-meta"><span id="pv-count">0</span> words</span>
-      <button id="pv-reset" type="button">Reset to template</button>
-    </div>
-    <div class="pv-panes">
-      <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off">{templateRaw}</textarea>
-      <div class="pv-right">
-        <div class="pv-device-bar">
-          <button type="button" data-w="390">Phone</button>
-          <button type="button" data-w="768">Tablet</button>
-          <button type="button" data-w="1280">Laptop</button>
-          <button type="button" data-w="0">Full</button>
-          <input type="range" id="pv-range" min="320" max="1600" step="10" value="768" aria-label="Preview width" />
-          <span class="pv-w"><span id="pv-w">—</span>&nbsp;px</span>
-        </div>
-        <div class="pv-stage" id="pv-stage">
-          <div class="pv-sizer" id="pv-sizer">
-            <div class="pv-frame-wrap" id="pv-wrap">
-              <iframe id="pv-frame" title="Preview"></iframe>
-            </div>
-          </div>
-        </div>
+  <main class="pv" aria-label="Draft editor" data-view="write" data-model={model ? `/blog/${model.id}/` : ''}>
+    <div class="bar">
+      <h1>Draft</h1>
+      <p class="soft note"><span class="num" data-count>0</span> words. Kept in this browser only.</p>
+      <div class="views" role="group" aria-label="Show">
+        <button type="button" data-to="write" aria-pressed="true">Write</button>
+        <button type="button" data-to="read" aria-pressed="false">Preview</button>
       </div>
+      <button type="button" data-reset>Reset to template</button>
+    </div>
+    <label class="sr-only" for="editor">Markdown</label>
+    <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" set:text={template} />
+    <div class="side">
+      <div class="sizes">
+        {[['Phone', 390], ['Tablet', 768], ['Laptop', 1280], ['Full', 0]].map(([name, w]) => <button type="button" data-w={w} aria-pressed="false">{name}</button>)}
+        <input type="range" min="320" max="1600" step="10" value="768" aria-label="Preview width" data-range />
+        <span class="num soft"><span data-px>0</span> px</span>
+      </div>
+      <div class="stage" data-stage><div class="sizer" data-sizer><iframe title="Preview" data-frame></iframe></div></div>
     </div>
   </main>
-
-  <textarea id="pv-css" hidden>{globalCssRaw}</textarea>
-
-  <style>
-    .pv { height: 100vh; height: 100svh; display: flex; flex-direction: column; }
-    .pv-bar {
-      display: flex; align-items: center; gap: 18px; padding: 11px 18px;
-      border-bottom: 1px solid var(--hairline);
-      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--ink-faint);
-    }
-    .pv-title b { color: var(--accent); font-weight: 700; }
-    .pv-note { color: var(--ink-faint); opacity: 0.7; }
-    .pv-meta { margin-left: auto; }
-    .pv-bar button {
-      font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase;
-      color: var(--ink-dim); background: none; border: 1px solid var(--pill-border); border-radius: 999px;
-      padding: 6px 13px; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease;
-    }
-    .pv-bar button:hover { color: var(--accent); border-color: var(--accent); }
-    .pv-panes { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
-    #editor {
-      border: none; outline: none; resize: none; padding: 26px 28px;
-      background: var(--code-bg); color: var(--ink);
-      font-family: var(--mono); font-size: 0.82rem; line-height: 1.7;
-      border-right: 1px solid var(--hairline); tab-size: 2;
-    }
-
-    .pv-right { display: flex; flex-direction: column; min-height: 0; }
-    .pv-device-bar {
-      display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-      border-bottom: 1px solid var(--hairline); flex-wrap: wrap;
-    }
-    .pv-device-bar button {
-      font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--ink-dim); background: none; border: 1px solid var(--pill-border); border-radius: 999px;
-      padding: 5px 11px; cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-    .pv-device-bar button:hover { color: var(--accent); border-color: var(--accent); }
-    .pv-device-bar button.active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
-    #pv-range { flex: 1; min-width: 90px; max-width: 240px; accent-color: var(--accent); }
-    .pv-w { font-family: var(--mono); font-size: 0.66rem; color: var(--ink-faint); white-space: nowrap; }
-
-    .pv-stage {
-      flex: 1; min-height: 0; overflow: auto; background: var(--code-bg);
-      display: flex; justify-content: center; align-items: flex-start; padding: 16px;
-    }
-    .pv-sizer { flex: none; }
-    .pv-frame-wrap {
-      transform-origin: top left; background: var(--bg);
-      border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
-    }
-    #pv-frame { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
-
-    .pv-toobig { display: none; }
-    @media (max-width: 900px) {
-      .pv { display: none; }
-      .pv-toobig {
-        display: flex; min-height: 100vh; align-items: center; justify-content: center;
-        text-align: center; padding: 40px;
-      }
-      .pv-toobig p { color: var(--ink-dim); margin-bottom: 12px; }
-      .pv-code { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
-      .pv-toobig .nf-home { margin-top: 12px; }
-    }
-  </style>
-
-  <script>
-    import { marked } from 'marked';
-
-    const KEY = 'jk-blog-preview';
-    const ed = document.getElementById('editor');
-    const countEl = document.getElementById('pv-count');
-    const resetBtn = document.getElementById('pv-reset');
-    const frame = document.getElementById('pv-frame');
-    const wrap = document.getElementById('pv-wrap');
-    const sizer = document.getElementById('pv-sizer');
-    const stage = document.getElementById('pv-stage');
-    const range = document.getElementById('pv-range');
-    const wEl = document.getElementById('pv-w');
-    const css = document.getElementById('pv-css').value;
-    const template = ed.value;
-
-    marked.setOptions({ gfm: true, breaks: false });
-    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-    function splitFrontmatter(src) {
-      const m = src.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-      const data = {};
-      let body = src;
-      if (m) {
-        body = src.slice(m[0].length);
-        for (const line of m[1].split(/\r?\n/)) {
-          const t = line.trim();
-          if (!t || t.startsWith('#')) continue;
-          const km = t.match(/^([A-Za-z_]+):\s*(.*)$/);
-          if (km) data[km[1]] = km[2].trim().replace(/\s+#.*$/, '').replace(/^["']|["']$/g, '');
-        }
-      }
-      return { data, body };
-    }
-
-    // build the iframe document once, then only swap innerHTML on edits
-    const skeleton =
-      '<!DOCTYPE html><html><head><meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-      '<style>' + css + '</style>' +
-      '<style>.post-head{padding-top:34px}body{overflow-x:hidden}</style>' +
-      '</head><body><article><div class="post-head" id="h"></div><div class="prose" id="b"></div></article></body></html>';
-    const doc = frame.contentDocument;
-    doc.open(); doc.write(skeleton); doc.close();
-    const fHead = doc.getElementById('h');
-    const fBody = doc.getElementById('b');
-
-    function render() {
-      const { data, body } = splitFrontmatter(ed.value);
-      const tag = esc(data.tag || 'Notes');
-      const title = esc(data.title || 'Untitled');
-      const date = esc(data.date || '');
-      fHead.innerHTML =
-        '<p class="eyebrow">' + tag + '</p><h1 class="title">' + title + '</h1>' +
-        '<div class="byline"><span class="who">Kartik Jain</span>' +
-        (date ? '<span>' + date + '</span>' : '') + '<span>preview</span></div>';
-      fBody.innerHTML = marked.parse(body);
-      const words = body.trim() ? body.trim().split(/\s+/).length : 0;
-      countEl.textContent = String(words);
-      try { localStorage.setItem(KEY, ed.value); } catch (e) {}
-    }
-
-    // device sizing — scale-to-fit so a wide device still fits inside the pane
-    let deviceW = 0; // 0 = full (pane width)
-    function applyDevice() {
-      const SW = Math.max(200, stage.clientWidth - 32);
-      const SH = Math.max(200, stage.clientHeight - 32);
-      const DW = deviceW > 0 ? deviceW : SW;
-      const scale = Math.min(1, SW / DW);
-      const vh = SH / scale;
-      wrap.style.width = DW + 'px';
-      wrap.style.height = vh + 'px';
-      wrap.style.transform = 'scale(' + scale + ')';
-      sizer.style.width = DW * scale + 'px';
-      sizer.style.height = vh * scale + 'px';
-      wEl.textContent = String(Math.round(DW));
-    }
-
-    const deviceBtns = Array.from(document.querySelectorAll('.pv-device-bar button[data-w]'));
-    function setActive(btn) { deviceBtns.forEach((b) => b.classList.toggle('active', b === btn)); }
-    deviceBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        deviceW = +btn.dataset.w;
-        setActive(btn);
-        if (deviceW > 0) range.value = String(deviceW);
-        applyDevice();
-      });
-    });
-    range.addEventListener('input', () => {
-      deviceW = +range.value;
-      setActive(null);
-      applyDevice();
-    });
-    window.addEventListener('resize', applyDevice);
-
-    // restore draft
-    try { const s = localStorage.getItem(KEY); if (s) ed.value = s; } catch (e) {}
-    ed.addEventListener('input', render);
-    resetBtn.addEventListener('click', () => { ed.value = template; render(); });
-
-    // init — optional ?w=390 sets the starting width (bookmarkable)
-    const pw = parseInt(new URLSearchParams(location.search).get('w') || '', 10);
-    if (pw > 0) {
-      deviceW = pw;
-      range.value = String(Math.min(1600, Math.max(320, pw)));
-      setActive(deviceBtns.find((b) => +b.dataset.w === pw) || null);
-    } else {
-      setActive(deviceBtns.find((b) => b.dataset.w === '0') || null);
-    }
-    render();
-    requestAnimationFrame(applyDevice);
-  </script>
 </body>
 </html>
+<style>
+  :global(body) { overflow: hidden; padding: 0; }
+  .pv { height: 100svh; display: grid; grid-template: auto minmax(0, 1fr) / 1fr 1fr; }
+  .bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px 24px; padding: 6px 20px; border-bottom: 1px solid var(--rule); }
+  .bar h1 { font-size: 1.5rem; }
+  .bar .note { flex: 1; }
+  .pv button { min-height: 44px; padding: 0 6px; }
+  .pv button[aria-pressed='true'] { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.3em; }
+  @media (hover: hover) { .pv button:hover { text-decoration: underline; text-underline-offset: 0.3em; } }
+  .views { display: none; }
+  textarea { border: 0; border-radius: 0; resize: none; padding: 24px; background: var(--slab); color: var(--on-slab); font: 400 1rem/1.7 var(--mono); tab-size: 2; }
+  textarea:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+  .side { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+  .sizes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding: 2px 20px; border-bottom: 1px solid var(--rule); }
+  .sizes input { height: 44px; flex: 1; min-width: 90px; max-width: 240px; accent-color: var(--ink); }
+  .stage { overflow: auto; padding: 16px; background: var(--paper-down); display: flex; justify-content: center; align-items: flex-start; }
+  .sizer { flex: none; }
+  iframe { display: block; border: 0; transform-origin: 0 0; background: var(--paper); }
+  @media (max-width: 900px) {
+    .pv { grid-template: auto minmax(0, 1fr) / 1fr; }
+    .views { display: flex; gap: 6px; }
+    .bar { flex-wrap: wrap; padding: 6px var(--edge, 20px); }
+    .bar .note { order: 5; flex: 1 0 50%; }
+    .bar h1 { flex: 1; }
+    [data-reset] { order: 6; }
+    .sizes { display: none; }
+    .side { grid-template-rows: minmax(0, 1fr); }
+    .stage { padding: 0; }
+    [data-view='write'] .side, [data-view='read'] textarea { display: none; }
+  }
+</style>
+<script>
+  import { Marked } from 'marked';
+  import { picturesIn, prose } from '../../lib/prose.mjs';
+
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const KEY = 'jk-blog-preview';
+  const root = $('.pv'), editor = $<HTMLTextAreaElement>('#editor'), frame = $<HTMLIFrameElement>('[data-frame]');
+  const stage = $('[data-stage]'), sizer = $('[data-sizer]'), range = $<HTMLInputElement>('[data-range]');
+  const template = editor.value;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const marked = new Marked({
+    gfm: true,
+    renderer: {
+      code: ({ text, lang = '' }) => {
+        const file = lang.match(/\b(?:title|file)="([^"]+)"/)?.[1];
+        return `<pre class="astro-code" data-language="${esc(lang.split(/\s/)[0] || 'plaintext')}"${file ? ` data-file="${esc(file)}"` : ''}><code>${esc(text)}</code></pre>`;
+      },
+    },
+  });
+
+  // sizes of the pictures in the draft, and whether they are line drawings (as in src/lib/pictures.ts)
+  const known = new Map<string, { width: number; height: number; drawn: boolean } | null>();
+  const learn = (src: string) => {
+    if (known.has(src)) return;
+    known.set(src, null);
+    const img = new Image();
+    img.onload = () => {
+      const c = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!;
+      const [w, h] = [img.naturalWidth - 3, img.naturalHeight - 3];
+      const drawn = /\.(png|svg)$/i.test(src) && [[2, 2], [w, 2], [2, h], [w, h]].every(([x, y]) => {
+        c.fillStyle = '#fff'; c.fillRect(0, 0, 1, 1); c.drawImage(img, x, y, 1, 1, 0, 0, 1, 1);
+        const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
+        return Math.abs(r - 228) < 4 && Math.abs(g - 225) < 4 && Math.abs(b - 216) < 4;
+      });
+      known.set(src, { width: img.naturalWidth, height: img.naturalHeight, drawn });
+      show();
+    };
+    img.src = src;
+  };
+
+  const parts = (text: string) => {
+    const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+    const data: Record<string, string> = {};
+    for (const line of m?.[1].split(/\r?\n/) ?? []) {
+      const pair = line.trim().match(/^([A-Za-z_]+):\s*(.*)$/);
+      if (pair) data[pair[1]] = pair[2].replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, '');
+    }
+    return { data, body: m ? text.slice(m[0].length) : text };
+  };
+  const day = (s?: string) => { const d = new Date(s ?? ''); return Number.isNaN(d.valueOf()) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+
+  function show() {
+    const { data, body } = parts(editor.value);
+    const words = body.trim() ? body.trim().split(/\s+/).length : 0;
+    $('[data-count]').textContent = String(words);
+    try { localStorage.setItem(KEY, editor.value); } catch {}
+    const page = frame.contentDocument, text = page?.querySelector('[data-prose]');
+    if (!page || !text) return;
+    const raw = marked.parse(body, { async: false });
+    picturesIn(raw).forEach(learn);
+    text.innerHTML = prose(raw, { look: (src) => known.get(src) ?? null });
+    page.querySelector('h1')!.textContent = data.title || 'Untitled';
+    page.querySelector('.post-words > .lead')!.textContent = data.description ?? '';
+    const facts = [['By', 'Kartik Jain'], ['Published', day(data.date)], ['Updated', day(data.updated)], [data.tag || 'Notes', `${Math.max(1, Math.round(words / 200))} min read`]];
+    page.querySelector('.byline')!.innerHTML = facts.filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    page.querySelector('#picture')!.innerHTML = data.cover?.startsWith('/art/') ? `<span class="plate plate-art" style="--ar:1200/630;--art:url(${esc(data.cover)})"><i></i></span>` : data.cover ? `<span class="plate" style="--ar:1200/630"><img src="${esc(data.cover)}" alt=""></span>` : '';
+    const sections = [...text.querySelectorAll('h2')];
+    page.querySelectorAll('.toc, .toc-line').forEach((list) => {
+      (list as HTMLElement).hidden = sections.length < 3;
+      const ol = list.querySelector('ol, ul');
+      if (ol) ol.innerHTML = sections.map((h) => `<li><a href="#${h.id}">${esc(h.textContent ?? '')}</a></li>`).join('');
+    });
+  }
+
+  // the newest article without its scripts, so nothing runs or counts as a visit
+  async function open() {
+    const from = root.dataset.model;
+    if (!from) return;
+    const page = new DOMParser().parseFromString(await (await fetch(from)).text(), 'text/html');
+    page.querySelectorAll('script, .more, .pager, .intro, .sheet, dialog, [popover]').forEach((el) => el.remove());
+    page.documentElement.dataset.theme = document.documentElement.dataset.theme;
+    page.head.insertAdjacentHTML('afterbegin', `<base target="_blank">`);
+    frame.addEventListener('load', () => {
+      frame.contentDocument!.addEventListener('click', (e) => {
+        const link = (e.target as Element).closest('a');
+        if (!link) return;
+        e.preventDefault(); // stay on the draft; links to a section scroll to it
+        const id = link.getAttribute('href')?.match(/^#(.+)/)?.[1];
+        if (id) frame.contentDocument!.getElementById(decodeURIComponent(id))?.scrollIntoView();
+      });
+      show();
+    }, { once: true });
+    frame.srcdoc = `<!DOCTYPE html>${page.documentElement.outerHTML}`;
+  }
+
+  // a width wider than the space is scaled down to fit
+  let width = 0;
+  function fit() {
+    const narrow = matchMedia('(max-width: 900px)').matches, pad = narrow ? 0 : 32;
+    const w = Math.max(200, stage.clientWidth - pad), h = Math.max(200, stage.clientHeight - pad);
+    const want = narrow ? w : width || w, scale = Math.min(1, w / want);
+    Object.assign(frame.style, { width: `${want}px`, height: `${h / scale}px`, transform: `scale(${scale})` });
+    Object.assign(sizer.style, { width: `${want * scale}px`, height: `${h}px` });
+    $('[data-px]').textContent = String(Math.round(want));
+    document.querySelectorAll<HTMLElement>('[data-w]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.w) === width)));
+  }
+  root.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button');
+    if (!b) return;
+    if (b.dataset.w) { width = Number(b.dataset.w); if (width) range.value = String(width); fit(); }
+    if (b.dataset.to) { root.dataset.view = b.dataset.to; root.querySelectorAll('[data-to]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); fit(); }
+    if ('reset' in b.dataset) { editor.value = template; show(); }
+  });
+  range.addEventListener('input', () => { width = Number(range.value); fit(); });
+  addEventListener('resize', fit);
+  editor.addEventListener('input', show);
+
+  try { editor.value = localStorage.getItem(KEY) || template; } catch {}
+  // ?w=390 opens at that width, so it can be bookmarked
+  width = Math.max(0, Math.min(1600, Number(new URLSearchParams(location.search).get('w')) || 0));
+  if (width) range.value = String(width);
+  fit(); show(); void open();
+</script>

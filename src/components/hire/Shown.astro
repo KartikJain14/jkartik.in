@@ -1,0 +1,54 @@
+---
+// The sites that back a service page: picture on one side, what was done and what the client said on the other.
+// The words come from the page's own file, the rest from src/data/showcase.ts and the approved reviews.
+import { bySlug, quotes } from '../../lib/hire';
+import Plate from '../Plate.astro';
+import Cutting from './Cutting.astro';
+import { sizesFor, srcsetFor } from '../../lib/content';
+interface Props { items: { site: string; text: string }[] }
+const items = Astro.props.items.map(({ site, text }) => {
+  const w = bySlug(site);
+  if (!w) throw new Error(`src/content/services: there is no site called "${site}" in src/data/showcase.ts`);
+  return { w, text, quote: quotes.find((q) => q.site === site && !q.draft) };
+});
+---
+<ul class="shown">
+  {items.map(({ w, text, quote }) => (
+    <li>
+      <div class="sh-pic">
+        <span class="sh-browser"><span class="sh-bar mono">{w.domain}</span><Plate src={w.images.desktop} alt={w.images.alt} ratio="16/10" sizes="(max-width: 900px) 82vw, (max-width: 1800px) 43vw, 764px" /></span>
+        {w.images.mobile && <span class="sh-phone" data-lit><img src={w.images.mobile} srcset={srcsetFor(w.images.mobile)} sizes={sizesFor('(max-width: 700px) 24vw, 180px')} alt="" width="780" height="1688" loading="lazy" decoding="async" /></span>}
+      </div>
+      <div class="sh-text">
+        <h3 class="t-2">{w.name}</h3>
+        <p class="soft">{w.client}, {w.year}</p>
+        <p class="sh-what">{text}</p>
+        {quote && <div class="sh-said"><Cutting quote={quote} /></div>}
+        <p class="sh-links"><span class="soft">{w.roleText}</span>{w.status === 'live' && <a class="link" href={w.url}>{w.domain}</a>}{w.caseStudy && <a class="link" href={w.caseStudy}>Case study</a>}</p>
+      </div>
+    </li>
+  ))}
+</ul>
+<style>
+  .shown { display: grid; gap: clamp(64px, 8vw, 128px); }
+  .shown li { display: grid; grid-template-columns: 7fr 5fr; gap: 32px clamp(32px, 5vw, 96px); align-items: center; }
+  .shown li:nth-child(even) { grid-template-columns: 5fr 7fr; }
+  .shown li:nth-child(even) .sh-pic { order: 1; }
+  .sh-pic { position: relative; padding-right: 9%; }
+  .sh-browser { display: block; background: #14161c; }
+  .sh-bar { display: flex; align-items: center; height: 34px; padding: 0 12px; color: #f4f4f0; }
+  .sh-phone { position: absolute; right: 0; bottom: -4%; width: 21%; display: block; overflow: hidden; aspect-ratio: 780 / 1688; border: clamp(4px, 0.5vw, 7px) solid #14161c; background: #14161c; }
+  .sh-phone img { width: 100%; height: 100%; object-fit: cover; }
+  :global([data-theme='dark']) .sh-browser { background: #3a362e; }
+  :global([data-theme='dark']) .sh-phone { border-color: #3a362e; }
+  .sh-text h3 + p { margin-top: 6px; }
+  .sh-what { margin-top: 18px; max-width: 34em; }
+  .sh-said { margin-top: 26px; }
+  .shown li:nth-child(even) .sh-said { --cut: 0 0, calc(100% - 4px) 8px, 100% calc(100% - 7px), 6px 100%; }
+  .sh-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 24px; }
+  @media (pointer: coarse) { .sh-links { gap: 14px 20px; } .sh-links .link { padding-block: 10px; margin-block: -10px; background-origin: content-box; } }
+  @media (max-width: 900px) {
+    .shown li, .shown li:nth-child(even) { grid-template-columns: 1fr; }
+    .shown li:nth-child(even) .sh-pic { order: 0; }
+  }
+</style>

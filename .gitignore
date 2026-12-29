@@ -1,32 +1,19 @@
-# build output
-dist/
-.astro/
-resume/.out/
-
-# tailored per-application résumés (may contain a phone number — repo is public)
-resume/variants/
-
-# dependencies
 node_modules/
-
-# logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# environment
+dist/
+.drafts/
+.astro/
 .env
-.env.production
+.env.*
+!.env.example
+# generated from the images by scripts/dither.mjs before every dev/build
+public/_d/
 
-# macOS
-.DS_Store
+# local design-tool cache
+.impeccable/
 
-# editor
-.vscode/
-!.vscode/extensions.json
+# Lighthouse CI reports
+.lighthouseci/
 
-# per-agent verification builds (astro build --outDir dist-<name>)
-dist-*/
-
-# job-market research lives in Kartik's private folder, not in this public repo
-resume/MARKET.md
+# résumés tailored to one application stay private; .out is scratch space
+resume/variants/
+resume/.out/

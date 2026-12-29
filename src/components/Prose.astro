@@ -1,0 +1,16 @@
+---
+// The text of one entry, with its Markdown turned into the site's reading elements at build time.
+import '../styles/prose.css';
+import type { Post, Project, Service } from '../lib/content';
+import { pictureOf } from '../lib/pictures';
+import { picturesIn, prose } from '../lib/prose.mjs';
+
+interface Props { entry: Post | Project | Service; dropcap?: boolean }
+const { entry, dropcap = false } = Astro.props;
+const raw = entry.rendered?.html ?? '';
+if (raw.includes('__ASTRO_IMAGE_')) throw new Error(`${entry.collection}/${entry.id}: put pictures in public/ and link to them with a path that starts with "/".`);
+const pictures = new Map(await Promise.all(picturesIn(raw).map(async (src) => [src, await pictureOf(src)] as const)));
+const html = prose(raw, { look: (src) => pictures.get(src) ?? null });
+---
+<div class:list={['prose rich', { dropcap }]} data-prose set:html={html} />
+<script>import '../scripts/reading';</script>

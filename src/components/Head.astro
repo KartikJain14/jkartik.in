@@ -1,0 +1,16 @@
+---
+// Top of every page: the plain name on the left, search and theme on the right. Scrolls away; the dock stays.
+// Everywhere but on the homepage, where they lie on the portrait, those two sit in a box with a line running round it.
+import Icon from './Icon.astro';
+interface Props { note?: string }
+const { note } = Astro.props;
+const boxed = Astro.url.pathname !== '/';
+---
+<div class="wrap head">
+  {note ? <p class="head-note">{note}</p> : <a class="wordmark" href="/">Kartik Jain</a>}
+  <div class:list={['head-tools', { boxed }]}>
+    {boxed && <svg class="search-line" data-loop aria-hidden="true"><rect width="100%" height="100%" pathLength="100" /></svg>}
+    <button type="button" class="search-btn" data-open-search><Icon name="search" /><span class="s-label">Search</span> <kbd data-mod>Ctrl K</kbd></button>
+    <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Toggle light and dark theme" title="Toggle theme"><Icon name="moon" class="t-sun" /><Icon name="sun" class="t-moon" /></button>
+  </div>
+</div>

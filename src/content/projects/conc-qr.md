@@ -1,32 +1,34 @@
 ---
 title: "conc-qr"
-description: "Role-based QR check-in system for Social Conclave — a live-editable permission matrix, phone-camera scanning with a manual fallback, and race-free attendance tracking."
-seoDescription: "Role-based QR check-in system for Social Conclave: a live-editable permission matrix, phone-camera scanning and race-free attendance tracking."
+description: "QR check-in for a 500-delegate conference, built in under two weeks. The permissions can change mid-event and no badge counts twice."
 tag: "Backend"
-cover: "/projects/conc-qr.png"
+cover: "/art/conc-qr.png"
 stack: ["TypeScript", "Express", "Next.js", "PostgreSQL", "Sequelize", "JWT"]
-role: "Solo — full-stack"
+role: "Solo, full-stack"
 year: 2026
-status: "Shipped"
+status: "Used at the event"
 source: "https://github.com/Social-Conclave/conc-qr"
 order: 9
 ---
 
-Social Conclave hands every attendee a QR-coded badge, scanned repeatedly across the event — at the door, at food, at high tea. conc-qr is the system behind those scans: who gets in, who's already eaten, and who's allowed to say yes in the first place. Built solo, in under two weeks, and shipped for the event on January 25, 2026, covering **500+ delegates**. I wrote about the build in more detail on [the blog](/blog/what-conc-qr-taught-me-about-myself/).
+At Social Conclave, one badge is scanned again and again: at registration, at lunch, at high tea, at the evening show. Each scan asks the same two things. Has this person already been here, and is this volunteer allowed to say so? conc-qr answered both for **500+ delegates** in January 2026. I built it alone in under two weeks.
 
-## What it does
+## Two volunteers, one badge
 
-- **Role-based scanning** — four staff roles (`HOSPI`, `RND`, `MGMT`, `SECURITY`), none of them hardcoded to a checkpoint. A JSON access matrix in Postgres maps `day → checkpoint → allowed roles`, editable by an admin mid-event with no redeploy.
-- **Camera scan with a manual fallback** — `html5-qrcode` reads badges off a phone camera at speed; a manual-entry input covers the cases a dim hall or a damaged sticker can't.
-- **Race-free check-ins** — a Postgres `UNIQUE (participant_id, access_type, day)` constraint, not an application-level check, is what actually stops the same badge being scanned twice.
-- **JWT auth, role middleware** — staff log in once per shift; every scan and admin route is gated by role at the middleware layer, not in each handler.
+Two people scan the same badge at the same moment. If the app checks first and saves second, both checks can say "not yet" and the delegate eats twice.
 
-## Under the hood
+So the app doesn't check. It tries to save the scan and lets PostgreSQL decide, with a unique rule on participant, checkpoint and day. If the row goes in, the scan is good. If the rule refuses it, the badge was already used. If the participant doesn't exist, a foreign key refuses it for a different reason, and the volunteer sees a different message. One database call covers all three.
 
-Express + TypeScript on the backend, Sequelize against Postgres, a Next.js scanning app the whole staff runs off their own phones. The scan endpoint does an optimistic insert straight into the `scans` table and reads the outcome from whatever Postgres throws back: a unique-constraint violation means "already scanned today," a foreign-key violation means "unknown participant," success means the badge is now marked used for that checkpoint. No pre-check, no separate lookup — the database is the single source of truth for whether a scan is new. The access matrix itself is cached in memory for five minutes so a scan never waits on a config read, and the whole thing is one Docker image (Postgres + Express + Next.js) deployed for a three-day window.
+## Changing the plan at lunchtime
 
-## What I'd do differently
+Who may scan what is stored as data: for each day and checkpoint, the roles allowed to run it. There are three staff roles, for hospitality, registration and management, and an admin who can edit the table from a page while the event is running. When the hospitality team needs help at the food counter, that's a click. No code changes and nothing restarts.
 
-The access-matrix cache is process-local — fine for a single container, a real problem the moment this needs to run on more than one instance. It's the kind of shortcut that's correct for exactly the scale it was built for and wrong the moment that changes.
+## Scanning on whatever phone they have
 
-> The QR code was never the hard part. The hard part was making sure "who's allowed to scan this" could change three times during the event without anyone touching a deploy.
+Volunteers used their own phones. The web app reads badges with the camera, and there is a box for typing the ID when a sticker is torn or the hall is too dark.
+
+## Its limit
+
+Permissions are kept in memory for five minutes so that a scan never waits for them. That is fine for the single container it ran in. With two, a change made on one would take up to five minutes to reach the other, and the permissions would need to live somewhere shared.
+
+I wrote about building it, and what it showed me about how I work, in [this post](/blog/what-conc-qr-taught-me-about-myself/).

@@ -1,0 +1,51 @@
+---
+// The site's only navigation bar: the same dock on phone and desktop, with a menu that opens out of it.
+// It is plain links plus a native popover, so it works without JavaScript.
+import Icon from './Icon.astro';
+import Copy from './Copy.astro';
+import { EMAIL, pages, socials } from '../data/site';
+import { getServices } from '../lib/content';
+
+interface Props { active?: string }
+const { active } = Astro.props;
+const path = Astro.url.pathname;
+const inDock = ['/', '/projects/', '/blog/', '/research/', '/hire/', '/resume/'];
+const items = inDock.map((href) => pages.find((p) => p.href === href)!);
+const services = (await getServices()).map((s) => ({ href: `/hire/${s.id}/`, label: s.data.short }));
+const current = (href: string) => (active ? href === active : href === path);
+---
+<nav class="dock" aria-label="Main" data-dock>
+  <div class="dock-row">
+    {items.map((p) => (
+      <a class:list={['dock-item', { wide: p.href === '/resume/' }]} href={p.href} aria-current={current(p.href) ? 'page' : undefined}>
+        <Icon name={p.icon} /><span>{p.label}</span>
+      </a>
+    ))}
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-item" popovertarget="menu"><Icon name="menu" /><span>Menu</span></button>
+  </div>
+  <div class="menu" id="menu" popover>
+    <div class="menu-grid">
+      <ul>
+        {pages.map((p) => (
+          <li><a class="menu-page" href={p.href} aria-current={current(p.href) ? 'page' : undefined}><b>{p.label}</b><span>{p.note}</span></a></li>
+        ))}
+      </ul>
+      <div class="menu-side">
+        <div class="menu-build">
+          <p id="menu-build">Services</p>
+          <ul aria-labelledby="menu-build">{services.map((s) => <li><a class="link" href={s.href} aria-current={s.href === path ? 'page' : undefined}>{s.label}</a></li>)}</ul>
+        </div>
+        <dl>
+          <dt>Projects, roles and questions</dt>
+          <dd><a class="link" href={`mailto:${EMAIL}`}>{EMAIL}</a><Copy value={EMAIL} label={`Copy ${EMAIL}`} /></dd>
+        </dl>
+        <div class="menu-social">
+          {socials.map((s) => <a class="icon-btn" href={s.href} aria-label={s.label} title={s.label}><Icon name={s.icon} /></a>)}
+        </div>
+        <p class="menu-more"><a class="link" href="/Kartik_Resume.pdf">Résumé as a PDF</a></p>
+      </div>
+    </div>
+    <button type="button" class="menu-find" data-open-search><Icon name="search" /><span>Search projects and writing</span><kbd data-mod>Ctrl K</kbd></button>
+  </div>
+</nav>

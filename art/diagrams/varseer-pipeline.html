@@ -1,0 +1,63 @@
+<meta name="phone">
+<style>
+  h2 { font: 600 23px/1.2 Newsreader; }
+  .fig { position: relative; height: 768px; margin-top: 30px; }
+  #flow { position: absolute; left: 0; top: 0; }
+  .step { position: absolute; left: 0; width: 442px; padding-left: 62px; }
+  .step > .num { position: absolute; left: 0; top: 0; font-size: 44px; }
+  .step p { font-size: 19px; line-height: 1.32; margin-top: 3px; text-wrap: pretty; }
+  .seed { top: 0; padding: 14px 18px 16px; }
+  .s1 { top: 128px; } .s2 { top: 268px; } .s3 { top: 420px; } .s4 { top: 594px; } .s5 { top: 704px; }
+  /* the way down, from one step to the next */
+  .down::before, .down::after { content: ''; position: absolute; background: var(--ink); }
+  .down::before { left: 12px; top: var(--from, 54px); height: var(--len); width: 2px; }
+  .down::after { left: 6px; top: calc(var(--from, 54px) + var(--len) - 2px); width: 14px; height: 11px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .seed { --from: 86px; --len: 25px; } .s1 { --len: 68px; } .s2 { --len: 80px; } .s3 { --len: 102px; } .s4 { --len: 38px; }
+  .rule { position: absolute; left: 62px; width: 380px; top: 527px; border: solid; border-width: 2px 0; padding: 7px 0 6px; font-size: 18px; line-height: 1.25; }
+  .pile { position: absolute; white-space: nowrap; font-size: 20px; }
+  .pile .num { font-size: 33px; display: inline-block; vertical-align: -3px; margin: 0 4px; }
+  .s2 .pile { left: 488px; top: -268px; } .s2 .pile svg { margin-top: 8px; }
+  .s3 .pile { left: 649px; top: -13px; } .s3 .pile div { position: absolute; left: 194px; top: 9px; }
+  .s4 .pile { left: 722px; top: 8px; } .s4 .pile div { position: absolute; left: 44px; top: -13px; }
+  @media (max-width: 640px) {
+    h2 { font-size: 18px; }
+    .fig { height: auto; margin-top: 18px; }
+    .step, .rule { position: relative; top: auto; left: auto; width: auto; }
+    .step { padding: 0 0 26px 42px; } .seed { padding: 12px 14px 13px; margin-bottom: 38px; }
+    .step > .num { font-size: 33px; top: -1px; }
+    .step p { font-size: 16px; line-height: 1.3; margin-top: 2px; }
+    .down::before { left: 9px; top: 40px; height: auto; bottom: 12px; } .down::after { left: 4px; width: 12px; height: 9px; top: auto; bottom: 5px; }
+    .seed.down::before { top: 100%; height: 22px; bottom: auto; } .seed.down::after { bottom: -31px; }
+    .s2 .pile, .s3 .pile, .s4 .pile { position: relative; left: auto; top: auto; margin-top: 11px; font-size: 16.5px; }
+    .pile .num { font-size: 22px; vertical-align: -2px; margin: 0 3px; }
+    .s2 .pile svg { margin-top: 6px; }
+    .s3 .pile, .s4 .pile { display: flex; align-items: center; gap: 14px; } .s3 .pile div, .s4 .pile div { position: static; }
+    .rule { margin: 0 0 22px 42px; font-size: 16px; } .s3.down::before { bottom: -46px; } .s3.down::after { bottom: -53px; }
+    .s5 { padding-bottom: 0; }
+  }
+</style>
+<main>
+  <h1>One fix in, a short list out</h1>
+  <div class="fig">
+    <svg id="flow" class="only-w" width="988" height="750"></svg>
+    <div class="step seed ink down"><h2>Seed fix</h2><p>The vulnerable function and its patch.</p></div>
+    <div class="step s1 down"><div class="num">1</div><h2>Root cause</h2><p>The guard the patch adds, the dangerous operation it protects (the “sink”) and the code that feeds it (the “def-use slice”).</p></div>
+    <div class="step s2 down"><div class="num">2</div><h2>Retrieve</h2><p>Compare every function by its tokens, syntax tree (AST) and data flow, plus clone and sink signals.</p>
+      <div class="pile"><div>about<span class="num">9,400</span>functions</div><svg class="only-w" id="fw" width="500" height="302"></svg><svg class="only-m" id="fm" width="354" height="240"></svg></div></div>
+    <div class="step s3 down"><div class="num">3</div><h2>Rank fusion</h2><p>Merge the 9 signals by reciprocal rank fusion (RRF) and keep the top 30.</p>
+      <div class="pile"><svg id="thirty" width="178" height="50"></svg><div><span class="num">30</span>shortlisted</div></div></div>
+    <p class="rule">Steps 1 to 3: no LLM, no training on labels.</p>
+    <div class="step s4 down"><div class="num">4</div><h2>LLM triage</h2><p>The 30 are anonymised and shuffled, and the prompt asks for skepticism.</p>
+      <div class="pile"><svg id="two" width="32" height="14"></svg><div>about<span class="num">2</span>flagged</div></div></div>
+    <div class="step s5"><div class="num">5</div><h2>Validate</h2><p>Build with AddressSanitizer (ASan) and run directed fuzzing.</p></div>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id), ink = '#14161c';
+  // 9,400 specks, one per function
+  const field = (id, cols, pitch, dot) => { let d = ''; for (let i = 0; i < 9400; i++) d += `M${+((i % cols) * pitch + (pitch - dot) / 2).toFixed(2)} ${+(Math.floor(i / cols) * pitch).toFixed(2)}h${dot}v${dot}h-${dot}z`; $(id).innerHTML = `<path d="${d}" fill="${ink}"/>`; };
+  field('fw', 125, 4, 2); field('fm', 118, 3, 1.6667);
+  $('thirty').innerHTML = [...Array(30)].map((_, i) => `<rect x="${(i % 10) * 18 + 1}" y="${Math.floor(i / 10) * 18 + 1}" width="12" height="12" fill="none" stroke="${ink}" stroke-width="2"/>`).join('');
+  $('two').innerHTML = [0, 1].map((i) => `<rect x="${i * 18}" y="0" width="14" height="14" fill="${ink}"/>`).join('');
+  $('flow').innerHTML = `<g stroke="${ink}" stroke-width="2" fill="none"><path d="M488 356L648 402M988 356L828 402M652 468L720 592M824 468L756 592"/><g stroke-dasharray="2 5"><path d="M168 282H480M204 434H640M200 609H712"/></g></g>`;
+</script>

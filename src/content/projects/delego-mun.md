@@ -1,30 +1,29 @@
 ---
-title: "Delego — Mumbai MUN app"
-description: "The delegate companion app for Mumbai MUN. I built the FastAPI backend behind its 2024–25 editions, which shipped to the App Store and Play Store for 600+ delegates."
-seoDescription: "Mumbai MUN's delegate app. I built the FastAPI backend behind its 2024–25 editions, which shipped to the App Store and Play Store for 600+ delegates."
+title: "Delego, the Mumbai MUN app"
+short: "Delego"
+description: "The delegate app for Mumbai MUN, used by 600+ delegates. I worked on its FastAPI backend for the 2024–25 editions."
 tag: "APIs"
-cover: "/projects/delego-mun.png"
 source: "https://github.com/munsoc-mpstme/mundra"
-stack: ["FastAPI", "PostgreSQL", "JWT", "Flutter", "QR"]
-role: "Lead backend author"
+stack: ["FastAPI", "SQLite", "JWT", "Flutter", "QR"]
+role: "Backend, 2024–25 editions"
 year: "2024–2025"
 status: "Shipped"
 order: 5
 ---
 
-Mumbai MUN is one of the largest Model UN conferences in India — hundreds of delegates, dozens of committees, three days of chaos to coordinate. Delego is the conference's delegate app, and for its 2024–25 editions I built the backend the whole thing leaned on. It shipped to the App Store and Play Store and carried the conference for 600+ delegates.
+A Model UN conference is a few hundred people in formal wear asking where their committee room is. Delego puts the answer on their phones: schedule, study guides, venue and a personal QR code, in one Flutter app for Mumbai MUN. The 2024–25 editions shipped to the App Store and Play Store for **600+ delegates**.
 
-## What it does
+I worked on the API behind it, a FastAPI service called `mundra`, as part of the MUN Society's technical team.
 
-The Flutter app is the delegate's companion — schedule, committee study guides, venue info, sponsors, and a QR identity used at entry and meals. My side is the API behind all of it:
+## What I built
 
-- **Passwordless auth** — magic links and one-time codes over JWT, so delegates don't manage another password.
-- **Delegate profiles & assignments** — registration, committee/country allocations, and organizer-side verification.
-- **QR identity** — per-delegate QR generation and scan endpoints powering check-in and food distribution, tracked in real time.
-- **Organizer tooling** — CSV import/export, manual verification, rate limiting, and scheduled database backups.
+- **Scanning and meals.** Every delegate has a QR code. I added the scan endpoints and the volunteers' web page for marking a meal as taken, so they can see at once whether a badge has already had lunch.
+- **Password reset by email.** A delegate who forgets a password on the morning of the conference gets a link, not a queue at the help desk.
+- **Schedules that can change late.** Rooms and session times come from the server, so an organizer can move a session without waiting for an app-store review.
+- **The API documentation** the app developers and later teams worked from.
 
-## Why it had to be boring and reliable
+## Built for one weekend
 
-An event backend gets exactly one chance — the conference happens on a fixed date whether the API is ready or not. So the design optimized for *predictable*: a typed FastAPI surface the mobile team could generate against, validation at the boundary, self-generating OpenAPI docs, and rate limiting so a room full of delegates hammering check-in at 9am doesn't take it down.
+A conference happens on its date whether or not the backend is ready. Sign-in and reset are rate-limited, organizers can export lists as CSV, and an admin can download a backup of the whole database at any point in the weekend.
 
-> An event backend's whole job is to be invisible on the one day it matters. This one was — the source is the `mundra` service linked above.
+The app has since been taken over by the next team, and the current edition is their work.

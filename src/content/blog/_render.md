@@ -1,33 +1,36 @@
 ---
 # ══════════════════════════════════════════════════════════════
-#  BLOG POST TEMPLATE — copy me, then delete what you don't need.
+#  BLOG POST TEMPLATE. Copy me, then delete what you don't need.
+#  How it should sound: docs/writing.md
 #
 #  1. Copy this file to a slug:  src/content/blog/my-post.md
 #  2. It publishes at:           /blog/my-post/
 #  3. Files starting with "_" are ignored, so THIS file never shows up.
 #
 #  Everything below the second "---" is the post body (Markdown).
-#  Every element the theme styles is demonstrated once — keep what you
-#  use, delete the rest.
+#  Every element the theme styles is shown once. Keep what you use,
+#  delete the rest.
 # ══════════════════════════════════════════════════════════════
 
 title: "Your headline goes here"
-description: "One or two sentences. Used on the card, the /blog/ listing, and social/OG previews."
+short: "Two words"              # one or two words, shown while the page opens
+description: "Up to 155 characters. Used on the card, in the list, in search results and when the link is shared."
+# seoDescription: "Only if search results need a different line. Up to 155 characters."
 date: 2026-08-01                # YYYY-MM-DD. Controls ordering and the displayed date.
 tag: "Backend"                  # Backend · Security · Research · Red team · Infra · Auth · Tooling · Notes …
-# cover: "/blog/my-cover.jpg"   # OPTIONAL. Put the image in public/blog/. Omit → cover art is auto-generated from the tag.
+# cover: "/blog/my-cover.jpg"   # OPTIONAL. A photo or screenshot in public/blog/, or a dotted object, "/art/name.png". Omit → the title is the picture.
+# updated: 2026-09-01           # OPTIONAL. Only when the substance changed, not for a typo.
 # draft: true                   # OPTIONAL. true = hidden everywhere (site + sitemap) and not built. Delete to publish.
 ---
 
-This first paragraph automatically gets a decorative drop cap, so open with a
-strong sentence. Reading time is calculated for you from the length of the post —
-you don't set it.
+The first letter becomes a drop cap, so begin with a word, not a quote or a
+link. Start with what happened. Reading time is worked out for you.
 
 ## A section heading
 
-Headings use `##` and get a small § marker. Text supports **bold**, *italics*,
+Headings use `##`, and three or more make a contents list. Text supports **bold**, *italics*,
 ~~strikethrough~~, and `inline code`. Link to
-[another post](/blog/why-your-jwt-setup-probably-leaks/), a
+[another post](/blog/btree-storage-engine/), a
 [project](/projects/mpstme-pics/), the [research page](/research/), or an
 [external site](https://example.com).
 
@@ -53,7 +56,7 @@ A GitHub-style task list:
 
 ## Quotes and code
 
-> Block-quotes render large and serif-italic — perfect for one punchy takeaway.
+> A block quote is for somebody else's words.
 
 Inline code is `like this`. A fenced code block keeps monospace on a dark card:
 
@@ -90,5 +93,5 @@ Three dashes make a subtle centred divider:
 
 ---
 
-Close with a wrap-up paragraph. When you've swapped in your own words and removed
-the examples you don't need, the post is done — nothing else to wire up.
+End when you're finished. The list, the feed, the sitemap and the search pick
+the post up by themselves.

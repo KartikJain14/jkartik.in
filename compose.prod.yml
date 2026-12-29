@@ -11,14 +11,22 @@ services:
     labels:
       com.centurylinklabs.watchtower.enable: "true"
 
+  # the previous version, at old.jkartik.in: branch "old" -> image :old
+  old:
+    image: ghcr.io/kartikjain14/jkartik.in:old
+    container_name: jkartik-in-old
+    ports:
+      - "127.0.0.1:8081:80"
+    restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+
   watchtower:
-    image: containrrr/watchtower
+    # the maintained successor of containrrr/watchtower, which was archived in December 2025;
+    # fixed at one version because it controls Docker: raise the number by hand to update it
+    image: nickfedor/watchtower:1.26.0
     container_name: watchtower
     restart: unless-stopped
-    environment:
-      # containrrr/watchtower (unmaintained) defaults to an old Docker API version;
-      # pin it to one the modern daemon still accepts (its stated minimum is 1.40).
-      DOCKER_API_VERSION: "1.40"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     # --label-enable: only watch containers opted in via the label above

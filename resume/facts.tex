@@ -1,0 +1,110 @@
+% Every line used on a résumé, written once. The source of truth is CAREER.md: change a fact there first.
+% A name is <entry>-<topic>. Several lines may tell the same story for different readers; use only one of them per résumé.
+
+% ---------- education ----------
+\newcommand{\education}[1]{%
+  \textbf{SVKM's NMIMS, Mukesh Patel School of Technology Management \& Engineering (MPSTME)}\par
+  \textit{B.Tech in Information Technology}\sep CGPA 8.34/10\hfill Jul 2024 -- Apr 2028 (expected)\par
+  Coursework: #1\par}
+
+% ---------- experience ----------
+\defrole{tw}{Techwondoe}{AI Backend Intern}{Nov 2026 -- Dec 2026}
+\fact{tw-solve}{Solved a long-standing operations problem at the company by designing and building automation workflows and custom AI agent skills.}
+\fact{tw-cli}{Automated workflows with the GitHub CLI, then turned them into AI agents for internal use at the company.}
+\fact{tw-platform}{Evaluated self-hosted platforms against the company's infrastructure and needs; the evidence shaped which one it adopted. Wrote the documentation and recorded the video tutorials for the rollout.}
+\fact{tw-agents}{Automated an internal operations workflow with the GitHub CLI and packaged it as custom AI agent skills.}
+\fact{tw-research}{Compared self-hosted platforms for the company; the findings shaped its choice. Wrote the rollout documentation.}
+\fact{tw-short}{Solved a long-standing operations problem with automation workflows and custom AI agent skills, and did the research behind the company's choice of a self-hosted platform.}
+
+\defrole{vr}{VisionRise Technosoft Pvt. Ltd.}{Software Developer Intern}{May 2026 -- Oct 2026}
+\newcommand{\playlinks}{\weblink{https://play.google.com/store/apps/details?id=tech.riseinstitute.app}{Rise Academy} and \weblink{https://play.google.com/store/apps/details?id=app.eguru.lms}{eGuru}}
+\fact{vr-build}{Designed and built a white-label learning platform from database to app store: a 260+ endpoint REST API (TypeScript, Express, PostgreSQL) and a React Native app, live on Google Play as \playlinks.}
+\fact{vr-api}{Designed and built the backend of a white-label learning platform: a 260+ endpoint REST API (TypeScript, Express, PostgreSQL) with role-based access and audit logs, live on Google Play as \playlinks.}
+\fact{vr-auth}{Built sign-in (Google, or a PIN with a WhatsApp-verified phone number), refresh tokens, separate roles for admins, instructors and students, and audit logs; requests for codes are rate-limited.}
+\fact{vr-app}{Built Android, iOS and web from one React Native codebase, and wrote a release script that blocks over-the-air updates built with a missing or local API address.}
+\fact{vr-video}{Protected paid video with AES-128-encrypted HLS (FFmpeg): playlists, keys and segments each require a playback token that is issued after an enrollment check and expires within an hour.}
+\fact{vr-webhooks}{Integrated Zoom live classes through signature-verified webhooks: a unique index drops repeated join events, and recording downloads are claimed atomically and retried after a crash.}
+\fact{vr-quiz}{Built quiz generation from live-class transcripts with Gemini: output is held to a JSON schema, validated again before saving, and stays a draft until the instructor publishes it.}
+\fact{vr-ops}{Set up, hardened and ran the production Ubuntu server: Docker deployments with Coolify, PostgreSQL, and automated backups to Google Cloud Storage.}
+\fact{vr-ops-long}{Set up the company's production Ubuntu server and hardened it (key-only SSH, firewall, automatic security updates); ran the apps and PostgreSQL on it with Coolify and automated backups to Google Cloud Storage.}
+\fact{vr-admin}{Administered the company's GitHub organization (15 repositories) and Google Workspace (35+ accounts).}
+
+\defrole{ru}{R.U.D.R.A Cybersecurity Pvt. Ltd.}{Security Engineer Intern}{May 2025 -- Jul 2025}
+\fact{ru-findings}{Found 2 high-severity vulnerabilities (local file inclusion, broken access control) in a banking client's web portal through manual code review, then wrote Nuclei templates to detect both automatically.}
+\fact{ru-semgrep}{Built a custom Semgrep (SAST) module that maps findings in large codebases as a Neo4j graph.}
+\fact{ru-bbot}{Replaced an external tool costing \about{}\$20,000 a year with attack-surface monitoring built on BBOT.}
+\fact{ru-tools}{Built a custom Semgrep (SAST) module that maps findings in large codebases as a Neo4j graph, and attack-surface monitoring on BBOT that replaced a \about{}\$20,000-a-year external tool.}
+\fact{ru-sliver}{Ran the Sliver command-and-control framework in purple-team exercises.}
+
+% ---------- projects: {id}{name}{technologies}{url}{text shown for the url}{dates} ----------
+\defproject{gs}{GhostShare}{TypeScript, Next.js, Fastify, PostgreSQL, Redis, Cloudflare R2}{https://share.jkartik.in}{share.jkartik.in}{2026}
+\fact{gs-crypto}{Built a file and note sharing service that encrypts in the browser, so contents are stored only as ciphertext.}
+\fact{gs-both}{Built a file sharing service that encrypts in the browser (Argon2id, AES-256-GCM) and uploads files of up to \together{200 MiB} straight to object storage in 5 MiB chunks with per-chunk retries, so contents are stored only as ciphertext.}
+\fact{gs-back}{Built an encrypted file sharing service: browsers upload up to \together{200 MiB} straight to object storage in 5 MiB chunks, four at a time with retries, and Redis lets several servers share one live room.}
+\fact{gs-sync}{Fixed an autosave race: drafts now carry versions, so a slow response can't overwrite newer typing.}
+\fact{gs-ops}{Packaged an encrypted file sharing service with Docker Compose: a Redis adapter lets several servers share one room, scripts back up and restore the data, and errors are reported to Sentry.}
+
+\defproject{rc}{Railway Concession System}{Next.js, PostgreSQL, Drizzle ORM}{https://concession.mpst.me}{concession.mpst.me}{Jul 2026 -- present}
+\fact{rc-main}{Took over, and now maintain alone, the college's discounted rail-pass system for \about{}4,000 students; replaced conflicting date checks in browser and server with one rules module that office staff can configure.}
+\fact{rc-data}{Moved data access from the Supabase client to PostgreSQL with Drizzle, and automated the office's daily report.}
+\fact{rc-back}{Took over, and now maintain alone, the college's rail-pass system for \about{}4,000 students: moved its data access from the Supabase client to PostgreSQL with Drizzle, and enforced the booking window on the server.}
+
+\defproject{el}{ELEV8 Auction Platform}{Next.js, PostgreSQL, Supabase}{}{}{Aug -- Oct 2026}
+\fact{el-auction}{Built player registration and live auction software for a \about{}200-player, 8-team tournament; each sale runs in one PostgreSQL function that locks the team and player rows, so no player is sold twice and no budget is overspent.}
+\fact{el-board}{Chose polling over WebSockets for the unattended projector board, so it recovers from a dropped connection by itself; sales can be undone one at a time or a whole round at once.}
+
+\defproject{sf}{Factory Production Dashboard}{TypeScript, Fastify, React, SQLite}{}{}{Nov 2026}
+\fact{sf-main}{Built the dashboard that puts Graphite Foils India's monthly Excel plan on factory televisions: rows are validated before publishing, a failed upload rolls back, and screens keep the last schedule if the network drops.}
+
+\defproject{cq}{Conference Check-in}{TypeScript, Express, Next.js, PostgreSQL}{}{}{Jan 2026}
+\fact{cq-main}{Built QR access control for 500+ delegates; a PostgreSQL unique constraint rejects duplicate scans from any number of devices, and organizers can change access rules mid-event without a redeploy.}
+
+\defproject{lm}{Lite Mail MCP}{Go, OAuth 2.0, SMTP, IMAP, Docker}{https://github.com/KartikJain14/lite-mail-mcp}{github.com/KartikJain14/lite-mail-mcp}{Dec 2026}
+\fact{lm-main}{Built an open-source Model Context Protocol (MCP) server that lets AI agents send email through the owner's own mail server, with OAuth (PKCE), sending limits and encrypted credentials.}
+\fact{lm-idem}{Made retries safe: each send is recorded before SMTP starts, so repeating an idempotency key returns the first result instead of sending again. CI runs the tests with Go's race detector.}
+\fact{lm-short}{Built an open-source MCP server that lets AI agents send email through the owner's mail server; each send is recorded first, so a retry with the same idempotency key does not send it twice.}
+
+\defproject{fl}{Flap}{Go, SSH, SQLite, systemd}{https://github.com/KartikJain14/flap}{github.com/KartikJain14/flap}{Nov 2026}
+\fact{fl-main}{Wrote a public game server in Go (play it: ssh flap.jkartik.in). It runs every game itself, so clients can't submit scores, and it held a burst of 300 connections to its limits with no memory growth. 130+ tests.}
+\fact{fl-back}{Wrote a public game server in Go (play it: ssh flap.jkartik.in): limits apply before any cryptography, saving a score twice records it once, and 300 connections at once caused no memory growth. 130+ tests.}
+\fact{fl-draw}{Sends only the screen cells that changed, up to 30 times a second, and a test caps the data used per player.}
+\fact{fl-sec}{Wrote and run a public SSH service that exposes only a game: shell, commands and port forwarding are refused, each IP is rate-limited, and player keys are stored only as keyed hashes. Covered by 130+ tests.}
+\fact{fl-ops}{Run a public Go game server as a sandboxed systemd unit with memory and CPU limits; its install, upgrade and rollback scripts are tested end to end on Debian and Ubuntu, and it was load-tested with 300 connections at once.}
+
+\defproject{bd}{bad-db}{Java}{https://github.com/KartikJain14/bad-db}{github.com/KartikJain14/bad-db}{2026}
+\fact{bd-main}{Wrote a storage engine from scratch: file format, in-memory B-Tree index, compaction and a query parser.}
+
+\defproject{ft}{Fool The LLM}{TypeScript, Next.js, Express, PostgreSQL, Gemini}{}{}{Apr 2026}
+\fact{ft-main}{Built and ran a prompt-injection contest for \about{}70 participants: players attack a Gemini model guarding a secret across escalating levels, with a token budget per player and live logs for organizers.}
+
+\defproject{ua}{usb-ai}{Python, llama.cpp}{https://github.com/KartikJain14/usb-ai}{github.com/KartikJain14/usb-ai}{May 2026}
+\fact{ua-main}{Packed an offline coding assistant into a single Windows file: a quantized Gemma 2 2B model runs on the CPU through llama.cpp and streams formatted answers, with nothing to install and no network access.}
+
+\defproject{ba}{Ballast (hackathon project)}{Python, pandas}{https://github.com/KartikJain14/ballast}{github.com/KartikJain14/ballast}{Oct 2026}
+\fact{ba-main}{Built a cash-allocation engine and its backtest: five baseline policies and a perfect-foresight bound over a year of hourly data, with each policy given only past rows.}
+
+\defproject{hc}{hindcribe}{Python, Flask, Vosk, FFmpeg}{https://github.com/KartikJain14/hindcribe}{github.com/KartikJain14/hindcribe}{Mar 2024}
+\fact{hc-main}{Built offline Hindi speech recognition and translation, for a government hackathon that ruled out cloud services.}
+
+\defproject{pf}{Paid Event Registration (co-led)}{Next.js, PostgreSQL, Cashfree}{https://github.com/MPSTME-ACM/pfe-regi}{github.com/MPSTME-ACM/pfe-regi}{Aug 2025}
+\fact{pf-main}{Added HMAC-SHA256 signature checks to the payment webhook, so only a verified event confirms a registration, and built the first QR ticket emails.}
+
+\defproject{ci}{Self-Hosted Infrastructure for College Committees}{Coolify, Docker, Mailcow, GitHub Actions}{}{}{2025 -- present}
+\fact{ci-main}{Built and run the deployment platform and mail server that 7+ college committees share; set up SPF, DKIM and DMARC, and every one of ACM's \about{}250 members has a mailbox.}
+
+\defproject{jk}{jkartik.in}{Docker, GitHub Actions, Nginx}{https://github.com/KartikJain14/jkartik.in}{github.com/KartikJain14/jkartik.in}{2026}
+\fact{jk-main}{Set up pull-based deployment: GitHub Actions builds the image and pushes it to GitHub's registry, and the server fetches each new version itself, so the pipeline holds no server credentials.}
+
+% ---------- security research ----------
+\fact{sr-meta}{Awarded a \boldrun{\$1,500 bug bounty by Meta} for a privilege-escalation vulnerability in WhatsApp.}
+\fact{sr-police}{Disclosed a stored cross-site scripting (XSS) flaw on the Mumbai Police website through CERT-In.}
+\fact{sr-leaks}{Reported exposed staging servers at one consumer brand and a source-code and credential leak at another.}
+\fact{sr-ir}{Recovered a client's 16,000+ user platform from ransomware: restored backups, then hardened the servers (2025).}
+\fact{sr-chatwin}{Placed 1st on the global leaderboard of chat.win's AI Jailbreakathon (LLM prompt attack and defense).}
+
+% ---------- leadership ----------
+\fact{ld-chair}{\boldrun{Chairperson, ACM MPSTME} (since Jun 2026): lead \about{}250 members; ran a programming course for \about{}500 learners.}
+\fact{ld-infra}{Set up and run the deployment and mail servers used by 7+ college committees (Coolify, Mailcow).}
+\fact{ld-campus}{Maintain the college's rail-pass system (\about{}4,000 students) and the deployment and mail servers of 7+ committees.}
+\fact{ld-mal}{Won first prize at MAL 4, a mobile architecture hackathon at Paytm, in a team of 3 (Nov 2026).}
+\fact{ld-ctf}{Designed a capture-the-flag (CTF) contest for first-year students and mentored teams at a security hackathon.}

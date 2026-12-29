@@ -1,0 +1,81 @@
+% Shared layout for every one-page résumé. Content lives in facts.tex.
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=1.4cm,bottom=1.3cm,left=1.5cm,right=1.5cm]{geometry} % all sides at least 0.5 inch
+\usepackage{fontspec}
+% NoCommon: no fi/fl ligature glyphs, so copied and parsed text stays plain.
+\setmainfont{XCharter}[Extension=.otf, UprightFont=*-Roman, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic, Ligatures={TeX,NoCommon}]
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{hairline}{HTML}{8A8A8A}
+\definecolor{link}{HTML}{1F4E9A}
+\AtBeginDocument{\color{ink}}
+\usepackage{etoolbox}
+\usepackage{enumitem}
+\usepackage[hidelinks,pdflang=en]{hyperref}
+\urlstyle{same}
+\pagestyle{empty}
+\frenchspacing
+% TeX leaves gaps between words, not space characters, and some parsers then join the words.
+% This prints a real (invisible) space inside every gap, without changing the layout.
+\makeatletter
+\newcommand{\addspace}{\ifx\nexttoken\@sptoken\rlap{\char32}\fi}
+\newcommand{\afterword}{\futurelet\nexttoken\addspace}
+\makeatother
+\XeTeXinterchartokenstate=1
+\XeTeXinterchartoks 0 4095={\afterword}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\raggedright
+\hyphenpenalty=10000
+\widowpenalty=10000
+\setlist[itemize]{label=\textbullet, leftmargin=11pt, labelsep=5pt, topsep=1pt, itemsep=1pt, parsep=0pt, partopsep=0pt}
+
+% ---------- document parts ----------
+\newcommand{\weblink}[2]{\href{#1}{\color{link}#2}\afterword}
+\newcommand{\boldrun}[1]{\textbf{#1}\afterword}  % use for bold words inside a sentence
+\newcommand{\together}[1]{\mbox{#1}\afterword}   % keeps a number and its unit on one line
+\newcommand{\sep}{\enspace|\enspace}
+% \phone is empty in every published PDF. For a direct application, define it before \input{layout}.
+\providecommand{\phone}{}
+\newlength{\sectiongap}\setlength{\sectiongap}{5.5pt}
+\newlength{\itemgap}\setlength{\itemgap}{3pt}
+% A phone number wraps the contact line, so the gaps shrink a little to keep the page.
+\ifdefempty{\phone}{}{\setlength{\sectiongap}{4pt}\setlength{\itemgap}{2pt}}
+
+% \resumeheader{headline}{PDF title}
+\newcommand{\resumeheader}[2]{%
+  \hypersetup{pdftitle={Kartik Jain - #2}, pdfauthor={Kartik Jain}}%
+  \begin{center}
+    {\fontsize{21pt}{23pt}\selectfont\bfseries Kartik Jain}\par\vspace{3pt}
+    {\fontsize{11pt}{13pt}\selectfont #1}\par\vspace{3pt}
+    Mumbai, India\sep
+    \weblink{mailto:contact@jkartik.in}{contact@jkartik.in}\sep
+    \ifdefempty{\phone}{}{\phone\sep}%
+    \weblink{https://jkartik.in/}{jkartik.in}\sep
+    \weblink{https://github.com/KartikJain14}{github.com/KartikJain14}\sep
+    \weblink{https://www.linkedin.com/in/kartikjain1410}{linkedin.com/in/kartikjain1410}
+  \end{center}\vspace{-5pt}}
+
+\newif\iffirstentry % no extra gap between a heading and its first entry
+\newcommand{\entrygap}{\par\iffirstentry\global\firstentryfalse\else\vspace{\itemgap}\fi}
+% \heading{Title}   or   \heading[jkartik.in/research]{Title}, which puts a link at the right edge.
+% Keep Education, Experience, Projects and Skills without one: a parser must see them alone on their line.
+\newcommand{\heading}[2][]{\par\vspace{\sectiongap}{\fontsize{10.5pt}{12pt}\selectfont\bfseries\MakeUppercase{#2}}\ifblank{#1}{}{\hfill\weblink{https://#1/}{#1}}\par
+  \vspace{-7.5pt}{\color{hairline}\rule{\linewidth}{0.5pt}}\par\vspace{0.5pt}\global\firstentrytrue}
+
+% ---------- content store: define once in facts.tex, pick by name in each résumé ----------
+\newcommand{\need}[1]{\ifcsundef{#1}{\GenericError{}{Unknown resume item: #1}{Check the name in facts.tex}{}}{}}
+\newcommand{\fact}[2]{\ifcsdef{fact@#1}{\GenericError{}{Defined twice: #1}{}{}}{}\csdef{fact@#1}{#2}}
+\newcommand{\usefact}[1]{\need{fact@#1}\csuse{fact@#1}}
+\newcommand{\bulletitem}[1]{\item \usefact{#1}}
+\newcommand{\bullets}[1]{\begin{itemize}\forcsvlist{\bulletitem}{#1}\end{itemize}}
+
+% \defrole{id}{organization}{title}{dates}   then   \role{id}{fact,fact,...}
+\newcommand{\defrole}[4]{\csdef{role@#1}{\textbf{#2}\sep\textit{#3}\hfill #4}}
+\newcommand{\role}[2]{\need{role@#1}\entrygap\csuse{role@#1}\par\bullets{#2}}
+% \defproject{id}{name}{technologies}{url}{text shown for the url}{dates}   then   \project{id}{fact,fact,...}
+\newcommand{\defproject}[6]{\csdef{proj@#1}{\textbf{#2}\sep\textit{#3}\ifblank{#4}{}{\sep\weblink{#4}{#5}}\sep #6}}
+\newcommand{\project}[2]{\need{proj@#1}\entrygap\csuse{proj@#1}\par\bullets{#2}}
+\newcommand{\skills}[2]{\boldrun{#1:} #2\par\vspace{1pt}}
+\newcommand{\about}{\textasciitilde{}}

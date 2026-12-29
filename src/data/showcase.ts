@@ -59,7 +59,7 @@ export const showcase: ShowcaseItem[] = [
     category: 'ecommerce',
     client: 'Premium shirt label',
     summary:
-      'Launch store for an Indian house of ultra-premium shirts, on a custom-built Shopify theme that presents its first collection like an editorial lookbook.',
+      'Launch store for an Indian house of ultra-premium shirts, on a custom-built Shopify theme that shows its first collection the way a printed lookbook would.',
     did: ['Design', 'Development', 'E-commerce'],
     stack: ['Shopify', 'Liquid', 'Custom theme'],
     year: '2026',
@@ -192,7 +192,7 @@ export const showcase: ShowcaseItem[] = [
     highlight: 'Used by ~4,000 students',
     caseStudy: '/projects/railway-concession/',
     order: 80,
-    images: { ...shots('railway-concession'), alt: 'MPSTME railway concession application form' },
+    images: { ...shots('railway-concession'), alt: 'The office’s side of the MPSTME railway concession system, with sample students, their slots and who has collected' },
   },
   {
     slug: 'ghostshare',
@@ -202,14 +202,14 @@ export const showcase: ShowcaseItem[] = [
     category: 'platform',
     client: 'Own product',
     summary:
-      'Share files and notes in a private room that deletes itself: everything is encrypted in the browser before upload, and no account is needed.',
+      'Share files and notes in a room that deletes itself. They’re encrypted in the browser before upload, and nobody needs an account.',
     did: ['Design', 'Development', 'Hosting', 'Security'],
     stack: ['Next.js', 'Fastify', 'PostgreSQL', 'Redis', 'Cloudflare R2'],
     year: '2026',
     role: 'Solo',
     caseStudy: '/projects/ghostshare/',
     order: 90,
-    images: { ...shots('ghostshare'), alt: 'GhostShare start screen with a room password form' },
+    images: { ...shots('ghostshare'), alt: 'A GhostShare room with three notes, one of them open, and two people online' },
   },
   {
     slug: 'acm-mpstme',
@@ -228,7 +228,7 @@ export const showcase: ShowcaseItem[] = [
     highlight: '~250 members, each with an @mpstmeacm.com mailbox',
     caseStudy: '/projects/acm-infrastructure/',
     order: 100,
-    images: { ...shots('acm-mpstme'), alt: 'ACM MPSTME website hero with the chapter name in large type' },
+    images: { ...shots('acm-mpstme'), alt: 'ACM MPSTME home page with the line “Learn to code. Build for campus.” above a dotted globe' },
   },
   {
     slug: 'taqneeq',
@@ -238,7 +238,7 @@ export const showcase: ShowcaseItem[] = [
     category: 'events',
     client: 'MPSTME’s annual tech fest',
     summary:
-      'Website for the annual tech fest of NMIMS MPSTME: its events, competitions, workshops and schedule, in front of the whole student crowd.',
+      'Website for the annual tech fest of NMIMS MPSTME: its events, competitions, workshops and schedule.',
     did: ['Development', 'App'],
     stack: ['Next.js', 'React'],
     year: '2024–26',
@@ -262,7 +262,7 @@ export const showcase: ShowcaseItem[] = [
     stack: ['Next.js', 'Tailwind CSS', 'GSAP', 'Framer Motion'],
     year: '2025–26',
     role: 'Led team',
-    highlight: 'QR check-in for 500+ delegates, built solo',
+    highlight: '500+ delegates checked in by QR, on a system I built solo',
     caseStudy: '/projects/conc-qr/',
     order: 110,
     images: { ...shots('social-conclave'), alt: 'Social Conclave 2026 site hero with event dates over a Mumbai skyline' },
@@ -271,7 +271,7 @@ export const showcase: ShowcaseItem[] = [
     slug: 'sattva',
     name: 'Sattva 2026',
     url: 'https://sattvafest.in',
-    status: 'live',
+    status: 'offline', // the domain expired in November 2026: never link it, somebody else may own it later
     category: 'events',
     client: 'MPSTME’s cultural fest',
     summary:
@@ -296,7 +296,7 @@ export const showcase: ShowcaseItem[] = [
     stack: ['React'],
     year: '2025',
     role: 'Led team',
-    highlight: 'Backend for its delegate app served 600+ delegates',
+    highlight: '600+ delegates used its app; I worked on the backend',
     caseStudy: '/projects/delego-mun/',
     order: 130,
     images: { ...shots('mumbai-mun'), alt: 'Mumbai MUN 2025 site with a banner and event countdown' },

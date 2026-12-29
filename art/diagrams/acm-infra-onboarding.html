@@ -1,0 +1,52 @@
+<meta name="phone">
+<style>
+  .way { position: relative; margin-top: 34px; display: grid; grid-template-columns: 152px 174px 134px 52px 150px 168px 158px; min-height: 300px; align-items: start; }
+  .way > :first-child, .way > :nth-child(2) { position: absolute; left: 0; top: 0; }
+  .way > :first-child svg, .way > :nth-child(2) svg { display: block; }
+  .when { grid-column: 1 / span 3; font: 16.5px/1 'Departure Mono'; padding-bottom: 92px; }
+  .then { grid-column: 5 / span 3; }
+  .step { font-size: 19.5px; line-height: 1.32; padding-right: 8px; }
+  .step h2 { font: 400 25px/1.05 Redaction; letter-spacing: -.01em; margin-bottom: 8px; white-space: nowrap; }
+  .step .mono { font-size: 16.5px; line-height: 1; } .one { white-space: nowrap; }
+  .s3 { grid-column: 5; } .s5 { padding: 0; }
+  .l { stroke: var(--ink); stroke-width: 2; fill: none; } .k { fill: var(--ink); } .n { font: 33px 'Departure Mono'; fill: var(--paper); text-anchor: middle; }
+  .key { display: flex; align-items: center; gap: 12px; margin-top: 24px; }
+  @media (max-width: 640px) {
+    .way { display: block; margin-top: 22px; min-height: 0; height: 550px; }
+    .when, .step { position: absolute; left: 62px; right: 0; top: var(--y); padding: 0; font-size: 16.5px; }
+    .when { font-size: 14.667px; } .step h2 { font-size: 23px; margin-bottom: 3px; } .step .mono { font-size: 14.667px; } .n { font-size: 22px; }
+    .key { margin-top: 24px; }
+  }
+</style>
+<main>
+  <h1>Onboarding without a registration desk</h1>
+  <div class="way">
+    <div class="only-w"><svg width="988" height="300" viewBox="0 0 988 300">
+      <defs><pattern id="s" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="k" width="2.400" height="7"/></pattern></defs>
+      <!-- the edge of the server, with one opening -->
+      <path class="k" d="M480 0h12v42h-12zM480 94h12v206h-12z"/>
+      <path class="l" d="M8 68H152"/><rect class="k" x="0" y="59" width="18" height="18"/>
+      <!-- the life of the invite: made in step 1, deleted in step 5 -->
+      <rect x="152" y="57" width="680" height="22" fill="url(#s)"/><path class="l" d="M152 57H832M152 79H832"/>
+      <path class="k" d="M152 46h44v44h-44zM326 46h44v44h-44zM512 46h44v44h-44zM662 46h44v44h-44zM830 46h44v44h-44z"/>
+      <text class="n" x="175" y="79">1</text><text class="n" x="349" y="79">2</text><text class="n" x="535" y="79">3</text><text class="n" x="685" y="79">4</text><text class="n" x="853" y="79">5</text>
+    </svg></div>
+    <div class="only-m"><svg width="396" height="550" viewBox="0 0 396 550">
+      <defs><pattern id="y" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="k" width="2" height="6"/></pattern></defs>
+      <path class="k" d="M0 270h8v10h-8zM44 270h352v10h-352z"/>
+      <path class="l" d="M26 42V130"/><rect class="k" x="18" y="36" width="16" height="16"/>
+      <rect x="17" y="130" width="18" height="380" fill="url(#y)"/><path class="l" d="M17 130V510M35 130V510"/>
+      <path class="k" d="M8 126h36v36h-36zM8 200h36v36h-36zM8 334h36v36h-36zM8 408h36v36h-36zM8 502h36v36h-36z"/>
+      <text class="n" x="26.500" y="152">1</text><text class="n" x="26.500" y="226">2</text><text class="n" x="26.500" y="360">3</text><text class="n" x="26.500" y="434">4</text><text class="n" x="26.500" y="528">5</text>
+    </svg></div>
+    <p class="when" style="--y: 0px">BEFORE THEY ARRIVE</p>
+    <p class="when then" style="--y: 300px">THE MOMENT THEY DO</p>
+    <div class="step s0" style="--y: 32px"><h2>Register</h2>with <span class="mono">!register</span> or a webhook: department, email, name</div>
+    <div class="step s1" style="--y: 124px"><h2>Unique invite</h2>made for one person, expires in 7&nbsp;days</div>
+    <div class="step s2" style="--y: 198px"><h2>Email</h2>the invite link is sent to their inbox</div>
+    <div class="step s3" style="--y: 332px"><h2>They join</h2>the bot works out which invite was used</div>
+    <div class="step s4" style="--y: 406px"><h2>Roles + name</h2>Exec, Core or Supercore, plus department; nickname <span class="one">[Dept] Real Name</span></div>
+    <div class="step s5" style="--y: 500px"><h2>Invite deleted</h2>the link can’t be passed on afterwards</div>
+  </div>
+  <p class="key"><svg width="54" height="22"><defs><pattern id="q" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="k" width="2.400" height="7"/></pattern></defs><rect x="0" y="0" width="54" height="22" fill="url(#q)"/><path class="l" d="M0 1H54M0 21H54"/></svg>while the invite exists</p>
+</main>

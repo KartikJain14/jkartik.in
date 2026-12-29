@@ -1,68 +1,44 @@
 ---
-title: "Maintaining a student portal: booking rules, PostgreSQL and admin workflows"
-description: "How I maintain MPSTME's railway-concession portal for approximately 4,000 students: server-side booking rules, PostgreSQL history, admin tools and daily email reports."
-seoDescription: "Maintaining MPSTME's railway-concession portal: IST-aware booking validation, PostgreSQL history, admin workflows and reliable confirmation emails."
+title: "When a form becomes infrastructure: maintaining an official railway concession system"
+short: "Railway passes"
+description: "About 4,000 students get their train passes through a form I look after. What changes when software becomes official, and someone has to answer for it."
+seoDescription: "Maintaining MPSTME's railway concession system for ~4,000 students: booking rules on the server, PostgreSQL history, admin tools and out-of-schedule cases."
 date: 2026-08-23
-updated: 2026-11-13
-socialImage: "/blog/concession-form.jpg"
+updated: 2026-12-29
 tag: "Backend"
-cover: "/blog/concession-pass.jpg"
+cover: "/art/railway-concession.png"
 ---
 
-**A student administration portal needs server-side policy validation, traceable records, and tools for the staff operating the process.** A successful form submission is only one step. Booking dates, collection status, exceptions and notifications must agree with what happens at the office.
+The first version of the MPSTME Railway Concession system looked like a form. Students entered their details, selected a date and time, and got a confirmation. It would have been easy to call the job finished there.
 
-I took over maintenance of [MPSTME's Railway Concession system](/projects/railway-concession/) in July 2026. The original system was built by the NeuroTechh team; I now maintain it solo for approximately 4,000 students. My work includes migrating the data layer to PostgreSQL, enforcing IST-aware booking windows, extending admin tools, and adding confirmation emails and daily collection reports.
+It was becoming official, which is a different job.
 
-This case study explains the backend decisions behind that work: where booking policy is enforced, how current records differ from history, and why an email failure should not turn a saved submission into an apparent failure.
+The [NeuroTechh](https://neurotechh.mpst.me) team built the original. I took over [its maintenance](/projects/railway-concession/) in July 2026, and about 4,000 students now depend on it for discounted train passes. A personal project can fail privately. When this one fails, there's a queue outside an office, and the work of that day doesn't wait for the software.
 
 <figure>
   <img src="/blog/concession-form.jpg" alt="The MPSTME Railway Concession student submission form" />
-  <figcaption>The public side is deliberately simple: collect the information, validate it, and give the student a clear next step.</figcaption>
+  <figcaption>What students see: collect the information, check it, say what happens next.</figcaption>
 </figure>
 
-## What does an official student portal need beyond a form?
+## The questions a demo never gets asked
 
-There is a big difference between building something that works and building something an institution is willing to depend on.
+For an unofficial tool, the conversation usually ends at "does it work?" For an official one, it keeps going:
 
-For an unofficial tool, the conversation usually ends at: does the demo work? For an official tool, the questions continue:
-
-- Who is allowed to submit?
-- Which information is required, and which values are valid?
-- When are students allowed to collect their forms?
 - What happens when a student submits twice?
-- How does an administrator find one student's record quickly?
-- What happens when a collection date changes?
-- Who gets notified when something goes wrong?
-- Who helps a student when they ask, "I submitted it, but what do I do now?"
+- When exactly may they collect the slip?
+- How does an administrator find one student's record while that student is standing there?
+- What if the collection date changes?
+- Who helps the person who asks, "I submitted it, but what do I do now?"
 
-Those are not all software questions. They belong partly to the administration department, partly to the students using the system, and partly to the person maintaining it.
+Only some of those are software questions. The rest belong to the administration department, the students, and whoever maintains the thing.
 
-That is the part that is easy to miss when you are trying to get a project shipped. Making it official means earning enough confidence that the system can become part of an existing process. The interface has to be understandable. The rules have to be predictable. The data has to be treated carefully. And when the rules change, there has to be a person who notices, implements, and communicates the change.
+So a good part of the work was talking. Anjali Barmukh and Omkar Gholap Sir, who coordinate the process on the college side, explained what the rules are and also why they exist. Booking windows, holidays, blocked records and out-of-schedule collections all came out of those conversations. My part was to turn them into something the server could enforce and the office could change without calling me.
 
-The code is only one part of the promise.
+## One set of rules, on the server
 
-## How do administrative requirements become maintainable software?
+Take the collection date. A browser's date picker will happily accept any day. The server has to decide whether that day is valid, given the lead time, weekends, holidays, the last date of the term's process, and which days are currently open. It has to do that in Indian time, wherever the server happens to be.
 
-Once a system is in use, development stops being a straight line from requirements to release. It becomes a loop:
-
-1. Stay in contact with the administration team and understand what changed.
-2. Separate a policy change from a UI request.
-3. Decide what must be enforced by the server rather than merely displayed by the client.
-4. Implement the change without breaking existing submissions.
-5. Test the student flow and the admin flow separately.
-6. Deploy it, explain what changed, and remain available for support.
-
-That last step matters more than it sounds. A feature is not complete just because the pull request is merged. It is complete when the person operating it understands it, the student can use it, and the next unexpected case has somewhere to go.
-
-I stayed in regular contact with the administration department because the software was modelling a real process, not inventing one. Booking windows, holidays, collection dates, blocked records, and out-of-schedule collections all came from operational needs. Anjali Barmukh and Omkar Gholap Sir, who coordinate the process on the college side, helped me understand not just what the rules are but why they exist, and their feedback was central to how I translated those requirements into the system. My job was to make those needs clear and enforceable without turning every small change into a code change and redeploy.
-
-## How do you validate booking windows in Indian Standard Time?
-
-The booking flow is a good example of where a simple form becomes a backend problem.
-
-The collection date cannot just be accepted because a browser date picker allowed it. The server has to decide whether it is valid. It needs to account for lead time, weekends, holidays, the configured end date, and the rolling set of dates currently open for booking. It also needs to use Indian Standard Time, regardless of the timezone of the server running the app.
-
-The solution was to move the rules into one shared module. The client asks the server for the current window so the interface can guide the student, but the submission endpoint validates the date again before writing anything:
+Those rules used to be written twice, once for the form and once for the server. I moved them into one shared module. The form asks the server which dates are open so that it can guide the student, and the submission endpoint checks again before writing anything:
 
 ```js
 const bookingSettings = await getBookingSettings();
@@ -76,20 +52,16 @@ if (!result.valid) {
 }
 ```
 
-The settings are editable by an administrator: lead time, window size, blocked weekdays, holidays, and the final collection date. The window slides forward automatically, so the system does not need a deployment every morning just to open a new date.
-
-The important design decision was not the date picker. It was deciding that policy belongs in a server-authoritative rule, with the client acting as a helpful mirror of that rule rather than the source of truth.
+An administrator can edit the lead time, the size of the window, the blocked weekdays, the holidays and the final date. The window slides forward by itself, so nobody has to deploy anything in the morning to open a new day.
 
 <figure>
   <img src="/blog/concession-settings.jpg" alt="Railway Concession system settings showing booking rules and blocked SAP IDs" />
-  <figcaption>The settings panel lets the process change without a code change: booking rules, and the exceptional records administrators need to block.</figcaption>
+  <figcaption>The settings panel. Policy changes happen here, without a code change.</figcaption>
 </figure>
 
-## Why keep current submissions and PostgreSQL history separately?
+## What's true now, and how we got here
 
-One of the first substantial changes I made while taking responsibility for the system was moving its data layer to PostgreSQL with Drizzle ORM.
-
-That was not a cosmetic rewrite. The database contains student submissions, collection dates, contact information, and the state of a physical handover. I wanted the schema and its indexes to be explicit, inspectable, and under our control:
+One of the first big changes I made was moving the data to PostgreSQL with Drizzle ORM. The database holds student submissions, contact details and the state of a physical handover, and I wanted its structure to be explicit and under our control. The indexes match the searches the office really does: by student, by date, and by date and slot.
 
 ```sql
 CREATE INDEX IF NOT EXISTS idx_form_submissions_sapid
@@ -99,84 +71,54 @@ CREATE INDEX IF NOT EXISTS idx_form_submissions_slot
   ON form_submissions (collectiondate, timeslot);
 ```
 
-The current submission is easy to query, but it is not the whole story. A student can submit again later, and an administrator may need to understand what changed. The system therefore keeps one current row for the student and an append-only history of inserts and updates alongside it.
+A student can submit again later, and an administrator may need to know what changed. So there's one current row for each student, and beside it a history that is only ever added to. The current row answers "what should we do now?" The history answers "how did we get here?" You need both when somebody at the counter says that isn't what they entered.
 
-That distinction is useful operationally. The current row answers, "What should we act on now?" The history answers, "How did we get here?" Both questions matter when somebody is standing in front of an administrator asking for help.
+## The side with the queue
 
-I also added indexes for the queries the system actually performs: SAP ID searches, collection-date searches, and date-plus-slot filtering. They are small details, but they are the kind of details that become visible when an admin is trying to find a record during a busy collection window.
+Students use the form for a few minutes. The office runs the whole process from the admin pages, so that's where most of the features are.
 
-## What tools do administrators need to operate the portal?
-
-The student-facing form is the most visible page, but the admin interface is where the process is actually operated.
-
-An administrator can search submissions by date and time slot, export the results to Excel, or search directly by SAP ID. The SAP ID view brings together the student's personal details, academic and pass information, collection status, submission timeline, and history.
-
-The collection checkbox is also more meaningful than a boolean on a screen. It records when a slip was collected, supports marking a student collected even when they arrive outside the expected schedule, and feeds the daily report. A report can distinguish students scheduled for that date, students who actually collected that day, and collections that happened outside the schedule.
+Administrators can filter by date and slot, export to Excel, or look up one student by SAP ID and see everything: details, pass information, whether the slip was collected, and every past submission.
 
 <figure>
   <img src="/blog/concession-admin.jpg" alt="Admin dashboard showing synthetic railway concession submissions filtered by date" />
-  <figcaption>The dashboard is built for the person handling the queue: filter by date and slot, see the important fields at a glance, and export when the spreadsheet is still needed.</figcaption>
+  <figcaption>Built for the person handling the queue: filter, see the important fields, export when a spreadsheet is still needed.</figcaption>
 </figure>
 
 <figure>
   <img src="/blog/concession-profile.jpg" alt="Admin student profile showing submission details and collection status" />
-  <figcaption>A SAP ID search gives administrators one place to answer the student's question instead of making them search across multiple screens.</figcaption>
+  <figcaption>One search answers the student's question, without a hunt across several screens.</figcaption>
 </figure>
 
-The interface also has to fail in a way that makes sense. Admin requests include bearer-token validation, expired-session handling, logout, masked response helpers, and optimistic collection updates that revert if the server rejects the change. None of these features make for an impressive demo on their own. Together, they make the dashboard usable when it is being used as a work tool instead of a showcase.
+It also has to fail sensibly. Every admin request carries a token that the server checks, personal details are masked where the full value isn't needed, and an expired session says that it has expired. If an administrator ticks "collected" and the server refuses, the tick comes off again, because a dashboard that shows something the database doesn't believe is worse than a slow one.
 
-## Should a confirmation email failure invalidate a saved submission?
+## An email must not decide what happened
 
-The system now sends a confirmation email after a successful submission. The important ordering is that the database write happens first. If the mail server is temporarily unavailable, a student should not receive an internal error that suggests their submission failed when the record was already saved.
-
-The confirmation is intentionally a useful record rather than a generic "success" message. It repeats the SAP ID, collection date, time slot, deposit fee, validity note, and the instruction that the form will be given only during the selected slot.
+Students now get a confirmation email with their SAP ID, date, slot and deposit. The order matters. The record is saved first and the email is sent after. If the mail server is down, the student must not see an error that suggests their submission failed, because it didn't, and they'd submit again.
 
 <figure>
   <img src="/blog/concession-confirmation-email.jpg" alt="Synthetic railway concession form confirmation email showing a SAP ID, collection date, and time slot" />
-  <figcaption>The confirmation email gives the student something they can refer back to after leaving the submission page.</figcaption>
+  <figcaption>Something to look back at after the page is closed.</figcaption>
 </figure>
 
-The same principle applies to the daily collection report. It is generated by an authenticated scheduled endpoint, uses IST day boundaries, and includes the records that were not collected, the records collected as expected, and the records collected out of schedule. If there is nothing to report, it skips the email instead of creating noise for the administrators.
-
-The report is shaped around the administrator's next action: how many students were scheduled, who did not collect their slip, who collected it, and which collections happened outside the schedule. That is more useful than sending a raw database export and asking someone to interpret it under pressure.
+The office gets a report every day. A scheduled job calls an endpoint that only it may call, and the day begins and ends at midnight in India, not wherever the server is. The report is built around what someone would do with it: how many were scheduled, who didn't come, who did, and who came on a day that wasn't theirs. If there's nothing to report, no email is sent. People stop opening reports that are usually empty.
 
 <figure>
   <img src="/blog/concession-daily-report-email.jpg" alt="Synthetic daily railway concession collection report email with collection totals and exception lists" />
-  <figcaption>The daily report turns the operational state into a short list of exceptions an administrator can act on.</figcaption>
+  <figcaption>The day's exceptions, in a form an administrator can act on.</figcaption>
 </figure>
 
-This is a small example of a broader rule: side effects should not silently redefine the primary operation. The submission is the primary operation. Email is a useful consequence of it, not the thing that decides whether it happened.
+## When someone turns up three days late
 
-## How does support inform backend changes?
+On paper the process is simple. Submit, choose a slot, arrive. In practice somebody forgets, or falls ill, and comes back three days later with a reasonable explanation. They still need the slip.
 
-The most important lesson has been that support is not what happens after engineering. Support is one of the inputs to engineering.
+A strict system would refuse, which is easy for the software and miserable for everyone else. A sloppy one would quietly change the date, and the record would now describe something that never happened.
 
-When an administrator asks for a new rule, that request carries context the code does not have. When a student cannot find their record, the problem may be validation, timing, a duplicate submission, or simply a confusing message. When a collection happens outside the selected date, the right response may be a report change rather than a rejection.
+This one keeps the scheduled date and the actual collection separate. The administrator marks the slip as collected, the record keeps the real time, and the daily report lists it as out of schedule. A report that only counted the original schedule would add up perfectly and still mislead the person reading it. People handle the exception, and the system remembers that it was one.
 
-The maintainer has to understand the difference.
+## What I'd tell someone taking over a system like this
 
-That means answering questions, checking the data, reproducing the issue, explaining the current behavior, and deciding whether the fix belongs in the UI, the API, the database, the process, or the documentation. It also means being honest when a change needs coordination before it can be shipped.
+Support is where the requirements come from. When a student can't find their record, the cause might be validation, timing, a duplicate, or simply a confusing message. Each has a different fix, and some of the fixes aren't code.
 
-There is no clean boundary where the software ends and responsibility begins. If the system is official, that boundary is something the administration team and I carry together.
+And a feature isn't finished when it's merged. It's finished when the person who has to use it understands it, and knows who to ask when it surprises them. For this one, that's me.
 
-## How should a portal record out-of-schedule collections?
-
-The documented process is straightforward: a student submits the form, chooses a collection slot, and arrives at the selected time. In practice, the process also has room for legitimate exceptions that documentation does not spell out.
-
-Someone forgets to submit the form. Someone submits it but does not show up on the scheduled day. Someone comes back two or three days later with a reasonable explanation and still needs the slip. An administrator may need to help without pretending that the original schedule never existed.
-
-Those cases are where a system can either become brittle or become useful. Rejecting every exception would make the rules simple for the software and frustrating for everyone else. Silently changing the original record would make the dashboard look tidy while losing the truth of what happened.
-
-The solution was to keep the scheduled date and the actual collection separate. An administrator can mark a submission as collected even when the student arrives outside the original schedule. The record keeps its collection timestamp, while the daily report can identify that the collection happened out of schedule. The normal schedule remains meaningful, but an exception does not disappear just because it was handled manually.
-
-The SAP ID profile helps here too. Instead of searching through a list and guessing whether a student has already been handled, an administrator can see the current submission, its collection state, the first submission time, the last update, and the submission history in one place.
-
-This is a small operational distinction with a large effect: exceptions are handled by people, but recorded by the system. That gives the administration team flexibility without turning the database into a story that is no longer true.
-
-The daily report is designed around the same reality. It separates students scheduled for the day from students actually marked collected that day, then calls out the out-of-schedule cases explicitly. A report that only counts the original schedule would be technically consistent and operationally misleading.
-
-That is what I value most about maintaining this project. I did not just get to build a form and move on. I learned how a software system earns the right to become official: by fitting the process around it, by making its rules explicit, by giving administrators the tools to operate it, and by staying available when the requirements change.
-
-The public system is [concession.mpst.me](https://concession.mpst.me). The screenshots and email examples in this post use synthetic development data.
-
-For a similar example of enforcing operational rules under pressure, see how I used [PostgreSQL constraints for QR check-ins](/blog/what-conc-qr-taught-me-about-myself/). Both systems need to preserve what actually happened while giving staff enough flexibility to handle exceptions.
+The public system is at [concession.mpst.me](https://concession.mpst.me). All screenshots and emails here use made-up data. If the idea of a rule that holds under pressure interests you, [the QR check-in system](/blog/what-conc-qr-taught-me-about-myself/) has the same problem with a shorter queue and hungrier people.

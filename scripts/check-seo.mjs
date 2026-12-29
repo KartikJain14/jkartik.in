@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { imageSize } from '../src/lib/image-size.mjs';
 
-const root = resolve('dist');
+const root = resolve(process.argv[2] ?? 'dist');
 assert(existsSync(join(root, 'sitemap.xml')), 'Run npm run build first.');
 const site = 'https://jkartik.in';
 const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
@@ -52,6 +52,12 @@ for (const name of readdirSync(root, { recursive: true }).filter((name) => name.
   const description = meta('description');
   assert(description && !descriptions.has(description), `Missing or duplicate description: ${name}`);
   descriptions.add(description);
+  assert(!description.endsWith('…'), `Description is cut off in search results, keep it to 155 characters: ${name}`);
+  const sheet = html.match(/class="sheet[^>]*>\s*<span[^>]*>([^<]*)/)?.[1] ?? '';
+  assert(sheet && sheet.trim().split(/\s+/).length <= 2, `The page-change screen shows one or two words, not "${sheet}" (\`short\` in the file): ${name}`);
+  // Kartik's rule: no amounts on the pages for clients unless Kartik has confirmed them. A bug bounty isn't a price.
+  if (name.startsWith('hire')) assert(!/₹|&#8377;|\bRs\.? ?\d|US\$|\blakhs?\b|\bINR ?\d/.test(html.replace(/<style[\s\S]*?<\/style>/g, '')), `A price on ${name}`);
+  for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) assert(/\balt(?:=|\s|>)/.test(tag), `Picture without alt text in ${name}: ${tag.slice(0, 120)}`);
   assert(meta('robots')?.includes('max-image-preview:large'), `Large previews disabled: ${name}`);
   assert(entries.some((entry) => entry.url === canonical), `Indexable page absent from sitemap: ${name}`);
 
@@ -91,6 +97,22 @@ for (const name of readdirSync(root, { recursive: true }).filter((name) => name.
     }
   }
 }
+
+// the profiles for assistants are written by hand, so they are held against the pages: every article under its real
+// title, and no link to a page that is gone
+const profile = readFileSync(join(root, 'llms-full.txt'), 'utf8');
+const text = (html) => html.replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+for (const { url } of entries.filter((entry) => /\/blog\/.+/.test(entry.url))) {
+  const heading = text(readFileSync(localFile(new URL(url)), 'utf8').match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1]).trim();
+  assert(profile.split('\n').some((line) => line.includes(url) && line.includes(heading)), `llms-full.txt needs this line: - ${heading}. ${url}`);
+}
+for (const name of ['llms.txt', 'llms-full.txt', 'humans.txt', 'robots.txt']) {
+  for (const [found] of readFileSync(join(root, name), 'utf8').matchAll(/https:\/\/jkartik\.in[^\s)>\]:]*/g)) {
+    const url = new URL(found.replace(/[.,;]+$/, ''));
+    assert(localFile(url), `Broken link in ${name}: ${url.href}`);
+  }
+}
+for (const name of ['site.webmanifest', 'openapi.json', '.well-known/ai-catalog.json', '.well-known/poppy.json']) JSON.parse(readFileSync(join(root, name), 'utf8'));
 
 assert(readFileSync(join(root, 'robots.txt'), 'utf8').includes(`Sitemap: ${site}/sitemap.xml`));
 assert(readFileSync(join(root, 'rss.xml'), 'utf8').includes('<rss'));

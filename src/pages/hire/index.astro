@@ -1,242 +1,242 @@
 ---
-// /hire/ — the page Kartik sends to referred leads ("see my past work at jkartik.in/hire").
-// Written for business owners: plain language, real sites, a clear process, low-friction contact.
-//   sites      → src/data/showcase.ts (verified entries + screenshots in public/hire/shots/)
-//   copy/config → src/data/hire.ts (services, process, FAQ, testimonials, reply time, ownership)
-//   components → src/components/hire/*, styles in src/components/hire/hire.css
-// Static only: the contact form composes a mailto:, nothing is sent from the page.
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+// /hire/ — the page a stranger opens from an email, deciding whether to give Kartik a project. So it stays short:
+// what I do, six cards that lead to the details, the work, why me, a few questions and one form.
+// Copy lives in src/data/hire.ts, sites in src/data/showcase.ts. Static: the form writes an email in the visitor's own mail app.
+import { sizesFor, srcsetFor } from '../../lib/content';
 import Base from '../../layouts/Base.astro';
-import Hero from '../../components/hire/Hero.astro';
-import Proof from '../../components/hire/Proof.astro';
-import Showcase from '../../components/hire/Showcase.astro';
+import Head from '../../components/Head.astro';
+import Button from '../../components/Button.astro';
+import Copy from '../../components/Copy.astro';
+import Icon from '../../components/Icon.astro';
+import Contact from '../../components/Contact.astro';
+import Laptop from '../../components/hire/Laptop.astro';
+import Work from '../../components/hire/Work.astro';
+import Quotes from '../../components/hire/Quotes.astro';
 import Services from '../../components/hire/Services.astro';
-import Process from '../../components/hire/Process.astro';
-import Why from '../../components/hire/Why.astro';
-import Testimonials from '../../components/hire/Testimonials.astro';
-import Faq from '../../components/hire/Faq.astro';
 import Brief from '../../components/hire/Brief.astro';
-import StickyCta from '../../components/hire/StickyCta.astro';
-import CtaRow from '../../components/hire/CtaRow.astro';
-import '../../components/hire/hire.css';
-import { resolveItem } from '../../components/hire/shots';
-import { showcase } from '../../data/showcase';
-import { CONTACT_EMAIL, faq, filterGroups, replyTime, services, testimonials } from '../../data/hire';
-import { SITE, PERSON_ID, WEBSITE_ID, serviceNodes, breadcrumbs } from '../../lib/seo';
+import Faq from '../../components/hire/Faq.astro';
+import { CONTACT_EMAIL, faq, ownership, proof, replyTime, services, why } from '../../data/hire';
+import { featured, works } from '../../lib/hire';
+import { SITE, PERSON_ID, WEBSITE_ID, breadcrumbs, business, serviceNodes } from '../../lib/seo';
 
-const title = 'Freelance Web Developer in Mumbai — Kartik Jain';
-const description = 'Freelance web developer in Mumbai building websites, online stores and web apps for businesses, with domain, hosting, email and SEO handled.';
+const title = 'Website Developer and Designer in Mumbai — Kartik Jain';
+const description = 'Freelance website developer in Mumbai. Websites, online stores and custom software for businesses. A fixed price in writing, everything in your name.';
 const url = `${SITE}/hire/`;
-
-// share card: the dedicated one once it exists (public/og/hire.png), else the site default
 const OG = '/og/hire.png';
-const hasOg = existsSync(join(process.cwd(), 'public', OG));
-const ogAlt = 'Websites, online stores and web apps by Kartik Jain, with screenshots of sites built for clients';
+const biz = business['@id'];
 
-const groupOf = (cat: string) => filterGroups.find((g) => g.cats.includes(cat))?.key ?? 'other';
-const items = [...showcase].sort((a, b) => a.order - b.order).map((it) => resolveItem(it, groupOf));
-// featured first (they get the large treatment), then the rest in order
-const ordered = [...items.filter((i) => i.featured), ...items.filter((i) => !i.featured)];
+const solo = works.filter((w) => w.role === 'Solo').map((w) => w.name);
+const fill = (s: string) => s.replace('{soloNames}', `${solo.slice(0, -1).join(', ')} and ${solo.at(-1)}`);
+const stats = [{ value: works.length, label: 'sites and systems shipped', href: '#work' }, ...proof] as { value: number; prefix?: string; suffix?: string; label: string; href?: string }[];
 
-// hero slideshow: featured sites with a screenshot, topped up from the rest, at most 5
-const withShot = ordered.filter((i) => i.desktopShot);
-const slides = withShot.slice(0, Math.max(3, Math.min(5, withShot.filter((i) => i.featured).length)));
-const soloNames = ordered.filter((i) => i.role === 'Solo').map((i) => i.name);
-
-const bizId = `${url}#business`;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
+    { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: title, description, inLanguage: 'en', isPartOf: { '@id': WEBSITE_ID }, about: { '@id': biz }, mainEntity: { '@id': biz }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: SITE + OG },
     {
-      '@type': 'WebPage',
-      '@id': `${url}#webpage`,
-      url,
-      name: title,
-      description,
-      inLanguage: 'en',
-      isPartOf: { '@id': WEBSITE_ID },
-      about: { '@id': bizId },
-      mainEntity: { '@id': bizId },
-      breadcrumb: { '@id': `${url}#breadcrumb` },
-      ...(hasOg ? { primaryImageOfPage: new URL(OG, SITE).href } : {}),
+      // no prices, ratings or reviews
+      ...business, description, knowsLanguage: ['English', 'Hindi'], hasOfferCatalog: { '@id': `${url}#services` },
     },
     {
-      // no prices, ratings or reviews: none exist yet, and none are ever invented
-      '@type': 'ProfessionalService',
-      '@id': bizId,
-      name: 'Kartik Jain — websites, online stores and web apps',
-      description,
-      url,
-      email: CONTACT_EMAIL,
-      ...(hasOg ? { image: new URL(OG, SITE).href } : {}),
-      founder: { '@id': PERSON_ID },
-      address: { '@type': 'PostalAddress', addressLocality: 'Mumbai', addressRegion: 'Maharashtra', addressCountry: 'IN' },
-      areaServed: [
-        { '@type': 'City', name: 'Mumbai' },
-        { '@type': 'Country', name: 'India' },
-      ],
-      knowsLanguage: ['English', 'Hindi'],
-      hasOfferCatalog: { '@id': `${url}#services` },
-    },
-    {
-      '@type': 'OfferCatalog',
-      '@id': `${url}#services`,
-      name: 'Services by Kartik Jain',
+      '@type': 'OfferCatalog', '@id': `${url}#services`, name: 'Services by Kartik Jain',
       itemListElement: [
-        ...services.map((s) => ({
-          '@type': 'Offer',
-          itemOffered: {
-            '@type': 'Service',
-            '@id': `${url}#${s.slug}`,
-            name: s.name,
-            serviceType: s.type,
-            description: s.what,
-            provider: { '@id': bizId },
-            areaServed: { '@type': 'City', name: 'Mumbai' },
-          },
-        })),
-        // the technical services the rest of the site describes (src/lib/seo.ts)
+        ...services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', '@id': `${url}#${s.slug}`, name: s.type, serviceType: s.type, description: s.what, url: `${url}${s.page}/`, provider: { '@id': biz }, areaServed: { '@type': 'Country', name: 'India' } } })),
         ...serviceNodes().map((n) => ({ '@type': 'Offer', itemOffered: { '@id': n['@id'] } })),
       ],
     },
     ...serviceNodes(),
-    // merges into the sitewide Person node Base.astro emits
     { '@id': PERSON_ID, hasOfferCatalog: { '@id': `${url}#services` } },
     {
-      '@type': 'ItemList',
-      '@id': `${url}#work`,
-      name: 'Websites and platforms built by Kartik Jain',
-      itemListElement: ordered.map((it, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        item: {
-          '@type': 'WebSite',
-          name: it.name,
-          url: it.url,
-          description: it.summary,
-          // "Led team" sites were built by a team Kartik headed
-          [it.role === 'Led team' ? 'contributor' : 'creator']: { '@id': PERSON_ID },
-        },
-      })),
+      '@type': 'ItemList', '@id': `${url}#work`, name: 'Websites and platforms built by Kartik Jain',
+      itemListElement: works.map((w, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'WebSite', name: w.name, ...(w.status === 'live' && { url: w.url }), description: w.summary, [w.role === 'Led team' ? 'contributor' : 'creator']: { '@id': PERSON_ID } } })),
     },
-    {
-      '@type': 'FAQPage',
-      '@id': `${url}#faq`,
-      url: `${url}#faq`,
-      isPartOf: { '@id': `${url}#webpage` },
-      mainEntity: faq.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
+    { '@type': 'FAQPage', '@id': `${url}#faq`, url: `${url}#faq`, isPartOf: { '@id': `${url}#webpage` }, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     { ...breadcrumbs([['Home', '/'], ['Hire', '/hire/']]), '@id': `${url}#breadcrumb` },
   ],
 };
-
-const lcp = slides[0]?.desktopShot;
 ---
-<Base
-  title={title}
-  description={description}
-  active="hire"
-  image={hasOg ? OG : undefined}
-  imageAlt={hasOg ? ogAlt : undefined}
->
+<Base title={title} description={description} active="/hire/" image={OG} imageAlt="Websites, online stores and web apps by Kartik Jain, with screenshots of sites built for clients">
+  <Fragment slot="first"><link rel="preload" as="image" href={featured[0].images.desktop} imagesrcset={srcsetFor(featured[0].images.desktop)} imagesizes={sizesFor('(max-width: 760px) 62vw, 860px')} media="(min-width: 961px)" /></Fragment>
   <Fragment slot="head">
-    {/* wide screens only: on phones the headline is the LCP element and this would compete with the fonts */}
-    {lcp && <link rel="preload" as="image" href={lcp.src} media="(min-width: 961px)" fetchpriority="high" />}
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </Fragment>
 
-  <Hero slides={slides} />
-
-  <main class="hire">
-    <Proof total={ordered.length} />
-
-    {ordered.length > 0 && (
-      <section id="work" class="h-sec wrap-wide">
-        <div class="h-head">
-          <p class="label reveal">Selected work</p>
-          <h2 class="h-h2 reveal">Sites and systems, <em>built and shipped.</em></h2>
-          <p class="h-lede reveal">
-            {ordered.length} projects for brands, companies, events and colleges. Open any screenshot for a closer look, or visit the site itself.
-          </p>
+  <div class="page">
+    <header><Head /></header>
+    <main id="main" tabindex="-1">
+    <div class="wrap offer">
+      <h1>Websites, online stores and the systems behind them.</h1>
+      <div class="offer-row">
+        <div>
+          <p class="offer-sub">I’m a freelance website developer in Mumbai. I design it, build it, put it online in your name, and stay to look after it.</p>
+          <div class="offer-cta">
+            <Button href="#start" data-track="hire-cta-start">Start a project</Button>
+            <Button href="#work" quiet icon="arrow-down" data-track="hire-cta-work">See the work</Button>
+          </div>
         </div>
-        <Showcase items={ordered} />
+        <ul class="offer-side">
+          <li>Or write to <a class="link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> <Copy value={CONTACT_EMAIL} label={`Copy ${CONTACT_EMAIL}`} event="hire-copy-email" /></li>
+          <li>{replyTime}</li>
+          <li>{ownership}</li>
+        </ul>
+      </div>
+      <Laptop slides={featured} />
+    </div>
+
+    <div class="wrap">
+      <section class="section" id="services">
+        <h2 class="t-1 h-gap">What I can do for you</h2>
+        <Services />
+        <p class="lead also">With any of these I can also set up the domain, hosting and business email, get the site ready for Google, and look after it once it’s live.</p>
       </section>
-    )}
 
-    {testimonials.length > 0 && (
-      <section id="clients" class="h-sec wrap-wide">
-        <div class="h-head">
-          <p class="label reveal">Clients</p>
-          <h2 class="h-h2 reveal">In their <em>words.</em></h2>
-        </div>
-        <Testimonials items={ordered} />
+      <section class="section" id="work">
+        <h2 class="t-1">Sites and systems, built and shipped</h2>
+        <p class="lead intro-p">For brands, companies, events and colleges, each marked with the part I did.</p>
+        <Work items={works} />
       </section>
-    )}
 
-    {ordered.length > 0 && (
-      <div class="wrap-wide"><CtaRow text="Want something like these for your business?" /></div>
-    )}
+      <section class="section" id="clients">
+        <h2 class="t-1 h-gap">What clients say</h2>
+        <Quotes />
+      </section>
 
-    <section id="services" class="h-sec wrap-wide">
-      <div class="h-head">
-        <p class="label reveal">Services</p>
-        <h2 class="h-h2 reveal">Everything your business needs online, <em>A&nbsp;to&nbsp;Z.</em></h2>
-        <p class="h-lede reveal">
-          Take one piece or the whole thing. Either way, you deal with one person who knows how every part fits together.
-        </p>
-      </div>
-      <Services />
-    </section>
+      <div class="ask"><p class="t-2">Want something like these for your business?</p><Button href="#start" data-track="hire-cta-mid">Start a project</Button></div>
 
-    <section id="process" class="h-sec wrap-wide">
-      <div class="h-head">
-        <p class="label reveal">Process</p>
-        <h2 class="h-h2 reveal">How a project <em>runs.</em></h2>
-        <p class="h-lede reveal">From the first call to long after launch day.</p>
-      </div>
-      <Process />
-    </section>
+      <section class="section" id="why">
+        <h2 class="t-1 h-gap">Why work with me</h2>
+        <ul class="stats" aria-label="Track record">
+          {stats.map((s) => {
+            const Tag = s.href ? 'a' : 'div';
+            return (
+              <li data-seen><Tag href={s.href}>
+                <span class="sr-only">{s.prefix}{s.value.toLocaleString('en-US')}{s.suffix}</span>
+                <span class="roll" aria-hidden="true">{s.prefix}{[...s.value.toLocaleString('en-US')].map((c, i) => (/\d/.test(c) ? <i style={`--d:${c};--i:${i}`}><b>{c}</b></i> : c))}{s.suffix}</span>
+                <span class="stat-l">{s.label}</span>
+              </Tag></li>
+            );
+          })}
+        </ul>
+        <ul class="why">
+          {why.map((w) => (
+            <li data-seen>
+              <span class="why-ic">{w.icon === 'shield' ? <span class="guard" data-guard aria-hidden="true"></span> : <Icon name={w.icon} size={24} />}</span>
+              <div><h3 class="t-3">{w.claim}</h3><p>{fill(w.text)}</p></div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-    <section id="why" class="h-sec wrap-wide">
-      <div class="h-head">
-        <p class="label reveal">Why me</p>
-        <h2 class="h-h2 reveal">Why work with <em>me.</em></h2>
-      </div>
-      <Why soloNames={soloNames} />
-      <CtaRow text="Know what you need? It takes about a minute to tell me." />
-    </section>
-
-    <section id="faq" class="h-sec wrap-wide">
-      <p class="label reveal">Questions</p>
-      <div class="fq-wrap">
-        <div class="fq-side">
-          <h2 class="h-h2 reveal">Before you <em>ask.</em></h2>
-          <p class="h-lede reveal">
-            Something else on your mind? Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. {replyTime}.
-          </p>
+      <section class="section two-col" id="faq">
+        <div class="stick">
+          <h2 class="t-1">Before you ask</h2>
+          <p class="lead">Something else on your mind? Write to <a class="link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. {replyTime}.</p>
         </div>
-        <Faq />
-      </div>
-    </section>
+        <Faq items={faq} />
+      </section>
 
-    <section id="start" class="h-sec wrap-wide">
-      <div class="h-head">
-        <p class="label reveal">Start a project</p>
-        <h2 class="h-h2 reveal">Tell me about <em>your project.</em></h2>
-      </div>
-      <Brief />
-      <p class="h-aside reveal">
-        Hiring for an internship or a role instead? See the <a href="/resume/">résumé</a> or write to{' '}
-        <a href="mailto:career@jkartik.in">career@jkartik.in</a>. Need a security test of an app you already run? That's on the{' '}
-        <a href="/research/">research</a> side of the site.
-      </p>
-    </section>
-  </main>
-
-  <StickyCta />
+      <section class="section" id="start">
+        <h2 class="t-1 h-gap">Tell me about your project</h2>
+        <Brief />
+        <p class="aside rich">Hiring for an internship or a role instead? See the <a href="/resume/">résumé</a>.</p>
+      </section>
+    </div>
+    </main>
+  </div>
+  <Contact />
 </Base>
+
+<script>
+  import '../../scripts/dive';
+
+  // the skeleton bangs its shield when you reach it (three rounds, about five seconds), and again when pointed at or tapped
+  const guard = document.querySelector<HTMLElement>('[data-guard]')!, card = guard.closest('li')!;
+  const bang = () => guard.classList.add('go');
+  guard.addEventListener('animationend', () => guard.classList.remove('go'));
+  card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') bang(); });
+  card.addEventListener('click', bang);
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) bang(); else guard.classList.remove('go'); }, { threshold: 0.7 }).observe(guard);
+</script>
+
+<style is:global>
+  /* the dive (scripts/dive.ts): the water lies over the page and under the navigation */
+  .dive { position: fixed; z-index: calc(var(--z-dock) - 1); left: 0; top: 0; max-width: none; image-rendering: pixelated; }
+  @media (max-width: 760px) { .diving .dock.dock { transform: translateY(calc(100% + 24px)); } }
+  .parked { position: absolute; display: inline-flex; align-items: flex-end; gap: 14px; min-height: 44px; color: var(--ink-2); white-space: nowrap; }
+  .parked .mono { padding-bottom: 2px; }
+  .parked-sub { flex: none; background-size: 200% 100%; image-rendering: pixelated; animation: afloat 3.6s steps(6) infinite alternate; }
+  @keyframes afloat { to { translate: 0 6px; } }
+  @keyframes screw { to { background-position-x: 200%; } }
+  @media (hover: hover) {
+    .parked:hover { color: var(--ink); }
+    .parked:hover .mono { text-decoration: underline; text-underline-offset: 0.3em; }
+    .parked:hover .parked-sub { animation: afloat 0.5s steps(3) infinite alternate, screw 0.16s steps(2) infinite; }
+  }
+  #start h2:focus, #work h2:focus { outline: 0; }
+</style>
+<style>
+  /* a short page: its sections stand closer together than elsewhere */
+  main { outline: 0; --section: clamp(84px, 9vw, 144px); }
+  .offer { padding-top: clamp(10px, 1.6vw, 26px); }
+  h1 { font-size: clamp(2.5rem, 7.2vw, 7.4rem); line-height: 0.98; letter-spacing: -0.03em; max-width: 12.4em; text-wrap: balance; }
+  /* above the laptop: while that is closed, its empty box reaches up over the buttons */
+  .offer-row { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 28px var(--gap); margin: clamp(22px, 2.6vw, 40px) 0 clamp(28px, 3vw, 48px); }
+  .offer-sub { font-size: var(--t-lead); line-height: 1.35; max-width: 26em; text-wrap: balance; }
+  .offer-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .offer-side { display: grid; gap: 6px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 32px var(--gap); margin-bottom: clamp(40px, 5vw, 80px); }
+  .stats a, .stats div { display: grid; gap: 10px; text-decoration: none; }
+  .roll { display: flex; font: 400 var(--t-1)/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: lining-nums; transition: color 0.15s; }
+  .roll i { display: block; height: 1em; overflow: hidden; font-style: normal; }
+  .roll b { font-weight: 400; }
+  .stat-l { max-width: 15em; color: var(--ink-2); }
+  @media (hover: hover) { .stats a:hover .roll { color: var(--accent); } }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .roll b { display: none; }
+    :global(.js) .roll i::before { content: '0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9'; display: block; white-space: pre; text-align: center; }
+    :global(.js) .in .roll i::before { transform: translateY(calc(var(--d) * -1em)); transition: transform 1.3s calc(var(--i) * 70ms) var(--out); }
+  }
+
+  .intro-p { margin: 20px 0 clamp(36px, 4.4vw, 68px); }
+  .h-gap { margin-bottom: clamp(36px, 4.8vw, 76px); }
+  .ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px var(--gap); margin-top: var(--section); padding-block: 34px; border-block: 1px solid var(--rule); }
+  .ask p { max-width: 17em; text-wrap: balance; }
+  .two-col { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 96px); align-items: start; }
+  .stick { position: sticky; top: 56px; display: grid; gap: 20px; }
+
+  /* each reason lands like a notification, one after the other */
+  .why { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+  .why li { display: grid; align-content: start; gap: 20px; padding: clamp(18px, 1.7vw, 28px); background: var(--paper-up); clip-path: var(--notch); }
+  .why-ic { display: grid; place-items: center; width: 48px; height: 48px; background: var(--accent); color: var(--on-accent); }
+  .why h3 { margin-bottom: 8px; }
+  /* drawn by scripts/skeleton.mjs: 16 frames side by side, dots as thick as the lines of the other icons, in their colour */
+  .guard { width: 48px; height: 48px; background: currentColor; -webkit-mask: url('../../styles/skeleton.png') 0 0 / 1600% 100%; mask: url('../../styles/skeleton.png') 0 0 / 1600% 100%; image-rendering: pixelated; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .why li { transform: translateY(28px) scale(0.96); }
+    :global(.js) .why li.in { transform: none; transition: transform 0.75s var(--out); }
+    .guard.go { animation: bang 1.6s steps(16, jump-none) 3; }
+    @keyframes bang { to { -webkit-mask-position: 100% 0; mask-position: 100% 0; } }
+  }
+
+  .also { margin-top: clamp(32px, 3.6vw, 56px); }
+  .aside { max-width: 44em; margin-top: 40px; color: var(--ink-2); }
+
+  @media (max-width: 1000px) {
+    .stats { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+    .two-col { grid-template-columns: 1fr; }
+    .stick { position: static; }
+    .why { grid-template-columns: 1fr 1fr; }
+  }
+  /* a phone on its side: keep both buttons clear of the dock */
+  @media (max-height: 480px) and (min-width: 561px) {
+    .offer { padding-top: 0; }
+    h1 { font-size: 2.5rem; }
+    .offer-row { margin: 14px 0 24px; }
+    .offer-cta { margin-top: 14px; }
+  }
+  @media (max-width: 700px) { .why { grid-template-columns: 1fr; gap: 10px; } .why li { grid-template-columns: 48px 1fr; gap: 16px; } }
+  /* two in a row, or one if the visitor's letters are so large that two don't fit */
+  @media (max-width: 560px) { .stats { gap: 34px 18px; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); } .roll { font-size: 2.5rem; } }
+  @media print { .roll b { display: inline !important; } .roll i::before { display: none !important; } }
+</style>

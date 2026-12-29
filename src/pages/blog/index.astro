@@ -1,79 +1,74 @@
 ---
+// All writing: the newest large, then a row each. Adding a Markdown file to src/content/blog adds a row.
+import '../../styles/lists.css';
 import Base from '../../layouts/Base.astro';
-import PostCard from '../../components/PostCard.astro';
-import { coverFor } from '../../lib/covers';
-import { imageSize } from '../../lib/image-size';
-import { getCollection } from 'astro:content';
-import { SITE, WEBSITE_ID, personRef, breadcrumbs } from '../../lib/seo';
+import Head from '../../components/Head.astro';
+import Contact from '../../components/Contact.astro';
+import Cover from '../../components/Cover.astro';
+import { formatDate, getPosts, readingMinutes } from '../../lib/content';
+import { SITE, WEBSITE_ID, breadcrumbs, personRef } from '../../lib/seo';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
-
-const [featured, ...rest] = posts;
-const fCover = featured?.data.cover ?? coverFor(featured?.data.tag, 630);
-const fCoverSize = imageSize(fCover);
-const fDate = featured?.data.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-const fWords = (featured?.body ?? '').trim().split(/\s+/).length;
-const fMins = Math.max(1, Math.round(fWords / 200));
-
-const pageUrl = `${SITE}/blog/`;
+const posts = await getPosts();
+const url = `${SITE}/blog/`;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'Blog',
-      '@id': `${pageUrl}#blog`,
-      url: pageUrl,
-      name: 'Kartik Jain — Writing',
-      description: 'Notes on backend engineering and security research by Kartik Jain.',
-      inLanguage: 'en',
-      isPartOf: { '@id': WEBSITE_ID },
-      author: personRef,
-      publisher: personRef,
+      '@type': 'Blog', '@id': `${url}#blog`, url, name: 'Kartik Jain — Writing', description: 'Notes on backend engineering and security research by Kartik Jain.', inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE_ID }, author: personRef, publisher: personRef,
       blogPost: posts.map((p) => ({
-        '@type': 'BlogPosting',
-        '@id': `${SITE}/blog/${p.id}/#post`,
-        headline: p.data.title,
-        url: `${SITE}/blog/${p.id}/`,
-        datePublished: p.data.date.toISOString(),
-        dateModified: (p.data.updated ?? p.data.date).toISOString(),
-        author: personRef,
+        '@type': 'BlogPosting', '@id': `${url}${p.id}/#post`, headline: p.data.title, url: `${url}${p.id}/`,
+        datePublished: p.data.date.toISOString(), dateModified: (p.data.updated ?? p.data.date).toISOString(), author: personRef,
       })),
     },
     breadcrumbs([['Home', '/'], ['Writing', '/blog/']]),
   ],
 };
 ---
-<Base
-  title="Blog: Backend & Security Writing — Kartik Jain"
-  description="Kartik Jain's notes on backend engineering and security research: what broke, what shipped, and what I'd do differently next time."
-  active="blog"
->
+<Base title="Blog: Backend & Security Writing — Kartik Jain" description="Kartik Jain on building backends and breaking things: a storage engine, LLM guardrails, row locks, mail servers, and what each of them taught me.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <header class="wrap-wide page-head">
-    <a class="crumb hero-in" href="/">← Home</a>
-    <h1 class="hero-in" style="--d:.06s"><em>Writing</em></h1>
-    <p class="intro hero-in" style="--d:.12s">Notes on backend engineering and security research — what broke, what I shipped, and what I'd do differently.</p>
-  </header>
-
-  <main class="wrap-wide">
-    {featured && (
-      <a class="featured reveal" href={`/blog/${featured.id}/`}>
-        <img class="cover" alt="" src={fCover} width={fCoverSize?.width} height={fCoverSize?.height} />
-        <div class="body">
-          <span class="flag">Latest · {featured.data.tag}</span>
-          <h2>{featured.data.title}</h2>
-          <p class="excerpt">{featured.data.description}</p>
-          <span class="meta">{fDate} · {fMins} min read</span>
-        </div>
-      </a>
-    )}
-
-    {rest.length > 0 && <h2 class="list-label reveal">All posts</h2>}
-
-    <div class="cards three">
-      {rest.map((post, i) => <PostCard post={post} style={`--d:${0.04 + (i % 3) * 0.04}s`} />)}
-    </div>
-  </main>
+  <div class="page">
+    <header><Head /></header>
+    <main id="main" tabindex="-1" class="wrap">
+      <div class="list-head">
+        <h1>Writing</h1>
+        <p class="lead">Things I built, broke or had to keep running, and what I’d do differently. I’ve left the failed experiments in.</p>
+      </div>
+      {posts.length === 0 && <p class="lead">Nothing published yet. New posts also arrive through the <a class="link" href="/rss.xml">RSS feed</a>.</p>}
+      <ul class="rows">
+        {posts.map((p, i) => (
+          <li class:list={['row', i ? 'post' : 'newest']}>
+            <a href={`/blog/${p.id}/`}>
+              <Cover entry={p} ratio="1200/630" eager={i < 3} sizes={i ? '(max-width: 760px) 28vw, (max-width: 1800px) 14vw, 244px' : '(max-width: 760px) 92vw, 50vw'} />
+              <span class="row-t"><h2>{p.data.title}</h2><p>{p.data.description}</p></span>
+              <span class="row-m num"><time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time><span>{readingMinutes(p.body)} min read</span><span>{p.data.tag}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {posts.length > 0 && <p class="feed soft">New posts also arrive through the <a class="link" href="/rss.xml">RSS feed</a>.</p>}
+    </main>
+  </div>
+  <Contact />
 </Base>
+<style>
+  main { outline: 0; }
+  .feed { margin-top: 24px; }
+  .newest { border: 0; padding-bottom: clamp(36px, 4vw, 64px); }
+  .newest a { grid-template-columns: 7fr 5fr; grid-template-rows: 1fr auto; gap: 14px clamp(28px, 4vw, 64px); }
+  .newest :global(.plate) { grid-row: 1 / span 2; }
+  .newest h2 { font-size: calc(var(--headings) * clamp(1.75rem, 1.2rem + 2vw, 3.1rem)); }
+  .newest .row-t { align-self: end; }
+  .newest .row-t p { font-size: var(--t-lead); line-height: 1.38; }
+  .newest .row-m { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .post a { grid-template-columns: 2fr 7fr 3fr; padding: 20px 0 22px; }
+  .post h2 { font-size: var(--t-3); }
+  @media (max-width: 760px) {
+    .newest a { grid-template-columns: 1fr; }
+    .newest :global(.plate) { grid-row: auto; }
+    .post a { grid-template-columns: 30% minmax(0, 1fr); gap: 8px 16px; padding: 18px 0 20px; }
+    .post :global(.plate) { grid-row: 1 / span 2; aspect-ratio: 1; }
+    .post .row-t p { display: none; }
+    .post .row-m { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 14px; text-align: left; }
+  }
+</style>

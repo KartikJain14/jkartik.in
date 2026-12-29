@@ -1,0 +1,34 @@
+{
+  "/Kartik_Resume.pdf": {
+    "hash": "e9828ab225a8e42d",
+    "preview": "/resume/previews/Kartik_Resume.webp",
+    "width": 460,
+    "height": 650,
+    "pages": 1,
+    "updated": "2026-12-29"
+  },
+  "/resume/Kartik_Jain_AI_Engineer.pdf": {
+    "hash": "37ed3601368f19cf",
+    "preview": "/resume/previews/Kartik_Jain_AI_Engineer.webp",
+    "width": 460,
+    "height": 650,
+    "pages": 1,
+    "updated": "2026-12-29"
+  },
+  "/resume/Kartik_Jain_AppSec_Engineer.pdf": {
+    "hash": "033e312c30a0c999",
+    "preview": "/resume/previews/Kartik_Jain_AppSec_Engineer.webp",
+    "width": 460,
+    "height": 650,
+    "pages": 1,
+    "updated": "2026-12-29"
+  },
+  "/resume/Kartik_Jain_Portfolio.pdf": {
+    "hash": "62737614dfe0750e",
+    "preview": "/resume/previews/Kartik_Jain_Portfolio.webp",
+    "width": 460,
+    "height": 650,
+    "pages": 16,
+    "updated": "2026-12-30"
+  }
+}

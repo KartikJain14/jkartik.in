@@ -1,0 +1,153 @@
+---
+// The end of the page: a sheet of ink that the page slides off, with a postcard you can write on.
+// The postcard only opens the visitor's own mail app. Nothing is sent from the site.
+import Button from './Button.astro';
+import Copy from './Copy.astro';
+import Icon from './Icon.astro';
+import { EMAIL, socials } from '../data/site';
+
+interface Props { card?: boolean }
+const { card = false } = Astro.props;
+---
+<div class:list={['end', { 'end-card': card }]}>
+  {card && (
+    <section class="wrap end-main" id="contact" aria-labelledby="contact-title">
+      <div class="end-copy">
+        <h2 class="end-title" id="contact-title">Have something to build or break?</h2>
+        <p>I’m open to internships, and to freelance work: security testing, backends and APIs, or a whole website.</p>
+        <dl class="end-mail">
+          <div><dt>Projects, internships and questions</dt><dd><a class="link" href={`mailto:${EMAIL}`} data-magnetic data-track="home-mailto">{EMAIL}</a><Copy value={EMAIL} label={`Copy ${EMAIL}`} event="home-copy-email" /></dd></div>
+        </dl>
+      </div>
+      <form class="postcard" action={`mailto:${EMAIL}`} method="post" enctype="text/plain">
+        <div class="pc-note">
+          <label for="pc-text">Dear Kartik,</label>
+          <textarea id="pc-text" name="message" rows="5" placeholder="Write something here"></textarea>
+        </div>
+        <div class="pc-side">
+          <span class="pc-stamp" aria-hidden="true"></span>
+          <p class="pc-to"><span>Kartik Jain</span><span>Mumbai</span><span>India</span></p>
+          <Button type="submit" icon="mail">Open in mail</Button>
+        </div>
+      </form>
+    </section>
+  )}
+  <footer class="wrap foot">
+    <nav aria-label="Footer">
+      <a class="link" href="#top">Back to top</a>
+      <a class="link" href="/hire/">Hire</a>
+      <a class="link" href="/publishing/">About this site</a>
+      <a class="link" href="/rss.xml">RSS</a>
+      <a class="link" href="/404" rel="nofollow">/404</a>
+    </nav>
+    <div class="foot-social">{socials.map((s) => <a class="icon-btn" href={s.href} aria-label={s.label} title={s.label}><Icon name={s.icon} /></a>)}</div>
+    <div class="foot-now num" data-now hidden>
+      <button type="button" aria-label="Poke the face"><canvas width="32" height="32" aria-hidden="true"></canvas></button>
+      <p><span class="now-time"></span><span class="now-said" role="status"></span></p>
+    </div>
+    <button type="button" class="mono foot-egg" data-egg><span>aGV5IHRpbmtlcmVyIQ==</span><span class="sr-only"> (a message in Base64, press to read it)</span></button>
+  </footer>
+</div>
+<script>
+  import '../scripts/buddy';
+  import { contact, reduced, toast, track } from '../scripts/ui';
+
+  // the contact sheet lies under the page. In a window too short for all of it its top could never be seen, so there it
+  // comes after the page like anything else
+  const sheet = document.querySelector<HTMLElement>('.end-card');
+  if (sheet) {
+    const fit = () => { sheet.classList.toggle('tall', sheet.offsetHeight - innerHeight > parseFloat(getComputedStyle(sheet.firstElementChild!).paddingTop) - 32); };
+    new ResizeObserver(fit).observe(sheet); addEventListener('resize', fit);
+  }
+  // reached with the keyboard, it has to come out first
+  sheet?.addEventListener('focusin', (e) => {
+    if (document.querySelector('.page')!.getBoundingClientRect().bottom > (e.target as Element).getBoundingClientRect().top) scrollTo({ top: document.documentElement.scrollHeight });
+  });
+
+  // the line of Base64 turns into what it says, one character at a time, and back
+  const egg = document.querySelector<HTMLElement>('[data-egg]')!, words = egg.querySelector('span')!, code = words.textContent!;
+  let busy = false, plain = false;
+  egg.addEventListener('click', () => {
+    if (busy) return;
+    busy = true; plain = !plain;
+    const from = words.textContent!, to = plain ? atob(code) : code, long = Math.max(from.length, to.length);
+    let at = reduced.matches ? long : 0;
+    const step = () => {
+      const mess = [...from.slice(at + 3)].join(''), noise = at < long ? Array.from({ length: Math.min(3, long - at) }, () => code[Math.random() * code.length | 0]).join('') : '';
+      words.textContent = to.slice(0, at) + (at < to.length ? noise + mess : '');
+      if (at++ < long) setTimeout(step, 38); else { words.textContent = to; busy = false; }
+    };
+    step();
+  });
+
+  document.querySelector<HTMLFormElement>('.postcard')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const text = form.querySelector('textarea')!.value.trim();
+    location.href = `${form.action}?subject=${encodeURIComponent('Hello from jkartik.in')}&body=${encodeURIComponent(`Dear Kartik,\n\n${text}\n`)}`;
+    toast('Opening your mail app. You press send there.');
+    track('home-postcard'); contact('postcard');
+  });
+</script>
+<style is:global>
+  .page { position: relative; z-index: 1; background: var(--paper); padding-bottom: var(--section); overflow-x: clip; }
+  /* everything on the sheet, in every state, is drawn in the sheet's own two colours */
+  .end { position: relative; z-index: 0; overflow-x: clip; background: var(--slab); color: var(--on-slab); --ink: var(--on-slab); --ink-2: var(--on-slab); --accent: var(--on-slab); --on-accent: var(--slab); }
+  .end :focus-visible { outline-color: currentColor; }
+  .end-main { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(36px, 5vw, 96px); align-items: center; padding-top: clamp(72px, 9vw, 140px); padding-bottom: clamp(40px, 5vw, 72px); }
+  .end-title { font-family: var(--worn); font-size: var(--t-1); line-height: 1; letter-spacing: -0.025em; margin-bottom: 24px; }
+  .end-copy > p { max-width: 30em; font-size: var(--t-lead); line-height: 1.38; }
+  .end-mail { display: grid; gap: 18px; margin-top: 36px; }
+  .end-mail dt { font-size: 1rem; opacity: 0.86; }
+  .end-mail dd { display: flex; align-items: center; gap: 10px; font: 400 var(--t-2)/1.1 var(--display); }
+  .end-mail a { display: inline-block; padding: 4px 0; }
+  .end .copy { color: inherit; min-width: 44px; min-height: 44px; justify-content: center; }
+  .end .copy.done .c-done { color: inherit; }
+  .postcard { display: grid; grid-template-columns: 1.25fr 1fr; --ink: #14161c; --paper: #f4f4f0; --paper-down: #d9d5c9; --slab: #d9d5c9; --accent: #14161c; --on-accent: #f4f4f0; --ink-2: #4a4b4d; color: var(--ink); background: var(--paper); padding: clamp(18px, 2vw, 30px); rotate: 1.4deg; transition: rotate 0.5s var(--out); }
+  .postcard:focus-within, .postcard:hover { rotate: 0deg; }
+  .pc-note { display: grid; grid-template-rows: auto 1fr; padding-right: clamp(16px, 1.8vw, 28px); border-right: 1px solid rgb(20 22 28 / 0.22); }
+  .pc-note label { font: 400 1.45rem/1.3 var(--display); }
+  .pc-note textarea { width: 100%; min-height: 200px; resize: none; border: 0; background: repeating-linear-gradient(transparent 0 35px, rgb(20 22 28 / 0.2) 35px 36px) local; font-size: 1.1875rem; line-height: 36px; padding: 0 2px; }
+  .pc-note textarea::placeholder { color: #5e5b53; opacity: 1; }
+  .pc-note textarea:focus-visible { outline: 0; background-color: color-mix(in srgb, var(--accent-l) 7%, transparent); }
+  .pc-side { display: flex; flex-direction: column; padding-left: clamp(16px, 1.8vw, 28px); }
+  .pc-stamp { align-self: flex-end; width: 116px; height: 140px; padding: 8px; background: #fff; border: 4px dotted #f4f4f0; outline: 1px solid rgb(20 22 28 / 0.12); outline-offset: -4px; }
+  /* the whole head with room around it: hair to collar */
+  .pc-stamp::before { content: ''; display: block; height: 100%; background: url('/_d/portrait.webp') 50% 8% / 190%; filter: grayscale(1) sepia(0.17) contrast(1.05); }
+  .pc-to { margin: 24px 0; font-size: 1.1875rem; line-height: 35px; }
+  .pc-to span { display: block; border-bottom: 1px solid rgb(20 22 28 / 0.2); }
+  .postcard .btn { margin-top: auto; align-self: stretch; justify-content: flex-start; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; padding-block: 18px 104px; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  .foot nav a { display: inline-flex; align-items: center; min-height: 40px; background-position: 100% calc(100% - 7px); }
+  .foot-social { display: flex; }
+  /* the face on the right, so that what it says grows to the left and doesn't push it around */
+  .foot-now { display: flex; flex-direction: row-reverse; align-items: center; gap: 0 16px; margin-left: auto; white-space: nowrap; transition: translate 0.32s var(--out); }
+  /* everything it says fits in the same two lines, so the footer never changes size half way through */
+  .foot-now p { width: 8.6em; line-height: 1.15; text-align: right; white-space: normal; text-wrap: balance; }
+  .foot-now button { flex: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  /* 32 dots across, at a whole number of pixels each. It is taller than its line but takes no more room than the rest
+     of it, because the contact sheet has to fit on one screen. */
+  .foot-now canvas { width: 64px; height: 64px; margin-block: -10px; image-rendering: pixelated; }
+  .foot-egg { min-height: 44px; min-width: 12.5em; text-align: left; opacity: 0.8; }
+  @media (hover: hover) { .foot-egg:hover { opacity: 1; text-decoration: underline; text-underline-offset: 0.35em; } }
+  /* the page lifts off the contact sheet when there's room for the whole sheet */
+  @media (min-width: 1000px) and (min-height: 760px) { .end-card { position: sticky; bottom: 0; } .end-card.tall { position: relative; } }
+  /* a laptop's browser window: less air, so that it does fit */
+  @media (min-width: 1000px) and (min-height: 680px) and (max-height: 880px) { .end-card .end-main { padding-block: 64px 36px; } .end-card .foot { padding-bottom: 40px; } }
+  @media (max-width: 1000px) { .end-main { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .postcard { grid-template-columns: 1fr; rotate: 0deg; }
+    .pc-note { border-right: 0; padding-right: 0; }
+    .pc-note textarea { min-height: 144px; }
+    .pc-side { display: grid; grid-template-columns: 1fr auto; gap: 18px 22px; padding: 20px 0 0; }
+    .pc-stamp { order: 1; width: 100px; height: 121px; }
+    .pc-to { margin: 0; }
+    .postcard .btn { order: 2; grid-column: 1 / -1; }
+    .foot-now { flex-direction: row; justify-content: flex-start; margin-left: -4px; width: max-content; max-width: 100%; }
+    .foot-now p { width: 12em; text-align: left; }
+    .foot-now canvas { margin-block: 0; }
+    .foot nav { gap: 4px 18px; }
+    .foot-social { margin-left: -10px; }
+  }
+</style>

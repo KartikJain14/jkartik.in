@@ -1,0 +1,14 @@
+/* The archives: one title, one line of introduction, then rows. */
+.list-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px var(--gap); padding: clamp(18px, 3vw, 52px) 0 clamp(30px, 4.2vw, 64px); }
+.list-head h1 { font-size: calc(var(--headings) * clamp(3.2rem, 9.4vw, 9.5rem)); line-height: 0.88; letter-spacing: -0.035em; padding-bottom: 0.06em; }
+.list-head .lead { max-width: 26em; }
+.rows { border-bottom: 1px solid var(--rule); }
+.row { border-top: 1px solid var(--rule); }
+.row a { display: grid; gap: 10px var(--gap); text-decoration: none; }
+.row h2 { transition: color 0.15s; }
+.row-t { display: grid; gap: 8px; align-content: start; }
+.row-t p { color: var(--ink-2); max-width: 40em; }
+.row-m { display: grid; align-content: start; justify-items: end; text-align: right; color: var(--ink-2); }
+@media (hover: hover) {
+  .row a:hover h2 { text-decoration: underline; text-decoration-thickness: max(1px, 0.05em); text-underline-offset: 0.14em; }
+}

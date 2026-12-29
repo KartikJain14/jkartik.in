@@ -1,9 +1,8 @@
 ---
 title: "template-portfolio"
-description: "A one-page portfolio template for students who have never written code: fill in one file, push, and it's online. Used by participants of ACM MPSTME's Programming For Everyone."
-seoDescription: "A one-page portfolio template for students who have never written code: fill in one file, push, and it's online. Used at ACM's Programming For Everyone."
+description: "A portfolio site for students who have never written code. Fill in one file, push it to GitHub, and it's online for free."
 tag: "Community"
-cover: "/projects/template-portfolio.png"
+cover: "/art/template-portfolio.png"
 source: "https://github.com/KartikJain14/template-portfolio"
 stack: ["Astro", "JavaScript", "GitHub Pages", "GitHub Actions"]
 role: "Lead author"
@@ -12,17 +11,18 @@ status: "Used at PFE"
 order: 21
 ---
 
-Programming For Everyone (PFE) is ACM MPSTME's open programming program, and a portfolio is a natural first thing for its participants to put online. Most templates assume you already know a framework. This one assumes you know how to edit a text file.
+Most portfolio templates begin with "first, install the framework". The students at Programming For Everyone, ACM MPSTME's coding program, may have written their first line of code that week.
 
-## How it works
+So this one asks for a single skill: editing a text file.
 
-- **One file to edit.** Everything about you (name, photo, about, experience, achievements, projects, skills, contact links) lives in `src/data/portfolio.js`, split into numbered blocks with an example above each one. The README is a checklist that walks through them in order.
-- **Sections that get out of the way.** Leave a block empty and that section disappears from the page and the menu, the remaining sections renumber themselves, and the buttons point somewhere that still exists.
-- **One colour to choose.** Pick an accent colour, plus a brighter one for dark mode, and the buttons, links, favicon, app icons and link-preview image are generated from it.
-- **Free hosting that deploys itself.** A GitHub Actions workflow publishes to GitHub Pages on every push. The one setting that trips everyone up (the base path for a project site) has its own section in the README.
+## One file
 
-## What I optimised for
+Your name, photo, projects and links all live in `src/data/portfolio.js`, in numbered blocks with an example above each. The README is a checklist in the same order. If you have nothing for a section yet, leave it empty. It disappears from the page and the menu, and the rest renumber themselves.
 
-Many of the people using it are new to programming, so what happens when something breaks matters more than the feature list. The README covers the three ways the page goes blank (a deleted quote, comma or bracket), what to check before sending the link to anyone, and how to test the WhatsApp preview card. It also generates a sitemap and `robots.txt`, so a student's first site is findable, not just online.
+Choose one accent colour and the buttons, the icon in the browser tab and the preview image people see on WhatsApp are all made from it. Pushing to GitHub publishes the site at no cost.
 
-> A beginner's template is judged by the first thing that goes wrong, not the best thing it can do.
+## Designed around the first mistake
+
+A beginner deletes one comma and the page goes blank. At that moment a list of features is no help at all, so the README spends its effort there: the three small slips that cause a blank page, how to spot each one, and the one GitHub Pages setting that catches nearly everybody.
+
+It ends with a list to go through before sending the link to anyone. My favourite line on it is the last: read your own text out loud once.

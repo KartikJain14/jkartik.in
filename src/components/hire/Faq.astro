@@ -1,12 +1,19 @@
 ---
-// FAQ as native <details> (keyboard + screen-reader friendly with no JS). Same data as the FAQPage JSON-LD.
-import { faq } from '../../data/hire';
+// Questions that open one at a time. Used on /hire/ and on every service page.
+import Icon from '../Icon.astro';
+interface Props { items: { q: string; a: string; more?: { text: string; href: string } }[] }
+const { items } = Astro.props;
 ---
-<div class="fq">
-  {faq.map((f, i) => (
-    <details class="fq-item reveal" open={i === 0} style={`--d:${Math.min(i * 0.03, 0.18).toFixed(2)}s`}>
-      <summary><span class="fq-q">{f.q}</span><span class="fq-ic" aria-hidden="true"></span></summary>
-      <p class="fq-a">{f.a}</p>
-    </details>
-  ))}
+<div class="faq">
+  {items.map((f, i) => <details name="faq" open={i === 0}><summary><h3 class="t-3">{f.q}</h3><Icon name="plus" class="find-ic" /></summary><p>{f.a}{f.more && <> <a class="link" href={f.more.href}>{f.more.text}</a></>}</p></details>)}
 </div>
+<style>
+  .faq details { border-top: 1px solid var(--rule); }
+  .faq details:last-child { border-bottom: 1px solid var(--rule); }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 20px 0 22px; cursor: pointer; list-style: none; }
+  .faq summary h3 { transition: color 0.15s; }
+  .faq p { padding: 0 48px 28px 0; max-width: 42em; }
+  .faq summary :global(.icon) { flex: none; transition: transform 0.3s var(--out); }
+  .faq [open] summary :global(.icon) { transform: rotate(45deg); }
+  @media (hover: hover) { .faq summary:hover h3 { color: var(--accent); } }
+</style>

@@ -1,4 +1,5 @@
 % ---------------------------------------------------------------- security research
+\clearpage   % the table below does not break, so it would leave half a page empty
 \section{Security research}\label{sec:research}
 
 Kartik reports vulnerabilities to the affected organisation or through its disclosure program, and
@@ -13,7 +14,7 @@ review, Burp Suite and Nmap; what is learned is then automated with Nuclei, Semg
 \toprule[0.4pt]
 \lbl{Organisation} & \lbl{Finding} & \lbl{Channel and status} \\
 \midrule[0.4pt]
-WhatsApp (Meta) & Privilege-escalation vulnerability in WhatsApp. & Meta bug bounty program; \$1,500 bounty awarded (2022) \\
+WhatsApp (Meta) & Privilege-escalation vulnerability in WhatsApp. & Meta bug bounty program; \$1,500 bounty awarded \\
 Microsoft & Access-control and information-disclosure issues in Intune, Entra/Azure and the Exchange
   Admin Center. Organisation member data was served before the authorization check completed, a
   time-of-check/time-of-use gap spanning Intune, Entra and Azure. Standard users could bypass

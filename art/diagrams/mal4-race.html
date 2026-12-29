@@ -1,0 +1,63 @@
+<meta name="phone">
+<style>
+  .h { font: 400 30px Redaction; letter-spacing: -.01em; }
+  .t { font-size: 21px; } .m { font: 16.5px 'Departure Mono'; }
+  .l { stroke: var(--ink); stroke-width: 2; fill: none; } .k { fill: var(--ink); } .p { fill: var(--paper); } .c { text-anchor: middle; } .e { text-anchor: end; }
+  .dash { stroke-dasharray: 8 6; }
+  .pic { margin-top: 32px; } .sub { text-wrap: balance; }
+  @media (max-width: 640px) { .pic { margin-top: 22px; } .h { font-size: 23px; } .t { font-size: 16.5px; } .m { font-size: 14.667px; } }
+</style>
+<main>
+  <h1>Two confirms, one slot</h1>
+  <p class="sub">Time runs down the page. Only one confirm at a time can hold the lock.</p>
+
+  <div class="pic only-w"><svg width="988" height="470" viewBox="0 0 988 470">
+    <defs>
+      <marker id="a" markerWidth="14" markerHeight="14" refX="4" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path class="k" d="M0 0 14 7 0 14z"/></marker>
+      <pattern id="w" width="6" height="6" patternUnits="userSpaceOnUse"><circle class="k" cx="3" cy="3" r="1.300"/></pattern>
+      <pattern id="s" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="k" width="2.400" height="7"/></pattern>
+    </defs>
+    <text class="h" x="0" y="26">Confirm A</text><text class="h c" x="494" y="26">Slot row</text><text class="h e" x="988" y="26">Confirm B</text>
+    <!-- lanes -->
+    <path class="l" d="M20 44V250M968 44V160M968 290V410"/>
+    <rect class="k" x="11" y="243" width="18" height="18"/>
+    <rect class="l" x="395" y="44" width="198" height="425"/>
+    <!-- who holds the lock -->
+    <rect class="k" x="394" y="90" width="200" height="162"/><text class="t p c" x="494" y="178">locked by A</text>
+    <rect x="395" y="290" width="198" height="149" fill="url(#s)"/><path class="l" d="M394 290H594M394 439H594"/>
+    <rect class="p" x="428" y="347" width="132" height="36"/><text class="t c" x="494" y="372">locked by B</text>
+    <!-- B waits -->
+    <rect x="957" y="160" width="22" height="130" fill="url(#w)"/><rect class="l" x="957" y="160" width="22" height="130"/>
+    <text class="t e" x="942" y="232">waits</text>
+    <!-- messages -->
+    <path class="l" d="M20 90H382" marker-end="url(#a)"/><text class="t c" x="207" y="80">locks the slot</text>
+    <path class="l" d="M968 160H606" marker-end="url(#a)"/><text class="t c" x="781" y="150">tries to lock the slot</text>
+    <path class="l" d="M20 252H382" marker-end="url(#a)"/><text class="t c" x="207" y="242">books it and commits</text>
+    <path class="l dash" d="M594 290H944" marker-end="url(#a)"/><text class="t c" x="771" y="280">lock granted</text>
+    <path class="l" d="M968 354H606" marker-end="url(#a)"/><text class="t c" x="781" y="344">reads the slot again: taken</text>
+    <rect class="k" x="694" y="410" width="294" height="59"/><text class="t p c" x="841" y="446">Rejected, nothing written</text>
+  </svg></div>
+
+  <div class="pic only-m"><svg width="396" height="470" viewBox="0 0 396 470">
+    <defs>
+      <marker id="b" markerWidth="12" markerHeight="12" refX="3" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path class="k" d="M0 0 12 6 0 12z"/></marker>
+      <pattern id="x" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="k" cx="2.500" cy="2.500" r="1.100"/></pattern>
+      <pattern id="y" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="k" width="2" height="6"/></pattern>
+    </defs>
+    <text class="h" x="0" y="20">Confirm A</text><text class="h c" x="198" y="20">Slot row</text><text class="h e" x="396" y="20">Confirm B</text>
+    <path class="l" d="M10 34V250M386 34V160M386 290V412"/>
+    <rect class="k" x="3" y="243" width="14" height="14"/>
+    <rect class="l" x="149" y="34" width="98" height="435"/>
+    <rect class="k" x="148" y="84" width="100" height="167"/><text class="t p c" x="198" y="164">locked</text><text class="t p c" x="198" y="184">by A</text>
+    <rect x="149" y="290" width="98" height="150" fill="url(#y)"/><path class="l" d="M148 290H248M148 440H248"/>
+    <rect class="p" x="166" y="340" width="64" height="50"/><text class="t c" x="198" y="361">locked</text><text class="t c" x="198" y="381">by B</text>
+    <rect x="378" y="160" width="16" height="130" fill="url(#x)"/><rect class="l" x="378" y="160" width="16" height="130"/>
+    <text class="t e" x="366" y="214">waits</text>
+    <path class="l" d="M10 84H137" marker-end="url(#b)"/><text class="t" x="22" y="75">locks the slot</text>
+    <path class="l" d="M386 160H259" marker-end="url(#b)"/><text class="t e" x="378" y="130">tries to lock</text><text class="t e" x="378" y="150">the slot</text>
+    <path class="l" d="M10 250H137" marker-end="url(#b)"/><text class="t" x="22" y="221">books it</text><text class="t" x="22" y="241">and commits</text>
+    <path class="l dash" d="M248 290H367" marker-end="url(#b)"/><text class="t e" x="364" y="280">lock granted</text>
+    <path class="l" d="M386 366H259" marker-end="url(#b)"/><text class="t e" x="378" y="336">reads the slot</text><text class="t e" x="378" y="356">again: taken</text>
+    <rect class="k" x="258" y="412" width="138" height="57"/><text class="t p c" x="327" y="436">Rejected,</text><text class="t p c" x="327" y="456">nothing written</text>
+  </svg></div>
+</main>

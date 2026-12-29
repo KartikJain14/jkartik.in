@@ -1,27 +1,29 @@
 ---
 title: "Event registration platform"
-description: "Paid event registration end to end: Cashfree payments with verified webhooks, QR tickets emailed on confirmation, and an admin sales dashboard."
+short: "Event registration"
+description: "Paid registration for ACM MPSTME's coding program, from checkout to the door. A ticket is issued only when the payment provider confirms it."
 tag: "Payments"
-cover: "/projects/event-registration-platform.png"
-stack: ["Node.js", "PostgreSQL", "Cashfree", "QR", "Nodemailer"]
-role: "Full-stack (co-lead)"
+cover: "/art/event-registration-platform.png"
+stack: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle", "Cashfree", "QR", "Nodemailer"]
+role: "Co-lead, full-stack"
 year: 2025
 status: "Shipped"
 order: 12
 source: "https://github.com/MPSTME-ACM/pfe-regi"
 ---
 
-Taking money for events sounds simple until you realise the browser lies — users close the tab mid-payment, lose signal on the success page, and double-click checkout. This platform runs paid registration for ACM MPSTME's Programming For Everyone from checkout to the gate, and most of the care goes into making sure a ticket exists exactly when a payment does. I co-led the build.
+Someone pays for a seat, and their train goes into a tunnel before the success page loads. The money has left their account. As far as a careless website knows, nothing happened.
 
-## What it does
+Programming For Everyone is ACM MPSTME's coding program, and I co-led the system that sells its seats. My share was the payment confirmation, the ticket emails, the database and the admin sign-in.
 
-- **Cashfree payments with verified webhooks** — a registration is confirmed only when Cashfree's HMAC-signed webhook says the payment cleared, not when the user lands on the success page.
-- **QR tickets** — generated and emailed on confirmation, then validated at the gate with idempotent check-ins so a re-scan can't mark someone in twice.
-- **An admin dashboard** for live sales and attendance, with registrations synced out to Google Sheets for the organizers who live in spreadsheets.
-- **Magic-link login** for members, so there's no extra password to manage.
+## The browser doesn't get a vote
 
-## The part that matters
+When a payment clears, Cashfree sends our server a signed message. The server checks the signature with a secret only the two of us have, and only then marks the seat as paid, creates the ticket and emails it. The success page is there to reassure people. Closing the tab early changes nothing, and visiting the success page without paying gets you nothing.
 
-The payment webhook is the source of truth, not the browser. Confirmation, ticket generation, and the email all hang off the verified webhook — so a closed tab or a flaky connection never leaves someone charged without a ticket, or holding a ticket they didn't pay for.
+## From inbox to door
 
-> Anything that decides whether money changed hands belongs on the server, behind a signed webhook — never on a redirect the user's browser might never reach.
+The ticket is a QR code. At the entrance, volunteers scan it, and scanning the same one again shows that it's already in without counting it twice.
+
+Organizers have a dashboard for sales and attendance. Registrations are also copied to a Google Sheet, because that's where the rest of the committee works, and a tool nobody opens doesn't help them.
+
+The program took registrations from about **500 learners** in its largest edition, and the team has kept extending the system since.

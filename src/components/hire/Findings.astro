@@ -1,0 +1,17 @@
+---
+// What the security page has instead of screenshots: published findings, the same ones as on the homepage.
+import { disclosures } from '../../data/disclosures';
+import Icon from '../Icon.astro';
+const list = disclosures.slice(0, 5);
+---
+<ul class="finds">
+  {list.map((d) => <li><h3 class="t-2">{d.org}</h3><p>{d.summary}</p><p class="soft">{d.type}</p></li>)}
+</ul>
+<p class="finds-more"><a class="link" href="/research/">All of them, in more detail, on the research page</a><Icon name="arrow-right" size={20} /></p>
+<style>
+  .finds { border-bottom: 1px solid var(--rule); }
+  .finds li { display: grid; grid-template-columns: 5fr 4fr 3fr; gap: 8px var(--gap); align-items: baseline; padding: 22px 0 26px; border-top: 1px solid var(--rule); }
+  .finds-more { display: flex; align-items: center; gap: 10px; margin-top: 28px; }
+  @media (pointer: coarse) { .finds-more .link { padding-block: 10px; background-origin: content-box; } }
+  @media (max-width: 900px) { .finds li { grid-template-columns: 1fr; } }
+</style>

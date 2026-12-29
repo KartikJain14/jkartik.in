@@ -1,34 +1,41 @@
 ---
 title: "Using Codex to audit SEO, accessibility and AI search"
-description: "How I used Codex and free scans to audit my portfolio, ship agent discovery and test indexing, keyboard navigation and mobile performance."
+short: "Site audit"
+description: "I scanned my own site, handed the failures to a coding agent and checked its work. What improved, what it couldn't tell me, and the prompt I used."
 date: 2026-12-28
+updated: 2026-12-29
 tag: "Tooling"
-cover: "/blog/portfolio-audit-cover.svg"
-socialImage: "/blog/portfolio-audit-cover.png"
+cover: "/art/portfolio-audit-cover.png"
 ---
 
-My last post was about PostgreSQL locks at a hackathon. This time I wanted to know how well the site hosting that post worked for search engines, AI agents and people navigating with a keyboard. I ran a public scan, gave the findings to Codex and used the results of each test to decide what to change next. [Hackathon write-up](/blog/mal4-hackathon-where-code-was-optional/)
+My last post was about [PostgreSQL locks at a hackathon](/blog/mal4-hackathon-where-code-was-optional/). This time I wanted to know how well the site hosting that post worked for search engines, for AI agents, and for someone getting around with a keyboard.
 
-I started with Is It Agent Ready. My portfolio went from **Level 1 to Level 5**, with **15 of the 23 selected checks passing** after the deployment and DNS update. On the hire page, Lighthouse gave me an accessibility score of 100 and a keyboard walkthrough revealed that reaching the content meant tabbing through the navigation first. [Live agent readiness report](https://isitagentready.com/jkartik.in) · [Hire page](/hire/)
+I ran a public scan, gave the failures to Codex, and let the result of each test decide what to change next. On [Is It Agent Ready](https://isitagentready.com/), the site went from **Level 1 to Level 5**, with **15 of the 23 selected checks passing**. On the [hire page](/hire/), Lighthouse gave me 100 for accessibility. Then I put the mouse away and pressed Tab, and had to go through the whole navigation before reaching anything useful. The perfect score hadn't mentioned that.
 
-## 1. Save a baseline for the pages people need
+<div class="admonition info">
 
-I started with the homepage, the hire page, a project and an article. Each answers a different question. Who am I? What can I help with? What have I built? What did I learn that someone else can use? Enter your deployed domain in Is It Agent Ready and open the failed checks to see their evidence and suggested fixes. Save the date, URL and findings. For Lighthouse, record the device profile so you can rerun the same test. [Is It Agent Ready](https://isitagentready.com/)
+**Since this was written, the site has been rebuilt.** The numbers below describe the version I tested in December 2026. The new one has the skip link I was missing.
 
-For the technical crawl, I fetched all 38 HTML pages in my sitemap at the time. Each returned successfully with its expected canonical URL, a unique title, a description and no `noindex` directive. That establishes what the server delivers. For an individual URL, Search Console tells me what Google actually indexed and which canonical it selected. Those are two useful checks to do in that order. [Google’s URL Inspection guide](https://support.google.com/webmasters/answer/9012289)
+</div>
 
-On another small site, I would run these checks in order.
+## 1. Write down where you started
 
-1. **Crawl the site.** Look for broken internal links, redirect chains, unexpected `noindex` directives and canonical URLs that point to the wrong page. Check that important pages have ordinary HTML links pointing to them.
-2. **Inspect a few priority URLs in Search Console.** Submit the sitemap and inspect a page from each template. If a page is indexed and getting impressions, look at the queries before rewriting the title. The searches people already make can show where the page’s promise is unclear.
-3. **Make the page answer a specific question.** My Railway Concession write-up explains booking rules, PostgreSQL history and admin workflows. Naming those details in the title and opening helps readers decide whether the page answers their question. [Railway Concession write-up](/blog/when-a-form-becomes-infrastructure/)
-4. **Test the structured data against the visible page.** My homepage describes a person and my posts describe articles. I check the author, dates and images against the rendered page. Google’s test checks eligibility for its supported appearances, and Schema.org’s validator checks the markup more broadly. [Rich Results Test](https://search.google.com/test/rich-results) · [Schema Markup Validator](https://validator.schema.org/)
+Pick a few pages that do different jobs. I used the homepage, the hire page, a project and an article. Run the scan, then save the date, the URLs and the findings, and for Lighthouse the device profile too. Without that you can't tell an improvement from a different test.
 
-## 2. Turn the scan into a task for your coding agent
+I also fetched all 38 pages in my sitemap. Each loaded, named the right canonical URL, had its own title and a description, and wasn't blocked with `noindex`. That tells you what your server sends. It doesn't tell you what Google did with it, and only [URL Inspection in Search Console](https://support.google.com/webmasters/answer/9012289) can.
 
-I opened the portfolio repository in Codex and pasted the failing checks with their suggested fixes and documentation links. The scanner could tell me the homepage had no discovery headers. Codex could look inside the repository, find that Nginx served the production response and put the headers where they would actually reach the browser.
+For another small site I'd go in this order:
 
-Here’s a prompt adapted from that request. Give your agent the live URLs, the scanner output and access to the site’s repository.
+1. **Crawl it.** Look for broken links, chains of redirects, stray `noindex` tags and canonicals pointing at the wrong page. Make sure every important page has an ordinary link to it.
+2. **Inspect a few URLs in Search Console**, one for each kind of page. If a page already gets impressions, read the queries before you touch its title.
+3. **Make each page answer something specific.** A reader should be able to tell from the title and the first lines whether it's for them.
+4. **Compare the structured data with the page.** Mine says the homepage is about a person and the posts are articles. The author, dates and images should match what's visible. Google's [Rich Results Test](https://search.google.com/test/rich-results) checks what Google can use, and the [Schema Markup Validator](https://validator.schema.org/) checks everything else.
+
+## 2. Turn the scan into a task
+
+I opened the repository in Codex and pasted in the failing checks with their suggested fixes. The scanner could tell me the homepage sent no discovery headers. Codex could look inside the repository, find that Nginx serves the production response, and put the headers where they'd actually be sent.
+
+This is the prompt, adapted so you can reuse it:
 
 ```text
 Audit this website using the scan results below. Start by inspecting
@@ -52,18 +59,18 @@ before-and-after evidence, and any dashboard or DNS steps I need
 to perform. Treat live deployment as a separate step.
 ```
 
-I asked Codex to split the implementation across sub-agents. One built Markdown and search from the public pages, one handled the discovery documents, and one built the MCP and A2A endpoints. The main agent wired those pieces into Nginx and Docker, added WebMCP and tested them together. Search was a shared dependency, so agreeing on its input and response format early gave each piece the same set of results to work with.
+I asked it to split the work across sub-agents. One produced Markdown and search from the public pages, one wrote the discovery documents, and one built the MCP and A2A endpoints. All three needed search, so the format of its results was agreed first.
 
-## 3. Test the changes through the production setup
+## 3. Test it the way it will really run
 
-The site already served static Astro HTML through Nginx. Codex kept that setup and added a small Node service for the agent requests. A build step reads the public HTML in the sitemap, produces Markdown and builds one search index. A new article joins the index on the next build. The blog editor stays outside it because its URL is outside the sitemap. [Implementation commit](https://github.com/KartikJain14/jkartik.in/commit/3103c10)
+The site is static HTML from Astro behind Nginx. Codex kept that and added a small Node service for agent requests. During the build, a script reads the public pages in the sitemap, turns them into Markdown and makes one search index, so a new article joins by itself. The [implementation commit](https://github.com/KartikJain14/jkartik.in/commit/3103c10) is public.
 
-- **Discovery.** The homepage sends `Link` headers to an API catalog, an OpenAPI description and an agent catalog. I also published an Agent Skills index with a guide to researching the portfolio and a Poppy manifest for signed-out access. [API catalog](https://jkartik.in/.well-known/api-catalog) · [Agent catalog](https://jkartik.in/.well-known/ai-catalog.json)
-- **Reading and search.** A request with `Accept: text/markdown` can get Markdown at the same URL. Both versions send `Vary: Accept` so caches can keep them apart. The homepage advertises the search endpoint in HTML and in Markdown front matter. Search returns links to the original pages.
-- **Working tools.** MCP, A2A and WebMCP expose read-only portfolio search. They use the same index, so a query for “railway concession” can find the project and its companion article across interfaces.
-- **Crawler policy.** Content Signals make the site's existing permissions for search, AI input and training explicit.
+- **Finding things.** The homepage sends `Link` headers to an [API catalog](https://jkartik.in/.well-known/api-catalog), an OpenAPI description and an [agent catalog](https://jkartik.in/.well-known/ai-catalog.json).
+- **Reading.** A request with `Accept: text/markdown` gets Markdown from the same URL. Both versions send `Vary: Accept`, so that a cache doesn't mix them up.
+- **Searching.** MCP, A2A and WebMCP all offer the same read-only search over the same index.
+- **Permissions.** Content Signals in `robots.txt` state what crawlers may use the site for.
 
-I can reproduce the production setup locally with the same Docker image the deployment uses. In this repository, the build and SEO audit run with these commands.
+The production setup runs locally with the same Docker image:
 
 ```bash
 npm ci
@@ -72,7 +79,7 @@ npm run check:seo
 docker compose up --build
 ```
 
-With the preview running, use a second terminal to test what a browser or agent receives.
+In a second terminal, ask for what a browser or an agent would ask for:
 
 ```bash
 site=http://localhost:8080
@@ -81,13 +88,13 @@ curl -fsSI -H 'Accept: text/markdown' "$site/"
 curl -fsS "$site/.well-known/search?q=railway+concession"
 ```
 
-The first request should return HTML headers and the discovery `Link` header. The second should return `Content-Type: text/markdown; charset=utf-8`. Both should include `Accept` in `Vary`. The search request should return relevant links under a `# Search results` heading. Codex also called the MCP and A2A endpoints and exercised WebMCP in Chromium. Ask your agent to show a representative tool call and result alongside the discovery document it added.
+The first should return HTML and the discovery `Link` header. The second should say `Content-Type: text/markdown; charset=utf-8`. Both should include `Accept` in `Vary`. The search should list relevant pages under `# Search results`. If your agent adds a tool, ask it to show you a real call and a real answer, because a document describing a tool passes most scans whether or not the tool works.
 
-OAuth discovery belongs with protected APIs, and payment and checkout discovery belong with services that take payments. On this portfolio, the useful agent actions were reading and search.
+Some checks I left failing. Sign-in discovery is for APIs with accounts, and payment discovery is for sites that sell things. This site does neither, and 23 out of 23 would have meant advertising something that doesn't exist.
 
-## 4. Deploy, finish the dashboard changes and rescan
+## 4. Deploy, then scan again
 
-Codex pushed the verified commit. My existing GitHub Actions workflow published the image and Watchtower picked it up on the server. I handled the DNS change directly in the Cloudflare dashboard. Under **DNS → Records**, I added an SVCB record named `_index._agents` with priority `1`, target `jkartik.in` and value `alpn=h2`. A TXT record at the same name points to the catalog filename. [Scanner’s DNS-AID guide](https://isitagentready.com/.well-known/agent-skills/dns-aid/SKILL.md)
+Codex pushed the commit, GitHub Actions built the image, and the server picked it up. That took the report to 14. The fifteenth was a DNS change I made by hand in Cloudflare: an SVCB record named `_index._agents` with priority `1`, target `jkartik.in` and value `alpn=h2`, and a TXT record with the same name. The scanner has [a guide to these](https://isitagentready.com/.well-known/agent-skills/dns-aid/SKILL.md).
 
 ```text
 Name: _index._agents
@@ -100,38 +107,38 @@ dig +short _index._agents.jkartik.in SVCB
 dig +short _index._agents.jkartik.in TXT
 ```
 
-Repeat the HTTP checks with `site=https://jkartik.in`, or your own domain, and rerun the original scanner with the same checks selected. In my case, the deployment took the report to 14 passes and the DNS update added the fifteenth. Test the deployed URL after changes to a reverse proxy or CDN because it is the response a crawler actually sees.
+Then run the HTTP checks again on the live address. A proxy or a CDN can change a response, and the live one is what a crawler sees.
 
-## 5. Check accessibility with a keyboard
+## 5. Put the mouse away
 
-I ran a simulated mobile Lighthouse audit on the live hire page. That run scored 100 for performance, accessibility and SEO, with a Largest Contentful Paint of 1.1 seconds. It also estimated **374 KiB of potential image savings**. Several portfolio screenshots are displayed inside small phone and browser frames, so I would start by serving smaller variants through `srcset` and `sizes`, then rerun the same test. PageSpeed Insights can also show real-user measurements when the page or origin has enough data. [PageSpeed Insights methodology](https://developers.google.com/speed/docs/insights/v5/about)
+A simulated mobile Lighthouse run on the live hire page gave 100 for performance, accessibility and SEO, with the largest element painted in 1.1 seconds. It also estimated **374 KiB** I could save on images, because full screenshots were being squeezed into small frames. [PageSpeed Insights](https://developers.google.com/speed/docs/insights/v5/about) adds measurements from real visitors when a page has enough of them.
 
-Then I tested the hire page at a narrow viewport using Tab. The first five stops were the site name, Hire, Résumé, Blog and Projects. The page has a main landmark, and I found no skip-to-content link. The follow-up I would give Codex is specific. Add a “Skip to main content” link as the first keyboard stop, reveal it on focus and verify that activating it moves focus into the main content. [W3C accessibility checks](https://www.w3.org/WAI/test-evaluate/preliminary/)
+Then I opened the page in a narrow window and used only Tab. The first five stops were the site name, Hire, Résumé, Blog and Projects. There was no link to skip to the content. An automated check can tell that a landmark exists. It can't tell you that reaching it is tedious.
 
-For a first pass on any site, run WAVE or Lighthouse and then try the main task yourself. [WAVE accessibility evaluator](https://wave.webaim.org/)
+A first pass for any site, after [WAVE](https://wave.webaim.org/) or Lighthouse and with the [W3C's easy checks](https://www.w3.org/WAI/test-evaluate/preliminary/) beside you:
 
-- Use Tab and Shift+Tab through the nav and primary actions. Check that focus stays visible, including around sticky banners.
-- If a project gallery opens a dialog, open it with the keyboard, close it with Escape and check where focus returns.
-- Zoom the page and try a narrow viewport. Read the body text in both themes and check whether controls remain usable.
-- Listen to the headings, links and form labels with a screen reader. Give informative screenshots useful alt text, and use empty alt text on images that are purely decorative.
+- Go through the navigation and the main actions with Tab and Shift+Tab. Can you always see where you are?
+- Open a dialog from the keyboard and close it with Escape. Where does the focus go?
+- Zoom in, narrow the window, and read the text in both themes.
+- Listen to the headings, links and form labels in a screen reader. Describe the pictures that carry information, and leave decorative ones with empty alt text.
 
-## 6. Track what search engines and AI answers actually surface
+## 6. Being readable isn't being cited
 
-Answer engine optimization (AEO) and generative engine optimization (GEO) are labels for improving how your work shows up in generated answers. A discovery scan checks what you publish for agents. To measure whether anyone actually sees or cites your work, look at the search platforms’ own reports. Google Search Console has a Generative AI performance report for AI Overviews and AI Mode. Bing Webmaster Tools shows cited pages and the search queries associated with those citations across its supported experiences. [Google’s report](https://support.google.com/webmasters/answer/16984139) · [Bing’s AI Performance report](https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c)
+A discovery scan checks what you publish. Whether an AI answer ever mentions you is a separate question, and it has separate sources. Search Console [reports on AI Overviews and AI Mode](https://support.google.com/webmasters/answer/16984139). Bing Webmaster Tools [shows which pages were cited](https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c) and for which queries.
 
-I would also save two prompts and run them periodically with web search enabled. One can check identity, like “What backend systems has Kartik Jain built?” The other can check a specific piece of work, like “What did the VARSEER benchmark find about LLM-based vulnerability triage?” Record the date, engine, actual cited URL and any wrong claims. For the second question I’d expect a citation to the write-up that contains the experiment and its limits. [VARSEER write-up](/blog/finding-a-bugs-siblings/)
+I'd also keep two questions and ask them now and then with web search switched on. One about identity: "What backend systems has Kartik Jain built?" One about a specific piece of work: "What did the VARSEER benchmark find about LLM-based vulnerability triage?" Write down the date, the engine, the page it cited and anything it got wrong. For the second, a good answer should lead to [the write-up](/blog/finding-a-bugs-siblings/).
 
-If an answer consistently misses a useful detail, check where that detail lives. A result buried in a screenshot or several paragraphs down is a good candidate for a short, visible summary with a link to the underlying evidence. Google’s guidance for its generative search features starts with the same foundations as ordinary search, including crawlable pages and original content that serves a real question. [Google’s guide to AI search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
+If answers keep missing something useful, look at where it lives. A result inside a screenshot, or nine paragraphs down, is easy to miss for people as well. [Google's guidance for AI search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) starts where ordinary search does, with pages that can be crawled and content worth reading.
 
-## The free tools I would keep
+## The free tools I'd keep
 
-| Check | Tool | What I would look at first |
+| Check | Tool | What I'd look at first |
 | --- | --- | --- |
-| Indexing and search traffic | [Google Search Console](https://search.google.com/search-console) | Indexed URLs, selected canonicals and queries for the pages I care about |
-| Technical crawl | [Screaming Frog](https://www.screamingfrog.co.uk/seo-spider/) or [Bing Site Scan](https://www.bing.com/webmasters/help/site-scan-623520c9) | Broken links, redirects and missing metadata. Screaming Frog’s free crawl covers up to 500 URLs. |
-| Mobile speed | [PageSpeed Insights](https://pagespeed.web.dev/) | The largest visible element, image sizing and layout shifts |
-| Accessibility | [WAVE](https://wave.webaim.org/) and a keyboard | Visible focus, names and labels, contrast, and whether I can finish the main task |
-| AI citations | [Bing AI Performance](https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c) and [Ahrefs’ free checker](https://ahrefs.com/ai-visibility-checker) | Real citations from Bing’s report and a small cross-platform snapshot from Ahrefs |
-| Agent discovery | [Is It Agent Ready](https://isitagentready.com/) | Headers, Markdown and discovery documents, followed by a real call to any advertised tool |
+| Indexing and traffic | [Google Search Console](https://search.google.com/search-console) | Indexed URLs, chosen canonicals, queries for the pages I care about |
+| Crawl | [Screaming Frog](https://www.screamingfrog.co.uk/seo-spider/) (free up to 500 URLs) or [Bing Site Scan](https://www.bing.com/webmasters/help/site-scan-623520c9) | Broken links, redirects, missing metadata |
+| Mobile speed | [PageSpeed Insights](https://pagespeed.web.dev/) | The largest element, image sizes, layout shifts |
+| Accessibility | [WAVE](https://wave.webaim.org/) and a keyboard | Visible focus, labels, contrast, and whether I can finish the main task |
+| AI citations | [Bing AI Performance](https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c) and [Ahrefs' free checker](https://ahrefs.com/ai-visibility-checker) | Real citations from Bing, and a small sample across other engines |
+| Agent discovery | [Is It Agent Ready](https://isitagentready.com/) | Headers, Markdown and discovery documents, then a real call to any tool you advertise |
 
-On my portfolio, the next changes I’d test are a skip link and smaller showcase screenshots. Both are concrete enough to verify on the same page with the same test setup. Search visibility will take a longer look at which pages earn impressions and which sources generated answers cite.
+If you only do one of these today, do the keyboard. It needs no tool at all, and on my site it found what the scores had missed.

@@ -1,0 +1,69 @@
+<meta name="phone">
+<style>
+  .h { font: 400 28px Redaction; letter-spacing: -.01em; }
+  .t { font-size: 20px; } .m { font: 16.5px 'Departure Mono'; }
+  .l { stroke: var(--ink); stroke-width: 2; fill: none; } .k { fill: var(--ink); } .p { fill: var(--paper); } .c { text-anchor: middle; } .e { text-anchor: end; }
+  .pic { margin-top: 28px; } .sub { text-wrap: balance; }
+  @media (max-width: 640px) { .pic { margin-top: 20px; } .h { font-size: 23px; } .t { font-size: 16.5px; } .m { font-size: 14.667px; } }
+</style>
+<main>
+  <h1>What crosses to the server</h1>
+  <p class="sub">Notes and files are encrypted in the browser. Stripes mean ciphertext, which the server cannot read.</p>
+
+  <div class="pic only-w"><svg width="988" height="400" viewBox="0 0 988 400">
+    <defs>
+      <marker id="a" markerWidth="14" markerHeight="14" refX="4" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path class="k" d="M0 0 14 7 0 14z"/></marker>
+      <pattern id="s" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="k" width="2.400" height="7"/></pattern>
+    </defs>
+    <text class="m" x="0" y="16">YOUR BROWSER</text><text class="m" x="640" y="16">THE SERVER</text>
+    <!-- the wall, with two openings -->
+    <path class="k" d="M594 0h12v84h-12zM594 134h12v173h-12zM594 355h12v45h-12z"/>
+    <!-- notes and files -->
+    <rect class="l" x="1" y="55" width="208" height="108"/>
+    <text class="h" x="18" y="98">Notes and files</text><text class="t" x="18" y="130">readable here</text>
+    <path class="l" d="M210 109H308" marker-end="url(#a)"/>
+    <rect class="k" x="320" y="54" width="214" height="110"/>
+    <text class="h p" x="338" y="98">AES-256-GCM</text><text class="t p" x="338" y="130">encrypted here</text>
+    <!-- ciphertext -->
+    <path d="M534 97H706V121H534z" fill="url(#s)"/><path class="l" d="M534 97H706M534 121H706"/><path class="k" d="M704 85 731 109 704 133z"/>
+    <text class="t" x="614" y="78">ciphertext</text>
+    <rect class="l" x="735" y="55" width="252" height="108"/>
+    <text class="h" x="753" y="89">Postgres and R2</text><text class="t" x="753" y="117">store ciphertext,</text><text class="t" x="753" y="142">cannot read it</text>
+    <!-- password -->
+    <rect class="l" x="1" y="255" width="208" height="108"/>
+    <text class="h" x="18" y="298">Password</text><text class="t" x="18" y="330">typed by you</text>
+    <path class="l" d="M210 279H396V176" marker-end="url(#a)"/>
+    <text class="t" x="414" y="214">a key made with</text><text class="t" x="414" y="239">Argon2id,</text><text class="t" x="414" y="264">never sent</text>
+    <path class="l" d="M210 331H723" marker-end="url(#a)"/>
+    <text class="t" x="232" y="321">the password, once, to join a room</text>
+    <rect class="l" x="735" y="255" width="252" height="108"/>
+    <text class="h" x="753" y="289">Finds the room</text><text class="t" x="753" y="317">keeps only an HMAC</text><text class="t" x="753" y="342">of the password</text>
+  </svg></div>
+
+  <div class="pic only-m"><svg width="396" height="577" viewBox="0 0 396 577">
+    <defs>
+      <marker id="b" markerWidth="12" markerHeight="12" refX="3" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path class="k" d="M0 0 12 6 0 12z"/></marker>
+      <pattern id="y" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="k" width="2" height="6"/></pattern>
+    </defs>
+    <text class="m" x="0" y="13">YOUR BROWSER</text>
+    <rect class="l" x="1" y="31" width="174" height="82"/>
+    <text class="h" x="13" y="64">Notes and files</text><text class="t" x="13" y="91">readable here</text>
+    <path class="l" d="M88 114V204" marker-end="url(#b)"/>
+    <rect class="k" x="0" y="214" width="176" height="84"/>
+    <text class="h p" x="13" y="248">AES-256-GCM</text><text class="t p" x="13" y="275">encrypted here</text>
+    <rect class="l" x="221" y="31" width="174" height="82"/>
+    <text class="h" x="233" y="64">Password</text><text class="t" x="233" y="91">typed by you</text>
+    <path class="l" d="M250 114V256H186" marker-end="url(#b)"/>
+    <path class="l" d="M362 114V458" marker-end="url(#b)"/>
+    <text class="t e" x="238" y="146">a key made with</text><text class="t e" x="238" y="167">Argon2id,</text><text class="t e" x="238" y="188">never sent</text>
+    <text class="t e" x="350" y="310">the password,</text><text class="t e" x="350" y="331">once, to join</text>
+    <path class="k" d="M0 370h62v9H0zM114 370h230v9H114zM380 370h16v9h-16z"/>
+    <path d="M77 298V446H99V298z" fill="url(#y)"/><path class="l" d="M77 298V446M99 298V446"/><path class="k" d="M66 444 88 467 110 444z"/>
+    <text class="t" x="114" y="346">ciphertext</text>
+    <text class="m" x="128" y="405">THE SERVER</text>
+    <rect class="l" x="1" y="471" width="186" height="104"/>
+    <text class="h" x="13" y="503">Postgres and R2</text><text class="t" x="13" y="529">store ciphertext,</text><text class="t" x="13" y="550">cannot read it</text>
+    <rect class="l" x="209" y="471" width="186" height="104"/>
+    <text class="h" x="221" y="503">Finds the room</text><text class="t" x="221" y="529">keeps only an HMAC</text><text class="t" x="221" y="550">of the password</text>
+  </svg></div>
+</main>

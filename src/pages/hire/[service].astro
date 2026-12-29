@@ -1,0 +1,136 @@
+---
+// One page for each thing I can be hired for, from src/content/services/. It has the same parts as /hire/ and
+// ends in the same project form, with the right box ticked.
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Trail from '../../components/Trail.astro';
+import Button from '../../components/Button.astro';
+import Copy from '../../components/Copy.astro';
+import Contact from '../../components/Contact.astro';
+import Contents from '../../components/Contents.astro';
+import Prose from '../../components/Prose.astro';
+import Shown from '../../components/hire/Shown.astro';
+import Findings from '../../components/hire/Findings.astro';
+import Faq from '../../components/hire/Faq.astro';
+import Brief from '../../components/hire/Brief.astro';
+import { render } from 'astro:content';
+import { getServices, type Service } from '../../lib/content';
+import { CONTACT_EMAIL, ownership, replyTime } from '../../data/hire';
+import { SITE, WEBSITE_ID, business, breadcrumbs } from '../../lib/seo';
+import { existsSync } from 'node:fs';
+
+export async function getStaticPaths() {
+  return (await getServices()).map((service) => ({ params: { service: service.id }, props: { service } }));
+}
+interface Props { service: Service }
+const { service } = Astro.props;
+const d = service.data;
+const { headings } = await render(service);
+const sections = headings.filter((h) => h.depth === 2);
+const others = (await getServices()).filter((s) => s.id !== service.id);
+const title = `${d.title} — Kartik Jain`;
+const url = `${SITE}/hire/${service.id}/`;
+const drawn = `/og/hire-${service.id}.png`;
+const image = existsSync(`public${drawn}`) ? drawn : '/og/hire.png';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: title, description: d.description, inLanguage: 'en', isPartOf: { '@id': WEBSITE_ID }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: SITE + image, ...(d.type ? { mainEntity: { '@id': `${url}#service` } } : { about: { '@id': business['@id'] } }) },
+    // no prices, ratings or reviews
+    ...(d.type ? [{ '@type': 'Service', '@id': `${url}#service`, name: d.heading, serviceType: d.type, description: d.description, url, image: SITE + image, provider: { '@id': business['@id'] }, areaServed: business.areaServed }] : []),
+    business,
+    { '@type': 'FAQPage', '@id': `${url}#faq`, url: `${url}#faq`, isPartOf: { '@id': `${url}#webpage` }, mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    { ...breadcrumbs([['Home', '/'], ['Hire', '/hire/'], [d.short, `/hire/${service.id}/`]]), '@id': `${url}#breadcrumb` },
+  ],
+};
+---
+<Base title={title} name={d.short} description={d.description} active="/hire/" image={image} imageAlt={`${d.heading}, by Kartik Jain`}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div class="page">
+    <header><Head /></header>
+    <main id="main" tabindex="-1" class="wrap">
+      <div class="offer">
+        <Trail items={[['Home', '/'], ['Hire', '/hire/']]} />
+        <h1>{d.heading}</h1>
+        <div class="offer-row">
+          <div>
+            <p class="offer-sub">{d.lead}</p>
+            <div class="offer-cta">
+              <Button href="#start" data-track="hire-cta-start" data-track-what={service.id}>Start a project</Button>
+              {d.workTitle && <Button href="#work" quiet icon="arrow-down" data-track="hire-cta-work" data-track-what={service.id}>{d.findings ? 'See what I’ve found' : 'See the work'}</Button>}
+            </div>
+          </div>
+          <ul class="offer-side">
+            <li>Or write to <a class="link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> <Copy value={CONTACT_EMAIL} label={`Copy ${CONTACT_EMAIL}`} event="hire-copy-email" /></li>
+            <li>{replyTime}</li>
+            <li>{ownership}</li>
+            <li>In Mumbai, or entirely online</li>
+          </ul>
+        </div>
+      </div>
+
+      {d.workTitle && (
+        <section class="first" id="work">
+          <h2 class="t-1">{d.workTitle}</h2>
+          {d.work.length > 0 && <Shown items={d.work} />}
+          {d.findings && <Findings />}
+        </section>
+      )}
+
+      <div class:list={['read', { first: !d.workTitle }]}>
+        <div class="read-side">{sections.length > 2 && <Contents headings={sections} label="On this page" />}</div>
+        <div class="read-main">
+          {sections.length > 2 && <Contents headings={sections} label="On this page" line />}
+          <Prose entry={service} />
+        </div>
+      </div>
+
+      {d.faq.length > 0 && (
+        <section class="section two-col" id="faq">
+          <div class="stick">
+            <h2 class="t-1">Before you ask</h2>
+            <p class="lead">Something else on your mind? Write to <a class="link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. {replyTime}.</p>
+          </div>
+          <Faq items={d.faq} />
+        </section>
+      )}
+
+      <section class="section" id="start">
+        <h2 class="t-1">Tell me about your project</h2>
+        <Brief pick={d.need} />
+      </section>
+
+      <nav class="others" aria-labelledby="others">
+        <h2 class="t-3" id="others">Other things I do</h2>
+        <ul>{others.map((s) => <li><a href={`/hire/${s.id}/`}><b>{s.data.short}</b><span>{s.data.note}</span></a></li>)}</ul>
+      </nav>
+    </main>
+  </div>
+  <Contact />
+</Base>
+<style>
+  main { outline: 0; }
+  .offer { padding-top: clamp(4px, 1vw, 16px); }
+  h1 { margin-top: clamp(10px, 1.6vw, 26px); font-size: clamp(2.5rem, 7.2vw, 7.4rem); line-height: 0.98; letter-spacing: -0.03em; max-width: 12.4em; text-wrap: balance; }
+  .offer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 28px var(--gap); margin-top: clamp(22px, 2.6vw, 40px); }
+  .offer-sub { font-size: var(--t-lead); line-height: 1.35; max-width: 32em; text-wrap: pretty; }
+  .offer-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .offer-side { display: grid; gap: 6px; }
+  .first { padding-top: clamp(72px, 8vw, 128px); margin-top: 0; }
+  section > h2.t-1:first-child { margin-bottom: clamp(36px, 4.8vw, 76px); }
+  .read:not(.first) { margin-top: var(--section); }
+  .two-col { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 96px); align-items: start; }
+  .stick { position: sticky; top: 56px; display: grid; gap: 20px; }
+  .others { display: grid; grid-template-columns: 4fr 8fr; gap: 20px clamp(32px, 5vw, 96px); margin-top: var(--section); }
+  .others li { border-top: 1px solid var(--rule); }
+  .others li:last-child { border-bottom: 1px solid var(--rule); }
+  .others a { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2px 20px; align-items: baseline; padding: 12px 0 14px; text-decoration: none; transition: color 0.15s; }
+  .others b { font: 400 var(--t-3)/1.1 var(--display); text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 0.16em; transition: text-decoration-color 0.15s; }
+  .others span { color: var(--ink-2); }
+  @media (hover: hover) { .others a:hover b { text-decoration-color: currentColor; } }
+  @media (max-width: 900px) { .others { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .others a { grid-template-columns: 1fr; } }
+  @media (max-width: 1000px) { .two-col { grid-template-columns: 1fr; } .stick { position: static; } .read-side { display: none; } }
+  @media (max-height: 480px) and (min-width: 561px) { h1 { font-size: 2.5rem; } }
+</style>

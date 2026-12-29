@@ -1,295 +1,159 @@
 ---
-// /resume/ — pick a résumé. Data: src/data/resumes.ts.
-// Build-time only (prerendered): checks which PDFs exist and reads their git dates. Not a server component.
+// Pick a résumé. The list is src/data/resumes.ts; the first-page pictures, sizes and dates come from
+// scripts/resume-previews.mjs. A PDF that isn't in public/ is left out, so no card leads nowhere.
+import { sizesFor } from '../../lib/content';
+import '../../styles/lists.css';
 import Base from '../../layouts/Base.astro';
-import { resumes, type ResumeEntry } from '../../data/resumes';
-import { SITE, WEBSITE_ID, PERSON_ID, breadcrumbs } from '../../lib/seo';
+import Head from '../../components/Head.astro';
+import Contact from '../../components/Contact.astro';
+import Button from '../../components/Button.astro';
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { execSync } from 'node:child_process';
+import { resumes, type ResumeEntry } from '../../data/resumes';
+import files from '../../data/resume-files.json';
+import { EMAIL } from '../../data/site';
+import { formatDate } from '../../lib/content';
+import { SITE, WEBSITE_ID, PERSON_ID, breadcrumbs } from '../../lib/seo';
 
-const today = new Date().toISOString().slice(0, 10);
-
-// Last commit date (YYYY-MM-DD) of a file, like src/pages/sitemap.xml.ts. Falls back to the
-// build date for files that aren't committed yet.
-const gitDate = (path: string): string => {
-  try {
-    const out = execSync(`git log -1 --format=%cs -- "${path}"`, {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    return out || today;
-  } catch {
-    return today;
-  }
-};
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const pretty = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-};
-const kb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
-
-type Shown = ResumeEntry & { updated: string; updatedLabel: string; size: string; download: string };
-
-// Only list PDFs that actually exist in public/, so no card ever links to a missing file.
-const shown: Shown[] = resumes.flatMap((r) => {
-  const rel = join('public', r.file);
-  const abs = join(process.cwd(), rel);
-  if (!existsSync(abs)) return [];
-  const updated = gitDate(rel);
+interface File { preview: string; width: number; height: number; pages: number; updated: string }
+const known = files as Record<string, File | undefined>;
+const shown = resumes.flatMap((r) => {
+  const path = join(process.cwd(), 'public', r.file);
+  if (!existsSync(path)) return [];
+  const f = known[r.file];
   return [{
-    ...r,
-    updated,
-    updatedLabel: pretty(updated),
-    size: kb(statSync(abs).size),
-    download: r.downloadName ?? r.file.split('/').pop()!,
+    ...r, f, download: r.downloadName ?? r.file.split('/').pop()!,
+    meta: [`PDF, ${f && f.pages > 1 ? `${f.pages} pages` : r.length}`, `${Math.max(1, Math.round(statSync(path).size / 1024))} KB`].join(', '),
   }];
 });
-
-const featured = shown.find((r) => r.featured) ?? shown[0];
+type Shown = (typeof shown)[number];
+const main = shown.find((r) => r.featured) ?? shown[0];
 const roles = shown.filter((r) => r.kind === 'role');
-const longform = shown.filter((r) => r.kind === 'portfolio');
+const long = shown.filter((r) => r.kind === 'portfolio');
+const parts = [['By role', roles], ['Long form', long]].filter(([, l]) => l.length) as [string, Shown[]][];
+const named = (r: ResumeEntry) => (r.kind === 'role' ? `${r.title} résumé` : r.title);
 
-const pageUrl = `${SITE}/resume/`;
+const url = `${SITE}/resume/`;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'CollectionPage',
-      '@id': `${pageUrl}#page`,
-      url: pageUrl,
-      name: 'Résumés of Kartik Jain',
-      inLanguage: 'en',
-      isPartOf: { '@id': WEBSITE_ID },
-      about: { '@id': PERSON_ID },
-      mainEntity: {
-        '@type': 'ItemList',
-        itemListElement: shown.map((r, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          name: r.title,
-          url: new URL(r.file, SITE).href,
-        })),
-      },
+      '@type': 'CollectionPage', '@id': `${url}#page`, url, name: 'Résumés of Kartik Jain', inLanguage: 'en', isPartOf: { '@id': WEBSITE_ID }, about: { '@id': PERSON_ID },
+      mainEntity: { '@type': 'ItemList', itemListElement: shown.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: named(r), url: new URL(r.file, SITE).href })) },
     },
     breadcrumbs([['Home', '/'], ['Résumé', '/resume/']]),
   ],
 };
-
-// lines of the little paper sketch: [width %, kind] — h = heading bar, a = accent rule, t = text
-const sheet: [number, string][] = [
-  [46, 'name'], [70, 't'], [100, 'rule'],
-  [30, 'h'], [92, 't'], [84, 't'],
-  [34, 'h'], [96, 't'], [88, 't'], [93, 't'], [62, 't'],
-  [28, 'h'], [90, 't'], [78, 't'],
-  [24, 'h'], [86, 't'], [70, 't'],
-];
+// the large picture of the first page: three sizes. On a computer it is asked for before anything else (the preload
+// below); on a phone it is under the first screen, and waits its turn
+const PREVIEW = sizesFor('(max-width: 760px) 68vw, 480px');
+// the cards further down
+const CARD = sizesFor('(max-width: 760px) 84px, 200px');
+const previews = (f: string) => `${f.replace('.webp', '-460.webp')} 460w, ${f.replace('.webp', '-640.webp')} 640w, ${f} 920w`;
 ---
-<Base
-  title="Résumés: Security & Backend — Kartik Jain"
-  description="Kartik Jain's one-page résumés: a general backend + security résumé, plus versions for AppSec, penetration testing, backend, DevOps and full-stack roles."
-  active="resume"
->
+<Base title="Résumés: Full-Stack, Security & AI — Kartik Jain" description="Kartik Jain's one-page résumés: a general full-stack one, plus one each for cybersecurity and AI roles, and a longer portfolio with projects and research.">
+  {main?.f && <link slot="first" rel="preload" as="image" href={main.f.preview} imagesrcset={previews(main.f.preview)} imagesizes={PREVIEW} media="(min-width: 761px)" fetchpriority="high" />}
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <header class="wrap-wide page-head">
-    <a class="crumb hero-in" href="/">← Home</a>
-    <h1 class="hero-in" style="--d:.06s"><em>Résumé</em></h1>
-    <p class="intro hero-in" style="--d:.12s">
-      B.Tech IT at NMIMS MPSTME, Mumbai (CGPA 8.34/10.0, graduating 2028). One page each: the general
-      résumé covers backend and security together, and the others reorder the same work for a specific kind of role.
-    </p>
-  </header>
-
-  <main class="wrap-wide">
-    {featured && (
-      <section class="rz-feature hero-in" style="--d:.18s" aria-labelledby={`rz-${featured.slug}`}>
-        <div class="rz-paper" aria-hidden="true">
-          <div class="sheet">
-            {sheet.map(([w, k], i) => <span class={`ln ${k}`} style={`--w:${w}%;--i:${i}`}></span>)}
+  <div class="page">
+    <header><Head /></header>
+    <main id="main" tabindex="-1" class="wrap">
+      <div class="list-head">
+        <h1>Résumé</h1>
+        <p class="lead">B.Tech IT at NMIMS MPSTME, Mumbai (CGPA 8.34/10.0, graduating 2028). The full-stack résumé is the general one. The other two are for cybersecurity and AI roles. Each is a single page, and the portfolio is the long version.</p>
+      </div>
+      {main && (
+        <section class="main-cv" aria-labelledby={`rz-${main.slug}`}>
+          <div class="main-words">
+            <h2 class="t-2" id={`rz-${main.slug}`}>{main.title}</h2>
+            <p class="lead">{main.forWhom}</p>
+            <ul class="points">{main.highlights.map((h) => <li>{h}</li>)}</ul>
+            <div class="main-do">
+              <div class="acts">
+                <Button href={main.file} target="_blank" rel="noopener" aria-label={`View the ${main.title.toLowerCase()} (PDF, opens in a new tab)`} data-track="resume-view" data-track-what={main.slug}>View</Button>
+                <Button href={main.file} download={main.download} quiet icon="download" aria-label={`Download the ${main.title.toLowerCase()} (PDF)`} data-track="resume-download" data-track-what={main.slug}>Download</Button>
+              </div>
+              <p class="soft num">{main.meta}{main.f && <><br />Updated <time datetime={main.f.updated}>{formatDate(new Date(main.f.updated))}</time></>}</p>
+            </div>
           </div>
-        </div>
-        <div class="rz-body">
-          <span class="rz-flag">{featured.tag}</span>
-          <h2 id={`rz-${featured.slug}`}>{featured.title}</h2>
-          <p class="rz-for">{featured.forWhom}</p>
-          <ul class="rz-points">
-            {featured.highlights.map((h) => <li>{h}</li>)}
+          <div class="main-pic">
+            <a class="sheet-link" href={main.file} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+              {main.f && <img src={main.f.preview} loading="lazy" decoding="async" srcset={previews(main.f.preview)} sizes={PREVIEW} width="920" height={Math.round(920 * main.f.height / main.f.width)} alt="" />}
+            </a>
+          </div>
+        </section>
+      )}
+      {parts.map(([title, list]) => (
+        <section class="cv-part">
+          <h2 class="t-2">{title}</h2>
+          <ul class="cvs">
+            {list.map((r) => (
+              <li class="cv">
+                <a class="sheet-link" href={r.file} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                  {r.f && <img src={r.f.preview.replace('.webp', '-460.webp')} srcset={`${r.f.preview.replace('.webp', '-240.webp')} 240w, ${r.f.preview.replace('.webp', '-460.webp')} 460w`} sizes={CARD} width="460" height={Math.round(460 * r.f.height / r.f.width)} alt="" loading="lazy" decoding="async" />}
+                </a>
+                <div class="cv-words">
+                  <h3 class="t-2" id={`rz-${r.slug}`}>{r.title}</h3>
+                  <p>{r.forWhom}</p>
+                  <ul class="points soft">{r.highlights.map((h) => <li>{h}</li>)}</ul>
+                </div>
+                <div class="cv-side">
+                  <div class="acts">
+                    <Button href={r.file} target="_blank" rel="noopener" aria-label={`View the ${named(r)} (PDF, opens in a new tab)`} data-track="resume-view" data-track-what={r.slug}>View</Button>
+                    <Button href={r.file} download={r.download} quiet icon="download" aria-label={`Download the ${named(r)} (PDF)`} data-track="resume-download" data-track-what={r.slug}>Download</Button>
+                  </div>
+                  <p class="soft num">{r.meta}{r.f && <><br />Updated <time datetime={r.f.updated}>{formatDate(new Date(r.f.updated))}</time></>}</p>
+                </div>
+              </li>
+            ))}
           </ul>
-          <p class="rz-meta">
-            PDF · {featured.length} · {featured.size} · Updated <time datetime={featured.updated}>{featured.updatedLabel}</time>
-          </p>
-          <div class="rz-actions">
-            <a class="btn primary" href={featured.file} target="_blank" rel="noopener" aria-label={`View ${featured.title} (PDF, opens in a new tab)`}>View ↗</a>
-            <a class="btn ghost" href={featured.file} download={featured.download} aria-label={`Download ${featured.title} (PDF)`}>Download ↓</a>
-          </div>
-        </div>
-      </section>
-    )}
-
-    {roles.length > 0 && (
-      <>
-        <h2 class="list-label reveal">By role</h2>
-        <ul class="rz-list" role="list">
-          {roles.map((r, i) => (
-            <li class="rz-row reveal" style={`--d:${Math.min(i * 0.05, 0.25)}s`}>
-              <div class="rz-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="rz-text">
-                <span class="rz-tag">{r.tag}</span>
-                <h3 id={`rz-${r.slug}`}>{r.title}</h3>
-                <p class="rz-for">{r.forWhom}</p>
-                <ul class="rz-points small">
-                  {r.highlights.map((h) => <li>{h}</li>)}
-                </ul>
-              </div>
-              <div class="rz-side">
-                <p class="rz-meta">
-                  {r.length} · {r.size}<br />Updated <time datetime={r.updated}>{r.updatedLabel}</time>
-                </p>
-                <div class="rz-actions">
-                  <a class="btn primary" href={r.file} target="_blank" rel="noopener" aria-label={`View ${r.title} résumé (PDF, opens in a new tab)`}>View ↗</a>
-                  <a class="btn ghost" href={r.file} download={r.download} aria-label={`Download ${r.title} résumé (PDF)`}>Download ↓</a>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </>
-    )}
-
-    {longform.length > 0 && (
-      <>
-        <h2 class="list-label reveal">Long form</h2>
-        <ul class="rz-list" role="list">
-          {longform.map((r) => (
-            <li class="rz-row reveal">
-              <div class="rz-mini long" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="rz-text">
-                <span class="rz-tag">{r.tag}</span>
-                <h3 id={`rz-${r.slug}`}>{r.title}</h3>
-                <p class="rz-for">{r.forWhom}</p>
-                <ul class="rz-points small">
-                  {r.highlights.map((h) => <li>{h}</li>)}
-                </ul>
-              </div>
-              <div class="rz-side">
-                <p class="rz-meta">
-                  {r.length} · {r.size}<br />Updated <time datetime={r.updated}>{r.updatedLabel}</time>
-                </p>
-                <div class="rz-actions">
-                  <a class="btn primary" href={r.file} target="_blank" rel="noopener" aria-label={`View ${r.title} (PDF, opens in a new tab)`}>View ↗</a>
-                  <a class="btn ghost" href={r.file} download={r.download} aria-label={`Download ${r.title} (PDF)`}>Download ↓</a>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </>
-    )}
-
-    <p class="aside reveal" style="margin-top:40px">
-      Hiring for something these don't cover, or need a different format? Write to{' '}
-      <a href="mailto:career@jkartik.in" style="color:var(--accent)">career@jkartik.in</a>.
-      For freelance work, see <a href="/hire/" style="color:var(--accent)">how to hire me</a>.
-      The longer story is on <a href="/projects/" style="color:var(--accent)">projects</a> and{' '}
-      <a href="/research/" style="color:var(--accent)">security research</a>.
-    </p>
-  </main>
+        </section>
+      ))}
+      <p class="lead rich other">Hiring for something these don’t cover, or need a different format? Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. For freelance work, see <a href="/hire/">how to hire me</a>. The longer story is on <a href="/projects/">projects</a> and <a href="/research/">security research</a>.</p>
+    </main>
+  </div>
+  <Contact />
 </Base>
-
 <style>
-  /* ── featured: paper sketch + details ── */
-  .rz-feature {
-    display: grid; grid-template-columns: minmax(220px, 0.8fr) 1.2fr;
-    border: 1px solid var(--hairline); border-radius: 14px; overflow: hidden;
-    margin-top: 26px; transition: border-color 0.2s ease;
+  main { outline: 0; }
+  /* the real first page, as a sheet of paper on the desk */
+  .sheet-link { position: relative; display: block; align-self: start; aspect-ratio: 595 / 842; background: #fdfcf8; box-shadow: 0 0 0 1px rgb(20 22 28 / 0.12), 0 18px 36px -22px rgb(20 22 28 / 0.55); transition: translate 0.35s var(--out), rotate 0.35s var(--out); }
+  .sheet-link img { width: 100%; height: 100%; object-fit: cover; object-position: top; mix-blend-mode: multiply; }
+  :global([data-theme='dark']) .sheet-link { filter: brightness(0.88); box-shadow: none; }
+  @media (hover: hover) { .sheet-link:hover { translate: 0 -6px; rotate: -0.6deg; } }
+  .points { display: grid; gap: 8px; }
+  .points li { position: relative; padding-left: 22px; max-width: 38em; }
+  .points li::before { content: ''; position: absolute; left: 0; top: calc(0.75em - 4px); width: 8px; height: 8px; background: var(--accent); }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+  /* the one to start with: the same parts as the rows below, on a panel, with the page standing in its lower edge */
+  .main-cv { display: grid; grid-template-columns: 7fr 5fr; background: var(--paper-up); }
+  .main-words { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: clamp(24px, 3vw, 48px); }
+  .main-do { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: auto; padding-top: 14px; }
+  .main-pic { position: relative; overflow: hidden; min-height: 420px; background: var(--paper-down); }
+  .main-cv .sheet-link { position: absolute; left: 50%; top: clamp(28px, 3vw, 48px); width: min(76%, 480px); margin-left: calc(min(76%, 480px) / -2); }
+  @media (hover: hover) { .main-cv .sheet-link:hover { translate: 0 -14px; } }
+  .cv-part { margin-top: clamp(72px, 9vw, 144px); }
+  .cv-part > h2 { margin-bottom: clamp(18px, 2vw, 32px); }
+  .cv { display: grid; grid-template-columns: 2fr 6fr minmax(max-content, 4fr); gap: 16px clamp(24px, 3vw, 52px); padding: 30px 0 36px; border-top: 1px solid var(--rule); }
+  .cv:last-child { border-bottom: 1px solid var(--rule); }
+  .cv-words { display: grid; gap: 12px; align-content: start; }
+  .cv-words > p { max-width: 34em; }
+  .cv-side { display: grid; align-content: start; justify-items: end; gap: 14px; text-align: right; }
+  .other { margin-top: clamp(48px, 6vw, 88px); }
+  @media (max-width: 1000px) {
+    .cv { grid-template-columns: 24% minmax(0, 1fr); }
+    .cv-side { grid-column: 2; justify-items: start; text-align: left; }
   }
-  .rz-feature:hover { border-color: var(--pill-border); }
-  .rz-paper {
-    background: var(--bg-lift); border-right: 1px solid var(--hairline);
-    display: flex; align-items: center; justify-content: center; padding: 34px 28px;
-  }
-  .sheet {
-    width: min(100%, 230px); aspect-ratio: 210 / 297; /* A4 */
-    background: var(--bg); border: 1px solid var(--pill-border); border-radius: 4px;
-    padding: 9% 10%; display: flex; flex-direction: column; gap: 5.2%;
-    transform: rotate(-1.5deg); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .rz-feature:hover .sheet { transform: rotate(0deg) translateY(-4px); }
-  .ln { display: block; width: var(--w); height: 3px; border-radius: 2px; background: var(--hairline); transform-origin: left; }
-  .ln.name { height: 9px; background: var(--ink); align-self: center; width: var(--w); }
-  .ln.t:nth-child(2) { align-self: center; }
-  .ln.rule { height: 1px; background: var(--pill-border); }
-  .ln.h { height: 5px; background: var(--ink-dim); margin-top: 3%; }
-  .ln.h:nth-child(4) { background: var(--accent); }
-  /* lines draw themselves in once, CSS-only (decorative, never gates content) */
-  @keyframes drawLn { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  :global(.js) .ln { animation: drawLn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.3s + var(--i) * 0.045s); }
-
-  .rz-body { padding: 34px 36px; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
-  .rz-flag, .rz-tag { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
-  .rz-body h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
-  .rz-for { color: var(--ink-dim); font-size: 0.98rem; max-width: 36em; }
-  .rz-points { list-style: none; margin: 2px 0 0; }
-  .rz-points li { position: relative; padding: 4px 0 4px 22px; font-size: 0.93rem; color: var(--ink); }
-  .rz-points li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
-  .rz-points.small li { font-size: 0.88rem; color: var(--ink-dim); padding: 3px 0 3px 20px; }
-  .rz-meta { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.05em; color: var(--ink-faint); line-height: 1.7; }
-  .rz-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-  .rz-actions .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  /* ── role rows: full-width hover rows, like research ── */
-  .rz-list { list-style: none; }
-  .rz-row {
-    display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: start;
-    padding: 24px 16px; margin: 0 -16px;
-    border-bottom: 1px solid var(--hairline); border-left: 2px solid transparent;
-    transition: background 0.18s ease, border-left-color 0.18s ease;
-  }
-  .rz-row:first-child { border-top: 1px solid var(--hairline); }
-  .rz-row:hover, .rz-row:focus-within { background: var(--bg-lift); border-left-color: var(--accent); }
-  .rz-row h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; margin: 4px 0 4px; }
-  .rz-row:hover h3 { color: var(--accent); }
-  .rz-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .rz-text .rz-for { font-size: 0.93rem; }
-  .rz-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; text-align: right; padding-top: 2px; }
-
-  /* tiny page icon that leans in on hover */
-  .rz-mini {
-    width: 34px; aspect-ratio: 210 / 297; margin-top: 4px;
-    border: 1px solid var(--pill-border); border-radius: 3px; background: var(--bg);
-    padding: 6px 5px; display: flex; flex-direction: column; gap: 4px;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
-  }
-  .rz-mini span { height: 2px; border-radius: 1px; background: var(--hairline); }
-  .rz-mini span:first-child { width: 60%; background: var(--accent); }
-  .rz-mini span:nth-child(3) { width: 80%; }
-  .rz-mini.long { box-shadow: 3px 3px 0 -1px var(--bg), 3px 3px 0 0 var(--pill-border); }
-  .rz-row:hover .rz-mini { transform: rotate(-4deg) translateY(-2px); border-color: var(--accent); }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(.js) .ln { animation: none; }
-    .sheet, .rz-mini, .rz-row, .rz-feature { transition: none; }
-    .rz-feature:hover .sheet, .rz-row:hover .rz-mini { transform: none; }
-    .sheet { transform: none; }
-  }
-
-  @media (max-width: 860px) {
-    .rz-feature { grid-template-columns: 1fr; }
-    .rz-paper { border-right: none; border-bottom: 1px solid var(--hairline); padding: 26px; }
-    .sheet { width: 150px; }
-    .rz-row { grid-template-columns: auto 1fr; }
-    .rz-side { grid-column: 2; align-items: flex-start; text-align: left; }
-  }
-  @media (max-width: 640px) {
-    .rz-body { padding: 24px 22px; }
-    .rz-row { grid-template-columns: 1fr; gap: 12px; padding: 22px 16px; }
-    .rz-mini { display: none; }
-    .rz-paper { padding: 20px; }
-    .sheet { width: 112px; }
-    .rz-side { grid-column: 1; width: 100%; }
-    .rz-actions { width: 100%; }
-    .rz-actions .btn { flex: 1; text-align: center; }
+  @media (min-width: 761px) and (max-width: 1150px) { .main-cv .sheet-link { top: auto; bottom: -44px; width: 82%; margin-left: -41%; } }
+  @media (max-width: 760px) {
+    .main-cv { grid-template-columns: 1fr; }
+    .main-pic { min-height: 0; height: 270px; }
+    /* what to press comes before the details */
+    .main-words .points { order: 2; }
+    .main-do { margin-top: 0; padding-top: 0; }
+    .cv { gap: 10px 18px; padding: 24px 0 28px; }
+    .cv-words { display: contents; }
+    .cv .sheet-link { grid-row: 1 / span 2; }
+    .cv h3 { align-self: end; }
+    .cv .points, .cv-side { grid-column: 1 / -1; margin-top: 8px; }
   }
 </style>

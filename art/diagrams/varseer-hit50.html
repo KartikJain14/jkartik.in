@@ -1,0 +1,39 @@
+<meta name="phone">
+<style>
+  h1 { text-wrap: balance; }
+  .fig { margin-top: 30px; --u: 15px; --x: 300px; position: relative; }
+  .row { display: grid; grid-template-columns: var(--x) auto 1fr; align-items: center; height: 50px; }
+  .row b, .row > span:first-child { text-align: right; padding-right: 16px; font-size: 21px; line-height: 1.1; }
+  .bar { height: 30px; width: calc(var(--v) * var(--u)); border: 2px solid; border-left: 0; }
+  .us { background: var(--ink); } .rest { background-image: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 7px); }
+  .chance { background-image: radial-gradient(circle, var(--ink) 1.2px, transparent 1.5px); background-size: 7px 7px; }
+  .v { display: flex; align-items: center; padding-left: 12px; gap: 14px; font-size: 20px; font-style: italic; } .v .num { font-size: 22px; font-style: normal; }
+  .zero { position: absolute; left: calc(var(--x) - 2px); top: 0; height: calc(100% - 34px); width: 2px; background: var(--ink); }
+  .axis { position: relative; height: 44px; margin-left: var(--x); }
+  .axis::before { content: ''; position: absolute; left: -2px; top: 8px; height: 2px; width: calc(40 * var(--u) + 3px); background: var(--ink); }
+  .axis i { position: absolute; left: calc(var(--at) * var(--u) - 30px); width: 60px; text-align: center; top: 23px; font: 16.5px/1 'Departure Mono'; }
+  .axis i::before { content: ''; position: absolute; left: 29px; top: -15px; width: 2px; height: 9px; background: var(--ink); }
+  @media (max-width: 640px) {
+    .fig { --u: 8.1px; --x: 2px; margin-top: 20px; }
+    .row { height: 58px; grid-template-columns: auto 1fr; grid-template-rows: 25px 22px; align-content: center; }
+    .row b, .row > span:first-child { grid-column: 1 / 3; text-align: left; padding: 0 0 0 8px; font-size: 17px; }
+    .bar { height: 22px; } .v { padding-left: 9px; font-size: 16px; gap: 10px; }
+    .axis i { font-size: 14px; } .axis i:first-child { text-align: left; left: -2px; } .axis i:first-child::before { left: 0; }
+  }
+</style>
+<main>
+  <h1>Hit@50: a real variant somewhere in the top 50</h1>
+  <p class="sub">How often each method found one, over 49 families with about 9,400 functions each. Longer is better.</p>
+  <div class="fig">
+    <div class="zero"></div>
+    <div class="row" style="--v:38.8"><b>VARSEER fusion</b><div class="bar us"></div><div class="v"><span class="num">38.8%</span></div></div>
+    <div class="row" style="--v:30.6"><span>Whole-function embedding</span><div class="bar rest"></div><div class="v"><span class="num">30.6%</span></div></div>
+    <div class="row" style="--v:30.6"><span>Clone matching</span><div class="bar rest"></div><div class="v"><span class="num">30.6%</span></div></div>
+    <div class="row" style="--v:26.5"><span>Learned ranker</span><div class="bar rest"></div><div class="v"><span class="num">26.5%</span></div></div>
+    <div class="row" style="--v:24.5"><span>Root-cause slice only<em class="only-m">&ensp;my original bet</em></span><div class="bar rest"></div><div class="v"><span class="num">24.5%</span><svg class="only-w" width="34" height="12"><path d="M34 6H8" stroke="#14161c" stroke-width="2"/><path d="M0 6L11 0V12Z" fill="#14161c"/></svg><span class="only-w">my original bet</span></div></div>
+    <div class="row" style="--v:22.4"><span>Size and sink prior</span><div class="bar rest"></div><div class="v"><span class="num">22.4%</span></div></div>
+    <div class="row" style="--v:16.3"><span>Structural query</span><div class="bar rest"></div><div class="v"><span class="num">16.3%</span></div></div>
+    <div class="row" style="--v:6.1"><span>Random</span><div class="bar chance"></div><div class="v"><span class="num">6.1%</span></div></div>
+    <div class="axis"><i style="--at:0">0%</i><i style="--at:10">10%</i><i style="--at:20">20%</i><i style="--at:30">30%</i><i style="--at:40">40%</i></div>
+  </div>
+</main>

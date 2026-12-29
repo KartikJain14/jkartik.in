@@ -1,50 +1,55 @@
 % Kartik Jain: portfolio and work record (long-form, public).
 % Source of truth: resume/CAREER.md. Every claim here must trace back to it.
 % Build:  npm run resume -- Kartik_Jain_Portfolio   ->  public/resume/Kartik_Jain_Portfolio.pdf
-% Engine: tectonic (XeTeX). Body font XCharter; labels Source Sans Pro; code Source Code Pro.
+% Engine: tectonic (XeTeX). The look is the website's (src/styles/design.css): one ink on newsprint, Redaction for
+% headings (the pixelated cut for the name and the sections), Newsreader for everything that is read, Departure Mono
+% for everything that is machine. fonts/ holds the website's own files, converted for TeX.
+% The cover portrait is drawn by scripts/portfolio-portrait.mjs.
 % Section bodies live in parts/ so only this top-level file is compiled.
 
 \documentclass[10pt,a4paper]{article}
-\usepackage[fontsize=10.25pt]{scrextend}
+\usepackage[fontsize=10.4pt]{scrextend}
 
 % ---------------------------------------------------------------- page
+% The bar of ink down the left edge is the website's menu; it carries the section name and the page number.
+\newlength{\barwidth}\setlength{\barwidth}{12mm}
 \usepackage[
   a4paper,
-  top=25mm, bottom=26mm, left=22mm, right=22mm,
-  headheight=14pt, headsep=8mm, footskip=12mm,
+  top=20mm, bottom=20mm, left=29mm, right=20mm,
+  headheight=0pt, headsep=0pt, footskip=0pt,
 ]{geometry}
 
 % ---------------------------------------------------------------- fonts
-\usepackage{XCharter}   % loads fontspec under XeTeX
-\setsansfont{SourceSansPro}[
-  Extension=.otf, UprightFont=*-Regular, BoldFont=*-Semibold,
-  ItalicFont=*-RegularIt, BoldItalicFont=*-SemiboldIt]
-\setmonofont{SourceCodePro}[
-  Extension=.otf, UprightFont=*-Regular, BoldFont=*-Semibold, Scale=0.84]
-% Tracked caps for labels. LetterSpace above 6 breaks pdftotext word detection.
-\newfontfamily\trackedfont{SourceSansPro}[
-  Extension=.otf, UprightFont=*-Semibold, LetterSpace=6]
-\newfontfamily\labelfont{SourceSansPro}[
-  Extension=.otf, UprightFont=*-Semibold, BoldFont=*-Bold]
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Newsreader}[Path=fonts/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-SemiBold,
+  ItalicFont=*-Italic, BoldItalicFont=*-SemiBoldItalic]
+\setmonofont{DepartureMono-Regular}[Path=fonts/, Extension=.otf, Scale=0.86, Ligatures=NoCommon]
+\newfontfamily\display{Redaction-Regular}[Path=fonts/, Extension=.ttf]      % clean: entries
+\newfontfamily\worn{Redaction50-Regular}[Path=fonts/, Extension=.ttf]       % pixelated: name, sections, figures
+\newfontfamily\symbolfont{SourceSansPro-Regular}[Extension=.otf]            % the arrow and the rupee sign only
 
-% ---------------------------------------------------------------- colour
+% ---------------------------------------------------------------- colour (design.css, light theme)
 \usepackage[table]{xcolor}
-\definecolor{ink}{HTML}{1E1B17}
-\definecolor{muted}{HTML}{6D655B}
-\definecolor{hair}{HTML}{D8D0C2}
-\definecolor{accent}{HTML}{A8492A}   % "Ember" accent from jkartik.in (light theme)
-\definecolor{wash}{HTML}{F6F2EB}     % faint paper tint for a few panels
+\definecolor{ink}{HTML}{14161C}
+\definecolor{paper}{HTML}{E4E1D8}
+\definecolor{paperup}{HTML}{EFEDE6}
+\definecolor{muted}{HTML}{4A4B4D}    % ink at 74% on paper
+\definecolor{hair}{HTML}{BFBCB6}     % ink at 18% on paper
+\pagecolor{paper}
 
 % ---------------------------------------------------------------- packages
 \usepackage{microtype}
+\usepackage[document]{ragged2e}   % ragged right, as on the website
 \usepackage{titlesec}
-\usepackage{fancyhdr}
 \usepackage{lastpage}
 \usepackage{tabularx}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{calc}
+\usepackage{graphicx}
+\usepackage[normalem]{ulem}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, fit, calc}
 \usepackage[
@@ -53,19 +58,26 @@
   pdfsubject={Security and backend engineering: experience, security research, projects, leadership},
   pdfkeywords={Kartik Jain, security engineer, backend engineer, portfolio, Mumbai, NMIMS MPSTME},
   pdfcreator={Kartik Jain},
-  colorlinks=true, linkcolor=ink, urlcolor=accent, citecolor=ink,
+  hidelinks,
   bookmarksnumbered=false, pdfdisplaydoctitle=true,
 ]{hyperref}
 \usepackage{bookmark}
+% links are ink with a fine rule under them, as on the website
+\renewcommand{\ULthickness}{0.45pt}
+\setlength{\ULdepth}{2.1pt}
+\let\plainhref\href
+\renewcommand{\href}[2]{\plainhref{#1}{\uline{#2}}}
 
 % ---------------------------------------------------------------- text block
+\setlength{\RaggedRightParindent}{0pt}\setlength{\RaggedRightRightskip}{0pt plus 7em}\RaggedRight
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4.8pt plus 1pt minus 1pt}
 \linespread{1.07}
 \frenchspacing
 \widowpenalty=10000
 \clubpenalty=10000
-\emergencystretch=1.5em
+\emergencystretch=3em
+\hyphenpenalty=10000
 \arrayrulecolor{hair}
 \setlength{\arrayrulewidth}{0.4pt}
 
@@ -78,13 +90,12 @@
 % page builder is about to fire on its own, so forcing a break then would strand the leftover lines.)
 \newcommand{\roomfor}[1]{\par\begingroup\dimen0=#1\relax\dimen2=\pagegoal\advance\dimen2 by -\pagetotal
   \ifdim\dimen2>0pt \ifdim\dimen0>\dimen2 \newpage\fi\fi\endgroup}
-\newcommand{\tld}{{\sffamily\textasciitilde}}                     % approx. sign that sits on the baseline
-\newcommand{\arr}{\,{\sffamily\color{muted}→}\,}                  % flow arrow in prose
-\newcommand{\kicker}[1]{{\trackedfont\footnotesize\color{accent}\MakeUppercase{#1}}}
+\newcommand{\tld}{\textasciitilde}                                    % approx. sign
+\newcommand{\arr}{\unskip\ {\symbolfont\color{muted}→}\ \ignorespaces}               % flow arrow in prose
+\newcommand{\rupee}{{\symbolfont ₹}}
 % \leavevmode first: a colour special at the top of a p-cell would shift the cell's baseline.
-\newcommand{\lbl}[1]{\leavevmode{\trackedfont\scriptsize\color{muted}\MakeUppercase{#1}}}
-\newcommand{\meta}[1]{{\sffamily\small\color{muted}#1}}
-\newcommand{\runin}[1]{{\labelfont\small\color{ink}#1.}\enspace}
+\newcommand{\lbl}[1]{\leavevmode{\small\color{muted}#1}}
+\newcommand{\runin}[1]{\textbf{#1.}\enspace}
 \newcommand{\code}[1]{{\ttfamily #1}}
 \newcommand{\pref}[1]{p.\,\pageref{#1}}
 \newcommand{\weblink}[2]{\href{#1}{#2}}
@@ -94,7 +105,7 @@
   \roomfor{7\baselineskip}\vspace{9pt}%
   \noindent\phantomsection\pdfbookmark[2]{#2}{bm:#2}%
   \ifx\relax#1\relax\else\label{#1}\fi
-  {\fontsize{13.2}{16}\selectfont\bfseries #2}\hfill{\sffamily\small\color{muted}#3}\par
+  {\display\fontsize{16}{19}\selectfont #2}\hfill{\small\color{muted}#3}\par
   \nopagebreak\vspace{1pt}}
 
 % Smaller entry heading for compact lists.
@@ -102,10 +113,10 @@
   \roomfor{4\baselineskip}\vspace{5pt}%
   \noindent\phantomsection\pdfbookmark[3]{#2}{bm:mini:#2}%
   \ifx\relax#1\relax\else\label{#1}\fi
-  {\bfseries #2}\hfill{\sffamily\footnotesize\color{muted}#3}\par\nopagebreak\vspace{0.5pt}}
+  {\display\fontsize{12.6}{15}\selectfont #2}\hfill{\small\color{muted}#3}\par\nopagebreak\vspace{0.5pt}}
 
 % One-line summary under an entry heading.
-\newcommand{\dek}[1]{\noindent{\itshape\color{ink}#1}\par\nopagebreak}
+\newcommand{\dek}[1]{\noindent{\color{muted}#1}\par\nopagebreak}
 
 % Fact strip: label column + value column, hairlines above and below.
 \newenvironment{facts}{%
@@ -115,39 +126,28 @@
   {\bottomrule[0.4pt]\endtabularx\par\vspace{4pt}}
 \newcommand{\fact}[2]{\lbl{#1} & #2 \\}
 
-% Sections: two-digit accent number, large serif title, hairline.
-\renewcommand{\thesection}{\ifnum\value{section}<10 0\fi\arabic{section}}
-\titleformat{\section}[display]
-  {\normalfont\fontsize{21}{25}\selectfont\color{ink}}
-  {{\trackedfont\small\color{accent}\thesection}}
-  {5pt}
-  {}
-  [\vspace{3pt}{\color{hair}\titlerule[0.5pt]}]
-\titlespacing*{\section}{0pt}{0pt}{9pt}
+% Sections: a large pixelated title. Subsections: a clean one over a hairline, as on the research page.
+\titleformat{\section}{\worn\fontsize{34}{36}\selectfont\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{10pt}
 % Sections flow on, but never open in the last third of a page.
-\newcommand{\sectionbreak}{\roomfor{0.33\textheight}\vspace{20pt}}
+\newcommand{\sectionbreak}{\roomfor{0.33\textheight}\vspace{26pt}}
 
-\titleformat{\subsection}[block]
-  {\normalfont\labelfont\small\color{accent}}
-  {}{0pt}{\MakeUppercase}
-\titlespacing*{\subsection}{0pt}{14pt}{3pt}
+\titleformat{\subsection}{\display\fontsize{14}{17}\selectfont\color{ink}}{}{0pt}{}[\vspace{-1pt}{\color{hair}\titlerule[0.5pt]}]
+\titlespacing*{\subsection}{0pt}{14pt}{5pt}
+\setcounter{secnumdepth}{0}
 
-% ---------------------------------------------------------------- running head / foot
-\pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0pt}
-\fancyhead[L]{{\trackedfont\scriptsize\color{muted}KARTIK JAIN \,·\, PORTFOLIO AND WORK RECORD}}
-\fancyhead[R]{{\sffamily\footnotesize\color{muted}\nouppercase{\rightmark}}}
-\fancyfoot[L]{{\sffamily\footnotesize\color{muted}jkartik.in}}
-\fancyfoot[R]{{\sffamily\footnotesize\color{muted}\thepage\ / \pageref*{LastPage}}}
+% ---------------------------------------------------------------- the bar
+\pagestyle{myheadings}
+\makeatletter\let\@oddhead\@empty\let\@evenhead\@empty
+\renewcommand{\ps@myheadings}{\let\@oddfoot\@empty\let\@evenfoot\@empty\let\@oddhead\@empty\let\@evenhead\@empty}
+\makeatother
+\pagestyle{myheadings}
 \renewcommand{\sectionmark}[1]{\markright{#1}}
 \renewcommand{\subsectionmark}[1]{}
-\setcounter{secnumdepth}{1}
-\fancypagestyle{cover}{%
-  \fancyhf{}%
-  \fancyfoot[L]{{\sffamily\footnotesize\color{muted}jkartik.in}}%
-  \fancyfoot[R]{{\sffamily\footnotesize\color{muted}\thepage\ / \pageref*{LastPage}}}}
+\AddToHook{shipout/background}{%
+  \put(0,-\paperheight){\color{ink}\rule{\barwidth}{\paperheight}}%
+  \put(0,-20mm){\color{paper}\makebox[\barwidth][c]{\smash{\rotatebox[origin=rB]{90}{\small Kartik Jain\ifnum\value{page}>1\quad\rightmark\fi}}}}%
+  \put(0,-\dimexpr\paperheight-20mm\relax){\color{paper}\makebox[\barwidth][c]{\small\thepage}}}
 
 % ---------------------------------------------------------------- document
 \begin{document}

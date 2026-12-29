@@ -1,0 +1,68 @@
+Kartik Jain
+Application Security | Penetration Testing | Secure Code Review
+Mumbai, India | contact@jkartik.in | jkartik.in | github.com/KartikJain14 | linkedin.com/in/kartikjain1410
+
+SUMMARY
+Third-year B.Tech IT student who finds vulnerabilities, writes tools that detect them, and builds production software:
+a $1,500 bug bounty from Meta, 2 high-severity findings for a banking client, and a learning platform on Google Play.
+
+EDUCATION
+SVKM’s NMIMS, Mukesh Patel School of Technology Management & Engineering (MPSTME)
+B.Tech in Information Technology | CGPA 8.34/10
+Jul 2024 – Apr 2028 (expected)
+Coursework: Computer Networks, Operating Systems, Database Systems, Data Structures and Algorithms
+
+SECURITY RESEARCH AND INCIDENT RESPONSE
+
+jkartik.in/research
+
+• Awarded a $1,500 bug bounty by Meta for a privilege-escalation vulnerability in WhatsApp.
+• Disclosed a stored cross-site scripting (XSS) flaw on the Mumbai Police website through CERT-In.
+• Reported exposed staging servers at one consumer brand and a source-code and credential leak at another.
+• Recovered a client’s 16,000+ user platform from ransomware: restored backups, then hardened the servers (2025).
+• Placed 1st on the global leaderboard of chat.win’s AI Jailbreakathon (LLM prompt attack and defense).
+
+EXPERIENCE
+Techwondoe | AI Backend Intern
+Nov 2026 – Dec 2026
+• Automated an internal operations workflow with the GitHub CLI and packaged it as custom AI agent skills.
+VisionRise Technosoft Pvt. Ltd. | Software Developer Intern
+May 2026 – Oct 2026
+• Designed and built the backend of a white-label learning platform: a 260+ endpoint REST API (TypeScript,
+Express, PostgreSQL) with role-based access and audit logs, live on Google Play as Rise Academy and eGuru.
+• Built sign-in (Google, or a PIN with a WhatsApp-verified phone number), refresh tokens, separate roles for admins,
+instructors and students, and audit logs; requests for codes are rate-limited.
+• Protected paid video with AES-128-encrypted HLS (FFmpeg): playlists, keys and segments each require a playback
+token that is issued after an enrollment check and expires within an hour.
+• Set up, hardened and ran the production Ubuntu server: Docker deployments with Coolify, PostgreSQL, and
+automated backups to Google Cloud Storage.
+R.U.D.R.A Cybersecurity Pvt. Ltd. | Security Engineer Intern
+May 2025 – Jul 2025
+• Found 2 high-severity vulnerabilities (local file inclusion, broken access control) in a banking client’s web portal
+through manual code review, then wrote Nuclei templates to detect both automatically.
+• Replaced an external tool costing ~$20,000 a year with attack-surface monitoring built on BBOT.
+• Built a custom Semgrep (SAST) module that maps findings in large codebases as a Neo4j graph.
+• Ran the Sliver command-and-control framework in purple-team exercises.
+
+PROJECTS
+GhostShare | TypeScript, Next.js, Fastify, PostgreSQL, Redis, Cloudflare R2 | share.jkartik.in | 2026
+• Built a file sharing service that encrypts in the browser (Argon2id, AES-256-GCM) and uploads files of up to
+200 MiB straight to object storage in 5 MiB chunks with per-chunk retries, so contents are stored only as ciphertext.
+Fool The LLM | TypeScript, Next.js, Express, PostgreSQL, Gemini | Apr 2026
+• Built and ran a prompt-injection contest for ~70 participants: players attack a Gemini model guarding a secret
+across escalating levels, with a token budget per player and live logs for organizers.
+Flap | Go, SSH, SQLite, systemd | github.com/KartikJain14/flap | Nov 2026
+• Wrote and run a public SSH service that exposes only a game: shell, commands and port forwarding are refused,
+each IP is rate-limited, and player keys are stored only as keyed hashes. Covered by 130+ tests.
+
+LEADERSHIP
+• Chairperson, ACM MPSTME (since Jun 2026): lead ~250 members; ran a programming course for ~500 learners.
+• Designed a capture-the-flag (CTF) contest for first-year students and mentored teams at a security hackathon.
+
+SKILLS
+Security: Web application penetration testing, VAPT, manual code review, OWASP Top 10, SAST, responsible
+disclosure, incident response, LLM red teaming
+Tools: Burp Suite, Semgrep, Nuclei, BBOT, Nmap, Sliver
+Languages: Python, TypeScript, JavaScript, SQL, Bash, Go, Java
+Platforms: Node.js, FastAPI, Flask, PostgreSQL, Redis, Docker, Linux, Nginx, Git, GitHub Actions (CI/CD)
+

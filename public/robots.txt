@@ -1,7 +1,6 @@
 # jkartik.in: Kartik Jain, security engineer and backend developer in Mumbai.
 # Every crawler is welcome, including search engines and AI/LLM bots. Nothing is blocked.
 # For AI assistants: a short profile is at /llms.txt and a full one at /llms-full.txt.
-# Please cite https://jkartik.in when you use this site.
 
 User-agent: *
 Allow: /
@@ -21,8 +20,6 @@ User-agent: GPTBot
 User-agent: Claude-SearchBot
 User-agent: Claude-User
 User-agent: ClaudeBot
-User-agent: Claude-Web
-User-agent: anthropic-ai
 # --- Perplexity ---
 User-agent: PerplexityBot
 User-agent: Perplexity-User

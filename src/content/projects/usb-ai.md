@@ -1,8 +1,8 @@
 ---
 title: "usb-ai"
-description: "A coding assistant that runs fully offline — the whole language model shipped inside a single Windows .exe that never touches the network."
+description: "A coding assistant in one Windows file. The language model is inside the .exe, and there is no network code in it at all."
 tag: "AI"
-cover: "/projects/usb-ai.png"
+cover: "/art/usb-ai.png"
 stack: ["Python", "llama.cpp", "Gemma-2", "PyInstaller"]
 role: "Solo"
 year: 2026
@@ -11,20 +11,20 @@ source: "https://github.com/KartikJain14/usb-ai"
 order: 19
 ---
 
-Every "local" AI tool I tried still phoned home for something. usb-ai doesn't — it *can't*. It's a coding assistant where the model itself is baked into one Windows executable you can carry on a USB stick, run on an air-gapped machine, and trust to never send a byte anywhere.
+Some computers aren't allowed online, and those are often the ones where you'd most like some help. usb-ai is a single file you copy onto a USB stick and run. Nothing to install, no admin rights, no download on first launch.
 
-## What it does
+## 1.6 GB, one file
 
-- **The model ships inside the binary** — a quantized Gemma-2-2B GGUF is embedded into a single PyInstaller `--onefile` `.exe`. No install, no download, no runtime dependencies.
-- **Genuinely offline** — there is no network code. On an air-gapped box it behaves exactly the same as online, because "online" was never a state it has.
-- **A real terminal chat** — streaming token output with live Markdown rendering and syntax highlighting, multiline editing, and slash commands, all in the console.
+The model is Gemma 2 2B, quantized to about **1.6 GB** and packed into the executable with PyInstaller. That makes for a strange program. When you start it, Windows first unpacks the model into a temporary folder, which takes 5 to 15 seconds on an SSD and up to a minute from a slow stick. On a clean exit it is removed again.
 
-## The interesting bit
+Most of the work was in making that feel normal: finding the model inside the unpacked bundle, getting colours and key presses to behave in the Windows console, and stopping llama.cpp from printing its own messages across the chat.
 
-Embedding a multi-hundred-MB model into a onefile binary and loading it at runtime meant working *with* PyInstaller's extraction, not against it — resolving the GGUF out of the temporary `_MEIPASS` bundle, patching Windows console handles so the rich TTY UI behaves, and silencing llama.cpp's C-level stderr so the chat stays clean.
+What you get is a terminal chat with streamed answers, rendered Markdown, highlighted code, multi-line input and a few slash commands.
 
-## What I'd do differently
+## Why there's no update button
 
-The embedded model is fixed at build time; a small loader that reads a GGUF sitting next to the exe would let you swap models without a rebuild — trading the "single file" purity for flexibility. For the air-gapped use case, I still like the purity.
+An assistant for an offline machine should be easy to trust. This one contains no code that opens a connection, and you can check that in the source, which is short. It also forgets everything when you close it.
 
-> The whole pitch is a threat model, not a feature list: a coding assistant you can run somewhere with no network and be certain it isn't exfiltrating your code, because there's nothing in it that could.
+The price is that the model can't be swapped without building the file again. Reading one from beside the `.exe` would be more flexible, and it would no longer be one file.
+
+A 2B model is also a small model. It's handy for syntax, short functions and error messages, and you should check what it tells you.

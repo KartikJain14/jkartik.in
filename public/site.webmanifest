@@ -6,18 +6,18 @@
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#14120f",
-  "theme_color": "#14120f",
+  "background_color": "#e4e1d8",
+  "theme_color": "#e4e1d8",
   "icons": [
     {
       "src": "/favicon.ico",
-      "sizes": "48x48 32x32 16x16",
+      "sizes": "64x64 32x32 16x16",
       "type": "image/x-icon"
     },
     {
       "src": "/kartik.png",
-      "sizes": "488x488",
-      "type": "image/jpeg",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

@@ -1,132 +1,35 @@
-% Kartik Jain — general résumé (backend + security). Facts come from resume/CAREER.md only.
-% Build: npm run resume   ·   ATS check: node scripts/ats-check.mjs public/Kartik_Resume.pdf --role general
-\documentclass[10pt, a4paper]{article}
-
-% ---------- page ----------
-\usepackage[top=0.95cm, bottom=0.8cm, left=1.35cm, right=1.35cm]{geometry}
-\usepackage{fontspec}
-% XCharter: a readable serif with real Unicode maps (ATS-safe text extraction).
-% Common ligatures are off so parsers never see "ﬁ"/"ﬂ" glyphs.
-\setmainfont{XCharter}[
-  Extension=.otf, UprightFont=*-Roman, BoldFont=*-Bold,
-  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic, Ligatures={TeX,NoCommon}]
-\usepackage[dvipsnames]{xcolor}
-\definecolor{ink}{HTML}{1A1A1A}
-\definecolor{rule}{HTML}{8A8A8A}
-\definecolor{linkc}{HTML}{1F4E9A}
-\color{ink}
-\usepackage{titlesec}
-\usepackage{enumitem}
-\usepackage[hidelinks, pdfusetitle]{hyperref}
-\hypersetup{
-  pdftitle={Kartik Jain - Resume - Software Engineer (Backend and Security)},
-  pdfauthor={Kartik Jain},
-  pdfsubject={Resume},
-  pdfkeywords={Kartik Jain, Software Engineer, Backend Engineer, Security Engineer, Node.js, TypeScript, Python, PostgreSQL, Docker, Penetration Testing, Mumbai},
-}
-
-\pagestyle{empty}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{0pt}
-\raggedright
-\linespread{1.0}
-
-% ---------- sections & lists ----------
-\titleformat{\section}{\bfseries\large\scshape}{}{0pt}{}[\vspace{-6pt}{\color{rule}\rule{\linewidth}{0.5pt}}]
-\titlespacing*{\section}{0pt}{6pt}{3pt}
-\setlist[itemize]{label={\small\textbullet}, leftmargin=11pt, labelsep=5pt, topsep=1pt, itemsep=0.3pt, parsep=0pt, partopsep=0pt}
-
-% \role{Organisation}{Title}{Dates}            -> one line, dates right-aligned
-% \proj{Name}{what it is}{stack}{links}        -> one line, links right-aligned
-\newcommand{\role}[3]{\par\vspace{2.5pt}\textbf{#1} \textbar{} \textit{#2}\hfill #3\par}
-\newcommand{\proj}[4]{\par\vspace{2.5pt}\textbf{#1} \textbar{} #2 \textbar{} \textit{\small #3}\hfill{\small #4}\par}
-\newcommand{\lnk}[2]{\href{#1}{\color{linkc}#2}}
-\newcommand{\sep}{\enspace\textbar\enspace}
-
+% The general résumé: full-stack, backend and mobile. Build and check: npm run resume
+\input{layout}
+\input{facts}
 \begin{document}
+\resumeheader{Full-Stack Engineering\sep Backend, Web and Mobile}{Resume - Full-Stack Engineering}
 
-% ---------- header ----------
-\begin{center}
-  {\fontsize{22pt}{24pt}\selectfont\bfseries Kartik Jain}\par\vspace{3pt}
-  {\normalsize Software Engineer \textbar{} Backend \& Security}\par\vspace{3pt}
-  {\small Mumbai, India\sep
-  \lnk{mailto:career@jkartik.in}{career@jkartik.in}\sep
-  \lnk{https://jkartik.in/}{jkartik.in}\sep
-  \lnk{https://linkedin.com/in/kartikjain1410}{linkedin.com/in/kartikjain1410}\sep
-  \lnk{https://github.com/KartikJain14}{github.com/KartikJain14}}
-\end{center}
+\heading{Summary}
+Third-year B.Tech IT student who ships software from database to app store and finds security flaws: a learning platform on Google Play, an encrypted file sharing service, and a \$1,500 bug bounty from Meta.
 
-\section{Summary}
-Software engineer who builds and secures production systems: shipped a white-label learning platform as two Google
-Play apps, maintains a college system for \textasciitilde{}4,000 students, and earned a \$1,500 bug bounty from Meta.
+\heading{Education}
+\education{Data Structures and Algorithms, Operating Systems, Computer Networks, Database Systems}
 
-\section{Education \& Leadership}
-\role{B.Tech, Information Technology}{SVKM's NMIMS MPSTME, Mumbai \textbar{} \textup{\textbf{CGPA: 8.34/10.0}}}{Expected Apr 2028}
-\begin{itemize}
-  \item \textbf{Chairperson}, ACM MPSTME (\textasciitilde{}250 members); ex-Technical Head: Taqneeq, Mumbai MUN, Social Conclave, Sattva.
-  \item Built ACM's Coolify + Mailcow servers: @mpstmeacm.com mail for all members and 7+ committees.
-\end{itemize}
+\heading{Experience}
+\role{tw}{tw-short}
+\role{vr}{vr-build,vr-app,vr-webhooks,vr-ops}
+\role{ru}{ru-findings,ru-bbot}
 
-\section{Experience}
-\role{VisionRise Technosoft Pvt. Ltd.}{Software Engineer Intern}{Apr 2026 -- Oct 2026}
-\begin{itemize}
-  \item Built a white-label learning platform end to end: a Node.js/Express/TypeScript REST API (276 routes, 20 modules,
-  PostgreSQL + Drizzle ORM) and a React Native/Expo app shipped as two Google Play apps (\lnk{https://play.google.com/store/apps/details?id=tech.riseinstitute.app}{Rise Academy},
-  \lnk{https://play.google.com/store/apps/details?id=app.eguru.lms}{eGuru}).
-  \item Secured paid video with AES-128-encrypted HLS (FFmpeg), per-session playback tokens and signed Google Cloud
-  Storage URLs; built JWT authentication with refresh tokens, Google Sign-In, role-based access control and audit logs.
-  \item Provisioned and hardened the production Linux server (Ubuntu 24.04 LTS: key-only SSH, firewall, auto security
-  updates); deployed Docker apps and PostgreSQL via Coolify CI/CD with automated backups to GCS.
-  \item Integrated Zoom live classes (signature-verified webhooks, attendance, recordings) and Gemini quiz generation; administered the GitHub org (15 repos) and Google Workspace (35+ accounts).
-\end{itemize}
+\heading{Projects}
+\project{gs}{gs-both,gs-sync}
+\project{fl}{fl-main,fl-draw}
+\project{lm}{lm-short}
 
-\role{R.U.D.R.A Cybersecurity Pvt. Ltd.}{Security Engineer Intern}{May 2025 -- Jul 2025}
-\begin{itemize}
-  \item Found 2 high-severity vulnerabilities (Local File Inclusion, broken access control) in a banking client's web
-  portal through manual code review, then wrote custom Nuclei templates to detect them automatically.
-  \item Automated external attack-surface monitoring with BBOT, saving \textasciitilde{}\$20,000/year of manual reconnaissance.
-  \item Developed a custom Semgrep (SAST) module with Neo4j graph visualization for large-scale code analysis; ran
-  purple-team exercises on the Sliver C2 framework.
-\end{itemize}
+\heading[jkartik.in/research]{Security Research and Incident Response}
+\bullets{sr-meta,sr-police,sr-ir}
 
-\role{Freelance}{Backend \& Security Engineer}{May 2025 -- Oct 2026}
-\begin{itemize}
-  \item Led ransomware incident response for a 16,000+ user platform: restored it from backups and hardened its servers.
-  \item Delivered a live player-auction and scoring platform (Next.js, Supabase Postgres + Realtime) used at ELEV8, a
-  \textasciitilde{}200-player, 8-team pickleball tournament, with an offline write queue for unreliable venue Wi-Fi.
-\end{itemize}
+\heading{Leadership}
+\bullets{ld-chair,ld-campus}
 
-\section{Projects}
-\proj{GhostShare}{end-to-end-encrypted file sharing}{TypeScript, Next.js, Fastify, PostgreSQL, Redis, Docker}{\lnk{https://share.jkartik.in}{Live}}
-\begin{itemize}
-  \item Zero-knowledge design: keys are derived in-browser (Argon2id) and data is sealed with AES-256-GCM, so the server
-  stores only ciphertext; encrypted 5 MiB chunks upload in parallel to Cloudflare R2 and resume after failures.
-\end{itemize}
-\proj{Railway Concession System}{MPSTME's official portal}{Next.js, PostgreSQL, Drizzle}{\lnk{https://concession.mpst.me}{Live}}
-\begin{itemize}
-  \item Took over and maintain the system \textasciitilde{}4,000 students use: migrated it to PostgreSQL, enforced an
-  IST-aware booking window server-side, and automated daily collection reports for the college office.
-\end{itemize}
-\proj{Event \& Payment Backends}{NMIMS student events}{Python, FastAPI, Flask, PostgreSQL}{\lnk{https://github.com/munsoc-mpstme/mundra}{Delego API}\,\textbar\,\lnk{https://github.com/MPSTME-ACM/pfe-regi}{Payments}}
-\begin{itemize}
-  \item Lead backend author of Mumbai MUN's Delego app (600+ delegates, 2024--25) and Taqneeq's credits engine (OTP
-  auth, referrals, cached leaderboard); co-led paid registration with HMAC-verified Cashfree payment webhooks.
-\end{itemize}
-\par\vspace{2.5pt}\textbf{bad-db} \textbar{} storage engine from scratch: custom file format, B-Tree index, compaction, own query language \textbar{} \textit{\small Java}\hfill{\small\lnk{https://github.com/KartikJain14/bad-db}{Source}}\par
-
-\section{Security Research \& Awards}
-\begin{itemize}
-  \item Awarded a \textbf{\$1,500 bug bounty by Meta} for a privilege-escalation vulnerability in WhatsApp.
-  \item Reported access-control and information-disclosure flaws in Microsoft Intune and Exchange Admin to MSRC;
-  responsibly disclosed a stored XSS on the Mumbai Police website through CERT-In.
-  \item \textbf{Won 3 hackathons:} MAL 4 (Paytm, team of 3), chat.win AI Jailbreakathon (global), CodeForge 2026 (team).
-\end{itemize}
-
-\section{Skills}
-\textbf{Core:} Python, TypeScript, JavaScript, Java, Go, System Design (HLD/LLD, ADRs), Data Structures \& Algorithms\par
-\textbf{Backend \& Mobile:} Node.js, Express, FastAPI, Flask, Next.js, React, React Native (Expo), REST APIs, JWT/OAuth 2.0\par
-\textbf{Data \& Cloud:} SQL, PostgreSQL, Redis, MongoDB, Drizzle ORM, Firebase, Google Cloud Storage, Cloudflare R2\par
-\textbf{DevOps:} Docker, Linux, Bash, Git, GitHub Actions, CI/CD, Unit Testing, Coolify, Nginx, Backups \& Disaster Recovery\par
-\textbf{Security:} Web Application Security, Penetration Testing, VAPT, OWASP Top 10, Burp Suite, Nmap, SAST/DAST (Semgrep, Nuclei), SCA, Secure Code Review, Incident Response, Responsible Disclosure, SPF/DKIM/DMARC
-
+\heading{Skills}
+\skills{Languages}{TypeScript, JavaScript, Python, SQL, Java, Go}
+\skills{Frontend and Mobile}{React, Next.js, Tailwind CSS, React Native, Expo}
+\skills{Backend and Data}{Node.js, Express, Fastify, FastAPI, REST APIs, WebSockets, PostgreSQL, Redis}
+\skills{Infrastructure}{Docker, Linux, Nginx, Git, GitHub Actions (CI/CD), Coolify, Google Cloud Storage}
+\skills{Security}{Secure code review, web application penetration testing, OWASP Top 10, Burp Suite, Semgrep}
 \end{document}

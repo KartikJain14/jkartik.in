@@ -1,207 +1,497 @@
 ---
 import Base from '../layouts/Base.astro';
-import PostCard from '../components/PostCard.astro';
-import { getCollection } from 'astro:content';
+import Head from '../components/Head.astro';
+import Button from '../components/Button.astro';
+import Copy from '../components/Copy.astro';
+import Icon from '../components/Icon.astro';
+import Cover from '../components/Cover.astro';
+import Plate from '../components/Plate.astro';
+import Contact from '../components/Contact.astro';
+import { also, collage, defensive, evidence, experience, intro, kicker, profile, projectPhones as phones, projectPhotos } from '../data/home';
 import { disclosures } from '../data/disclosures';
+import { EMAIL, socials } from '../data/site';
+import { formatDate, getPosts, getProjects, readingMinutes, sizesFor, srcsetFor } from '../lib/content';
 import { SITE, PERSON_ID, WEBSITE_ID, personFull } from '../lib/seo';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
-const latest = posts.slice(0, 4);
-
-const projects = (await getCollection('projects')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-
-// The homepage IS the profile page: the full Person entity (src/lib/seo.ts) + ProfilePage.
-// Base.astro adds the WebSite node. Facts live in seo.ts — edit them there, not here.
+const [newest, ...posts] = (await getPosts()).slice(0, 4);
+const projects = (await getProjects()).slice(0, 6);
 const title = 'Kartik Jain — Security Engineer & Backend Developer';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     personFull,
     {
-      '@type': 'ProfilePage',
-      '@id': `${SITE}/#profilepage`,
-      url: `${SITE}/`,
-      name: title,
-      inLanguage: 'en',
-      isPartOf: { '@id': WEBSITE_ID },
-      about: { '@id': PERSON_ID },
-      mainEntity: { '@id': PERSON_ID },
+      '@type': 'ProfilePage', '@id': `${SITE}/#profilepage`, url: `${SITE}/`, name: title, inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE_ID }, about: { '@id': PERSON_ID }, mainEntity: { '@id': PERSON_ID },
       primaryImageOfPage: { '@id': `${SITE}/#portrait` },
       significantLink: [`${SITE}/hire/`, `${SITE}/research/`, `${SITE}/projects/`, `${SITE}/resume/`],
     },
   ],
 };
+const sides = [['build', evidence.build], ['break', evidence.break]] as const;
 ---
-<Base
-  title={title}
-  description="Kartik Jain, security engineer and backend developer in Mumbai. Available for freelance projects. $1,500 Meta bug bounty; reported to MSRC and CERT-In."
-  ogType="profile"
->
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<Base title={title} ogType="profile" description="Security engineer and backend developer in Mumbai. $1,500 bug bounty from Meta, a system ~4,000 students use. Open to internships and freelance work.">
+  <Fragment slot="first"><link rel="preload" as="image" href="/_d/portrait.webp" fetchpriority="high" /><link rel="preload" as="image" href="/_d/portrait-tone.webp" fetchpriority="high" /></Fragment>
+  <Fragment slot="head">
+    <link rel="preload" href="/fonts/redaction-50-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
 
-  <header class="hero wrap">
-    <div>
-      <p class="kicker hero-in"><span id="kicker">MUMBAI · FREELANCE &amp; INTERNSHIPS</span></p>
-      <h1 class="hero-in" style="--d:.08s">Kartik Jain</h1>
-      <p class="tagline hero-in" style="--d:.16s">Security engineer &amp; <em>backend developer</em>. I build production systems — and <em>break</em> the rest.</p>
-      <ul class="quick hero-in" style="--d:.24s">
-        <li><a class="primary" href="/hire/">Hire me</a></li>
-        <li><a href="/resume/">Résumé</a></li>
-        <li><a href="/blog/">Blogs</a></li>
-        <li><a href="/projects/">Projects</a></li>
-        <li><a href="mailto:contact@jkartik.in">Email</a></li>
-        <li><a href="https://www.linkedin.com/in/kartikjain1410/">LinkedIn</a></li>
-        <li><a href="https://github.com/KartikJain14">GitHub</a></li>
-        <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle light and dark theme" title="Toggle theme"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></li>
-      </ul>
-    </div>
-  </header>
-
-  <main class="home wrap">
-
-    <section id="about">
-      <h2 class="label reveal">About</h2>
-      <p class="hero-in" style="--d:.28s; max-width:40em">
-        I'm Kartik Jain, a security engineer and backend developer in Mumbai. I find vulnerabilities
-        in web applications, and I build the backends they run on: auth, payments, media, and the
-        servers underneath.
-      </p>
-      <div class="xp">
-        <ul>
-          <li class="hero-in" style="--d:.31s"><strong>Security research:</strong> awarded a $1,500 bug bounty by Meta (WhatsApp); reported vulnerabilities to Microsoft (MSRC) and the Mumbai Police (via CERT-In). <a href="/research/">All findings</a></li>
-          <li class="hero-in" style="--d:.34s"><strong>Most recently:</strong> Software Engineer Intern at VisionRise Technosoft (Apr–Oct 2026). Built a <a href="/projects/white-label-lms/">white-label learning platform</a> that ships as two Google Play apps, Rise Academy and eGuru, and ran its production server.</li>
-          <li class="hero-in" style="--d:.37s"><strong>Before that:</strong> Security Engineer Intern at R.U.D.R.A Cybersecurity (May–Jul 2025): VAPT, SAST and attack-surface automation.</li>
-          <li class="hero-in" style="--d:.4s"><strong>Now:</strong> Chairperson of ACM MPSTME, B.Tech IT at NMIMS MPSTME (2024–2028), and maintainer of the college's <a href="/projects/railway-concession/">Railway Concession</a> system for ~4,000 students.</li>
-        </ul>
-      </div>
-      <p class="hero-in" style="--d:.43s; max-width:40em; margin-top:1rem">
-        Available for <strong>freelance projects</strong>, including business websites, online stores, web app security testing, and backend and API development.{' '}<a href="/hire/" style="color:var(--accent)">See my client websites and how to hire me</a>, or write to <a href="mailto:contact@jkartik.in" style="color:var(--accent)">contact@jkartik.in</a>.
-      </p>
-    </section>
-
-    <section id="research">
-      <h2 class="label reveal">Security research</h2>
-      {disclosures.slice(0, 5).map((d, i) => (
-        <div class="row reveal" style={`--d:${(0.05 + i * 0.05).toFixed(2)}s`}>
-          <span class="org">{d.org}</span>
-          <span class="finding">{d.summary}</span>
+  <div class="page">
+    <header class="over"><Head note={kicker} /></header>
+    <main id="main" tabindex="-1">
+    <div class="hero">
+      <img class="hero-photo" src="/_d/portrait.webp" data-tone="/_d/portrait-tone.webp" width="640" height="741" alt="Kartik Jain, smiling, in glasses and a dark jacket" fetchpriority="high" />
+      <img class="hero-photo" src="/_d/portrait-break.webp" data-tone="/_d/portrait-break-tone.webp" width="960" height="1111" alt="Kartik Jain, smiling, in glasses and a gold kurta" loading="lazy" hidden />
+      <canvas aria-hidden="true"></canvas>
+      <div class="wrap hero-in">
+        <h1>Kartik Jain</h1>
+        <div class="hero-copy">
+          <p class="hero-line">Security engineer &amp; backend developer. I <button type="button" data-side="build" aria-pressed="true">build</button> production systems and <button type="button" data-side="break" aria-pressed="false">break</button> the rest.</p>
+          <div class="ev">
+            {sides.map(([side, rows]) => (
+              <ul data-list={side} aria-label={side === 'build' ? 'Things I built' : 'Things I broke, and reported'}>
+                {rows.map((r) => <li><a href={r.href}><b>{r.name}</b><span>{r.note}</span></a></li>)}
+              </ul>
+            ))}
+          </div>
+          <div class="hero-links">
+            <Button href="/hire/">Hire me</Button>
+            <Button href="/resume/" quiet>Résumé</Button>
+            <span class="hero-social">
+              <a class="icon-btn" href={`mailto:${EMAIL}`} aria-label="Email" title="Email"><Icon name="mail" /></a>
+              {socials.slice(0, 2).map((s) => <a class="icon-btn" href={s.href} aria-label={s.label} title={s.label}><Icon name={s.icon} /></a>)}
+            </span>
+          </div>
         </div>
-      ))}
-      <p class="aside reveal" style="--d:.3s">On the defensive side: hardened the infrastructure of a web platform with <strong>16,000+ users</strong>, and led the incident response when it was hit by ransomware, restoring service through rapid backup and recovery.</p>
-      <div class="see-more-wrap reveal" style="--d:.35s">
-        <a class="see-more" href="/research/">See more <span class="arr">&rarr;</span></a>
       </div>
-    </section>
+    </div>
 
-    <section id="projects">
-      <div class="section-head">
-        <h2 class="label reveal">Projects</h2>
-        <a class="all-link reveal" style="--d:.05s" href="/projects/">All projects &rarr;</a>
-      </div>
-      {projects.slice(0, 6).map((p, i) => (
-        <a class="row row-lg reveal" style={`--d:${(0.05 + i * 0.05).toFixed(2)}s`} href={`/projects/${p.id}/`}>
-          <span class="name">{p.data.title}<span class="arrow">&nearr;</span></span>
-          <span class="desc">
-            {p.data.description}
-            {p.data.stack.length > 0 && <span class="stack">{p.data.stack.join(' · ')}</span>}
-          </span>
-        </a>
-      ))}
-      <div class="play-strip reveal" style="--d:.35s">
-        <p class="play-strip-text"><span class="play-strip-label">Got a terminal?</span> Play <a href="/projects/flap/">flap</a>, a tiny arcade game that runs entirely over SSH.</p>
-        <button type="button" class="play-strip-cmd" data-copy="ssh jkartik.in" title="Copy the command, then paste it into a terminal"><code>ssh jkartik.in</code><span class="play-strip-hint">copy</span></button>
-      </div>
-      <div class="see-more-wrap reveal">
-        <a class="see-more" href="/projects/">See all projects <span class="arr">&rarr;</span></a>
-      </div>
-      <script is:inline>
-        document.querySelectorAll('.play-strip-cmd').forEach(function (btn) {
-          var hint = btn.querySelector('.play-strip-hint');
-          btn.addEventListener('click', function () {
-            if (!navigator.clipboard) return;
-            navigator.clipboard.writeText(btn.dataset.copy).then(function () {
-              hint.textContent = 'copied';
-              btn.classList.add('copied');
-              setTimeout(function () { hint.textContent = 'copy'; btn.classList.remove('copied'); }, 1400);
-            });
-          });
-        });
-      </script>
-    </section>
+    <div class="wrap">
+      <section class="section about" id="about">
+        <div class="about-top">
+          <h2 class="t-1">About</h2>
+          <div class="switch" role="group" aria-label="Show my profile as">
+            <button type="button" data-view="facts" aria-pressed="true">Profile</button>
+            <button type="button" data-view="photos" aria-pressed="false">Collage</button>
+          </div>
+        </div>
+        <p class="about-intro">{intro}</p>
+        <div class="about-view">
+          <dl class="facts rich">
+            {profile.map((f) => <div><dt>{f.term}</dt><dd set:html={f.html} /></div>)}
+          </dl>
+          <div class="table" hidden>
+            {collage.map((c) => {
+              const Tag = c.href ? 'a' : 'div';
+              return (
+                <Tag class="snap" href={c.href || undefined} style={`--x:${c.x}%;--yy:${c.y}%;--w:${c.w}%;--r:${c.r}deg`}>
+                  <img src={c.src} alt="" loading="lazy" decoding="async" draggable="false" data-lit />
+                  <span>{c.caption}</span>
+                </Tag>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-    <section id="writing">
-      <div class="section-head">
-        <h2 class="label reveal">Writing</h2>
-        <a class="all-link reveal" style="--d:.05s" href="/blog/">All posts &rarr;</a>
-      </div>
-      <div class="cards">
-        {latest.map((post, i) => <PostCard post={post} style={`--d:${(0.05 + i * 0.05).toFixed(2)}s`} />)}
-      </div>
-    </section>
+      <section class="section" id="research">
+        <div class="split-head">
+          <h2 class="t-1">Security research</h2>
+          <a class="link more" href="/research/">All findings</a>
+        </div>
+        <div class="finds">
+          {disclosures.slice(0, 5).map((d) => (
+            <details name="finding">
+              <summary><h3>{d.org}</h3><span class="find-sum">{d.summary}</span><span class="tag">{d.type}</span><Icon name="plus" class="find-ic" /></summary>
+              <div class="find-body"><p>{d.detail}</p></div>
+            </details>
+          ))}
+        </div>
+        <p class="lead finds-note" set:html={defensive} />
+      </section>
 
-    <section id="experience">
-      <h2 class="label reveal">Experience</h2>
-
-      <div class="xp-head reveal" style="--d:.05s">
-        <h3>VisionRise Technosoft</h3>
-        <span class="role">Software Engineer Intern · Apr 2026 – Oct 2026</span>
-      </div>
-      <div class="xp">
-        <ul>
-          <li class="reveal" style="--d:.08s">Built a <a href="/projects/white-label-lms/">white-label learning platform</a> end to end: a TypeScript/Express API with <strong>276 routes</strong> across 20 modules on PostgreSQL, and one React Native/Expo app shipped to Google Play as <strong>Rise Academy</strong> and <strong>eGuru</strong>.</li>
-          <li class="reveal" style="--d:.11s">Protected paid video with <strong>AES-128-encrypted HLS</strong>, per-session playback tokens checked on every segment, and short-lived signed Cloud Storage URLs.</li>
-          <li class="reveal" style="--d:.14s">Ran the production server: Ubuntu 24.04 LTS, <strong>Coolify</strong> CI/CD, PostgreSQL and automated backups to Google Cloud Storage.</li>
-          <li class="reveal" style="--d:.17s">Administered the company's GitHub organization (15 repositories) and its Google Workspace directory of <strong>35+ accounts</strong>.</li>
+      <section class="section" id="projects">
+        <div class="split-head">
+          <h2 class="t-1">Projects</h2>
+          <a class="link more" href="/projects/">All projects</a>
+        </div>
+        <ul class="bento">
+          {projects.map((p, i) => {
+            const photo = p.data.photo ?? projectPhotos[p.id];
+            return (
+              <li class={`b${i + 1}`}>
+                <a href={`/projects/${p.id}/`}>
+                  {phones[p.id] ? <span class="phones" data-lit data-travel={`/projects/${p.id}/`}>{phones[p.id].map((src) => <img src={src} srcset={srcsetFor(src)} sizes={sizesFor('(max-width: 700px) 45vw, 240px')} alt="" width="780" height="1688" loading="lazy" decoding="async" />)}</span>
+                    : photo ? <Plate src={photo} ratio="auto" sizes="(max-width: 760px) 92vw, (max-width: 1800px) 49vw, 881px" position="top" travel={`/projects/${p.id}/`} />
+                    : <Cover entry={p} ratio="auto" sizes="(max-width: 760px) 92vw, (max-width: 1800px) 49vw, 881px" />}
+                  <h3>{p.data.title}</h3>
+                  <p>{p.data.description}</p>
+                  <span class="stack">{p.data.stack.join(', ')}</span>
+                </a>
+              </li>
+            );
+          })}
         </ul>
-      </div>
+        <div class="ssh">
+          <p><strong>Got a terminal?</strong> Play <a class="link" href="/projects/flap/">flap</a>, a tiny arcade game that runs entirely over SSH.</p>
+          <div class="ssh-cmd mono"><span aria-hidden="true">$</span> <code>ssh jkartik.in</code><i data-loop aria-hidden="true"></i><Copy value="ssh jkartik.in" label="Copy the command" /></div>
+        </div>
+      </section>
 
-      <div class="xp-head reveal" style="--d:.05s">
-        <h3>R.U.D.R.A Cybersecurity</h3>
-        <span class="role">Security Engineer Intern · May 2025 – Jul 2025</span>
-      </div>
-      <div class="xp">
-        <ul>
-          <li class="reveal" style="--d:.08s">Automated external attack-surface monitoring with <strong>BBOT</strong>, cutting manual recon and saving ~$20,000 a year.</li>
-          <li class="reveal" style="--d:.11s">Built a custom <strong>Semgrep</strong> (SAST) module on my own, with findings visualized as a Neo4j graph.</li>
-          <li class="reveal" style="--d:.14s">Found two high-severity vulnerabilities (<strong>LFI, broken access control</strong>) in a banking client's portal through manual code review, then automated their detection with custom Nuclei templates.</li>
-          <li class="reveal" style="--d:.17s">Deployed and operated the <strong>Sliver C2</strong> framework for purple-team exercises.</li>
-        </ul>
-      </div>
+      <section class="section" id="writing">
+        <div class="split-head">
+          <h2 class="t-1">Writing</h2>
+          <a class="link more" href="/blog/">All posts</a>
+        </div>
+        <div class="posts">
+          <a class="post-lead" href={`/blog/${newest.id}/`}>
+            <Cover entry={newest} ratio="1200/630" sizes="(max-width: 760px) 92vw, (max-width: 1800px) 49vw, 881px" />
+            <h3 class="t-2">{newest.data.title}</h3>
+            <p class="lead">{newest.data.description}</p>
+            <p class="post-meta num"><time datetime={newest.data.date.toISOString()}>{formatDate(newest.data.date)}</time><span>{readingMinutes(newest.body)} min read</span><span>{newest.data.tag}</span></p>
+          </a>
+          <ul class="post-list">
+            {posts.map((p) => (
+              <li>
+                <a href={`/blog/${p.id}/`}>
+                  <Cover entry={p} ratio="1200/630" sizes="(max-width: 760px) 92vw, (max-width: 1800px) 27vw, 470px" />
+                  <h3 class="t-3">{p.data.title}</h3>
+                  <p class="soft">{p.data.description}</p>
+                  <p class="post-meta num"><time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time><span>{readingMinutes(p.body)} min read</span><span>{p.data.tag}</span></p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      <div class="xp-head reveal" style="--d:.05s">
-        <h3>Freelance</h3>
-        <span class="role">Backend &amp; Security Engineer · May 2025 – Oct 2026</span>
-      </div>
-      <div class="xp">
-        <ul>
-          <li class="reveal" style="--d:.08s">May–Jun 2025: hardened the infrastructure of a web platform with <strong>16,000+ users</strong>, and led the incident response when it was hit by ransomware, restoring service through rapid backup and recovery.</li>
-          <li class="reveal" style="--d:.11s">Aug–Oct 2026: built <a href="/projects/sports-live/">sports-live</a>, the live auction and scoring platform for <strong>ELEV8</strong>, a pickleball tournament where about 200 players were auctioned into 8 teams.</li>
-        </ul>
-      </div>
-
-      <div class="xp-head reveal" style="--d:.05s">
-        <h3><a href="https://mpstmeacm.com">ACM MPSTME</a></h3>
-        <span class="role">Chairperson · since Jun 2026</span>
-      </div>
-      <div class="xp">
-        <ul>
-          <li class="reveal" style="--d:.08s">Chair a chapter of <strong>~250 members</strong>, 50 of them core. Grew Programming For Everyone to a record <strong>~500 learners</strong>, run for the first time as a 5-day program open to other colleges.</li>
-          <li class="reveal" style="--d:.11s">As Webmaster (2025–26), built the chapter's <a href="/projects/acm-infrastructure/">self-hosted infrastructure</a>: Coolify, a Mailcow server now shared by <strong>7–9 college committees</strong>, and an @mpstmeacm.com inbox for every member. Started <a href="/projects/ftl/">Fool The LLM</a>, a prompt-injection contest.</li>
-          <li class="reveal" style="--d:.14s">Head of Technical Department in 2025–26 at <a href="https://taqneeqfest.com">Taqneeq</a>, the <a href="https://munsocietympstme.com">MUN Society</a>, Social Conclave and Sattva. Built the <a href="/projects/delego-mun/">Delego backend</a> for Mumbai MUN's 2024–25 editions (<strong>600+ delegates</strong>) and <a href="/projects/discord-bots/">Discord onboarding</a> that registered <strong>1,100+ hackathon participants</strong>.</li>
-        </ul>
-      </div>
-      <p class="campus reveal" style="--d:.18s">Also: <strong>First prize</strong> at <a href="/blog/mal4-hackathon-where-code-was-optional/">MAL 4</a>, an architecture-judged hackathon at Paytm Mumbai (team of 3) · <strong>1st</strong> on the global leaderboard of chat.win's AI Jailbreakathon (LLM attack &amp; defense) · <strong>1st</strong> at Taqneeq CodeForge 2026 (team win) · Rank&nbsp;1 in Smart India Hackathon's internal round · finalist, top 15 of 230 teams, at the GDG AI Hackathon · open-source contributor.</p>
-    </section>
-
-    <section id="contact" class="contact-block">
-      <h2 class="reveal">Have something to <em>build</em> — or <em>break</em>?</h2>
-      <p class="reveal" style="--d:.08s">Available for freelance security assessments, penetration testing, and backend and API development.</p>
-      <a class="cta-btn reveal" style="--d:.16s" href="mailto:contact@jkartik.in">contact@jkartik.in</a>
-    </section>
-
-  </main>
+      <section class="section" id="experience">
+        <h2 class="t-1">Experience</h2>
+        <ol class="roles rich">
+          {experience.map((r) => (
+            <li data-seen>
+              <details>
+                <summary>
+                  <span class="role-dates num">{r.dates}</span>
+                  <span class="role-main"><h3 class="t-2">{r.org}</h3><span class="role-name">{r.role}</span><span class="role-gist soft">{r.gist}</span></span>
+                  <Icon name="plus" class="find-ic" />
+                </summary>
+                <ul class="role-points">{r.points.map((p) => <li set:html={p} />)}{r.url && <li><a href={r.url}>{r.url.replace('https://', '')}</a></li>}</ul>
+              </details>
+            </li>
+          ))}
+        </ol>
+        <div class="also rich">
+          <h3 class="t-3">Also</h3>
+          <dl>{also.map((a) => <div><dt>{a.place}</dt><dd set:html={a.html} /></div>)}</dl>
+        </div>
+      </section>
+    </div>
+    </main>
+  </div>
+  <Contact card />
 </Base>
+
+<script>
+  import '../scripts/hero';
+  import '../scripts/collage';
+</script>
+
+<style>
+  /* ── hero ── */
+  .hero { container-type: inline-size; position: relative; min-height: min(100svh, 1060px); overflow: hidden; display: flex; flex-direction: column; padding-top: 72px; }
+  main { outline: 0; }
+  .over { position: absolute; z-index: 3; left: 0; right: 0; top: 0; }
+  .hero-in { position: relative; z-index: 2; }
+  .hero > canvas:not(:global(.morph)) { position: absolute; z-index: 1; max-width: none; image-rendering: pixelated; pointer-events: none; }
+  /* half and half: words on the left, the portrait printed on the whole right half */
+  .hero-photo { position: absolute; right: 0; top: 0; width: 50%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 6%; }
+  .hero-photo[hidden] { display: none; }
+  .over :global(.head-tools) { padding: 0 10px; background: var(--paper); }
+  /* the photo only ever shows through its print, so it waits for it */
+  :global(.js) .hero:not(.ready) .hero-photo { visibility: hidden; }
+  .hero:not(.ready) > canvas { display: none; }
+  .hero-in { flex: 1; display: flex; flex-direction: column; pointer-events: none; }
+  .hero-in :global(a), .hero-in button { pointer-events: auto; }
+  /* on one line the name would be exactly as wide as the page: 4.9em is its set width */
+  h1 { --fit: calc((min(100cqw, var(--max)) - var(--pad) * 2) / 4.9); font: 400 calc(var(--fit) * 0.64)/0.82 var(--name), var(--display); letter-spacing: 0; margin: 0.12em 0 0; width: min-content; overflow-wrap: normal; }
+  .hero-copy { margin-top: auto; padding: 24px 0 clamp(36px, 4.4vw, 64px); width: min(calc(50% - var(--pad) * 0.6), 660px); }
+  .hero-line { font: 400 clamp(1.45rem, 1rem + 1.45vw, 2.2rem)/1.22 var(--display); letter-spacing: -0.012em; }
+  .hero-line button { font: inherit; letter-spacing: inherit; color: var(--accent); background: linear-gradient(currentColor 0 0) 0 96% / 100% 2px no-repeat; padding: 0 0.04em; transition: background-size 0.3s var(--out), color 0.2s; }
+  .hero-line button[aria-pressed='true'] { background-size: 100% 100%; color: transparent; background-image: linear-gradient(var(--accent) 0 0); }
+  .hero-line button[aria-pressed='true'] { color: var(--on-accent); }
+  /* the hop (scripts/hero.ts): crouch, jump, land, and the line under the word cracks in two */
+  .hero-line button { position: relative; transform-origin: 50% 90%; }
+  .hero-line button.hop { background: linear-gradient(currentColor 0 0) 0 96% / 50% 2px no-repeat, linear-gradient(currentColor 0 0) 100% 96% / 50% 2px no-repeat; animation: hop 1.2s both; }
+  .hero-line button.hop::before, .hero-line button.hop::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 5px; height: 5px; background: currentColor; box-shadow: 9px -4px, -7px 2px; opacity: 0; animation: chip 0.7s 0.44s steps(9) forwards; }
+  .hero-line button.hop::after { --side: -1; }
+  @keyframes hop {
+    0% { transform: none; animation-timing-function: ease-out; }
+    9% { transform: scale(1.12, 0.74); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    24% { transform: translateY(-0.72em) rotate(-8deg) scale(0.95, 1.1); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+    37% { transform: scale(1.16, 0.7); background-size: 50% 2px; animation-timing-function: ease-out; }
+    39% { background-size: 38% 2px; }
+    49% { transform: translateY(-0.2em) rotate(5deg); background-size: 38% 2px; animation-timing-function: ease-in; }
+    59% { transform: scale(1.05, 0.92) rotate(0); }
+    68%, 80% { transform: none; background-size: 38% 2px; }
+    100% { background-size: 50% 2px; }
+  }
+  @keyframes chip { 0% { opacity: 1; translate: 0 0; } 45% { translate: calc(var(--side, 1) * 26px) -16px; } 99% { opacity: 1; } 100% { opacity: 0; translate: calc(var(--side, 1) * 48px) 22px; } }
+  /* the rows roll over one after another, like a departure board: the lines stay, the words change */
+  .ev { display: grid; margin: 26px 0 30px; }
+  .ev ul { grid-area: 1/1; transition: visibility 0s; }
+  .ev ul.off { visibility: hidden; transition-delay: 0.62s; pointer-events: none; }
+  .ev li { overflow: clip; }
+  .ev :is(b, span) { transition: translate 0.52s var(--in-out), opacity 0.3s 0.08s; }
+  .ev li:nth-child(1) span { transition-delay: 0.05s; }
+  .ev li:nth-child(2) b { transition-delay: 0.07s; }
+  .ev li:nth-child(2) span { transition-delay: 0.12s; }
+  .ev li:nth-child(3) b { transition-delay: 0.14s; }
+  .ev li:nth-child(3) span { transition-delay: 0.19s; }
+  .ev ul.off :is(b, span) { opacity: 0; }
+  .ev ul.off[data-list='build'] :is(b, span) { translate: 0 -130%; }
+  .ev ul.off[data-list='break'] :is(b, span) { translate: 0 130%; }
+  .ev a { display: grid; grid-template-columns: 12.5em 1fr; gap: 16px; padding: 9px 0 10px; border-top: 1px solid var(--rule); text-decoration: none; transition: color 0.15s; }
+  .ev li:last-child a { border-bottom: 1px solid var(--rule); }
+  .ev b { font-weight: 600; }
+  .ev span { color: var(--ink-2); }
+  .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .hero-social { display: inline-flex; margin-left: 6px; }
+  /* no scripts, or paper: both lists one under the other, and the two words are only words */
+  :global(html:not(.js)) .ev { gap: 20px; }
+  :global(html:not(.js)) .ev ul { grid-area: auto; }
+  :global(html:not(.js)) .hero-line button { color: inherit; background: none; pointer-events: none; }
+  @media print {
+    .ev { gap: 20px; }
+    .ev ul { grid-area: auto; }
+    .ev ul.off { visibility: visible; }
+    .ev ul.off :is(b, span) { translate: none !important; opacity: 1 !important; }
+    .hero-line button[aria-pressed] { color: inherit; background: none; }
+    .switch, .hero canvas { display: none; }
+    .ssh { background: #fff !important; --ink: #14161c; --ink-2: #14161c; --accent: #14161c; --accent-d: #14161c; color: #14161c !important; border: 1px solid; }
+    .ssh, .ssh * { --ink: #14161c !important; --ink-2: #14161c !important; --accent: #14161c !important; }
+    .also { break-inside: avoid; }
+  }
+
+  /* ── heads ── */
+  .split-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; margin-bottom: clamp(32px, 4.4vw, 68px); }
+  .more { font-size: var(--t-lead); }
+
+  /* ── about ── */
+  .about { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); }
+  .about-top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: clamp(28px, 3.6vw, 56px); }
+  .switch { display: flex; gap: 22px; }
+  .switch button { position: relative; min-height: 44px; font-size: var(--t-lead); color: var(--ink-2); transition: color 0.2s; }
+  .switch button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 4px; background: var(--accent); scale: 0 1; transform-origin: 0 50%; transition: scale 0.35s var(--out); }
+  .switch button[aria-pressed='true'] { color: var(--ink); }
+  .switch button[aria-pressed='true']::after { scale: 1 1; }
+  :global(html:not(.js)) .switch { display: none; }
+  .about-intro { grid-column: 1 / 6; font: 400 var(--t-2)/1.2 var(--display); letter-spacing: -0.012em; align-self: start; text-wrap: pretty; }
+  .about-view { grid-column: 7 / -1; }
+  .about:has(.table:not([hidden])) .about-view { grid-column: 1 / -1; margin-top: 48px; }
+  .about:has(.table:not([hidden])) .about-intro { grid-column: 1 / 9; }
+  .facts > div { display: grid; grid-template-columns: 9em 1fr; gap: 24px; padding: 18px 0 20px; border-top: 1px solid var(--rule); }
+  .facts > div:last-child { border-bottom: 1px solid var(--rule); }
+  .facts dt { font-weight: 600; }
+  .facts dd { color: var(--ink-2); }
+  .facts dd :global(a), .facts dd :global(strong) { color: var(--ink); }
+  .table { position: relative; aspect-ratio: 16 / 9; touch-action: pan-y; }
+  .snap { position: absolute; left: var(--x); top: var(--yy); width: var(--w); rotate: var(--r); padding: 10px 10px 8px; background: #f4f4f0; color: #14161c; text-decoration: none; cursor: grab; user-select: none; touch-action: none; box-shadow: 0 1px 0 rgb(20 22 28 / 0.18), 0 14px 30px -18px rgb(10 12 20 / 0.55); transition: scale 0.25s var(--out), rotate 0.4s var(--out), box-shadow 0.25s; animation: deal 0.6s var(--out) backwards; }
+  .snap:nth-child(2) { animation-delay: 0.05s; } .snap:nth-child(3) { animation-delay: 0.1s; } .snap:nth-child(4) { animation-delay: 0.15s; } .snap:nth-child(5) { animation-delay: 0.2s; } .snap:nth-child(6) { animation-delay: 0.25s; }
+  @keyframes deal { from { opacity: 0; transform: translateY(40px) rotate(6deg); } }
+  .snap:global(.held) { cursor: grabbing; scale: 1.04; rotate: 0deg; box-shadow: 0 1px 0 rgb(20 22 28 / 0.18), 0 30px 50px -20px rgb(10 12 20 / 0.6); }
+  .snap img { width: 100%; pointer-events: none; }
+  .snap span { display: block; padding-top: 8px; line-height: 1.25; }
+
+  /* ── research ── */
+  .finds { border-top: 1px solid var(--rule); }
+  .finds details { border-bottom: 1px solid var(--rule); }
+  .finds summary { display: grid; grid-template-columns: 4fr 5fr 3fr 24px; gap: var(--gap); align-items: baseline; padding: 20px 0 22px; cursor: pointer; list-style: none; transition: color 0.15s; }
+  summary::-webkit-details-marker { display: none; }
+  .finds h3 { font-size: var(--t-3); line-height: 1.05; }
+  .find-sum { color: var(--ink-2); }
+  .finds .tag { justify-self: start; }
+  :global(.find-ic) { align-self: center; justify-self: end; transition: transform 0.3s var(--out); }
+  details[open] > summary :global(.find-ic) { transform: rotate(45deg); }
+  .find-body { padding: 0 0 26px calc((100% - 24px - var(--gap) * 3) * 4 / 12 + var(--gap)); }
+  .find-body p { max-width: 42em; }
+  .finds-note { margin-top: 36px; }
+  .finds-note :global(strong) { color: var(--ink); }
+  @media (hover: hover) { summary:hover h3 { color: var(--accent); } }
+  /* details open and close by height where the browser can do it */
+  @supports (interpolate-size: allow-keywords) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; transition: height 0.38s var(--out), content-visibility 0.38s allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+
+  /* ── projects ── */
+  .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(40px, 4.6vw, 76px) var(--gap); }
+  .bento li { transition: opacity 0.3s; }
+  .bento a { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
+  .bento :global(.plate) { aspect-ratio: 16 / 10; margin-bottom: 18px; }
+  .bento h3 { font-size: var(--t-2); margin-bottom: 8px; transition: color 0.15s; }
+  .bento p { max-width: 36em; }
+  .stack { margin-top: 8px; color: var(--ink-2); font-size: 1rem; }
+  /* rows of unequal tiles whose pictures share one height: 7+5, 5+7, 7+5.
+     The wide ones are exactly 16:10, so a screenshot is never cut; the narrow ones hold phones. */
+  .bento { container-type: inline-size; }
+  .bento li { --tile: calc(((100cqw - var(--gap) * 11) / 12 * 7 + var(--gap) * 6) / 1.6); }
+  .b1, .b4, .b5 { grid-column: span 7; }
+  .b2, .b3, .b6 { grid-column: span 5; }
+  .bento :global(.plate), .phones { aspect-ratio: auto; height: var(--tile); }
+  .phones { position: relative; display: block; overflow: hidden; margin-bottom: 18px; background: var(--paper-down); }
+  .phones::before { content: ''; position: absolute; inset: 0; background: var(--accent); mask: url('/_d/edge-in.png') 0 100% / 64px 320px repeat-x; }
+  .phones { display: flex; justify-content: center; gap: 5%; padding: 0 6%; }
+  .phones img { position: relative; align-self: flex-start; flex: 0 1 min(56%, 300px); min-width: 0; margin-top: 7%; border: 7px solid #14161c; }
+  :global([data-theme='dark']) .phones img { border-color: #3a362e; }
+  .phones img + img { margin-top: 15%; }
+  .bento img, .bento :global(.plate img) { transition: scale 0.7s var(--out); }
+  @media (hover: hover) and (pointer: fine) {
+    .bento:has(a:hover) li:not(:hover) { opacity: 0.42; }
+    .bento a:hover h3 { color: var(--accent); }
+    .bento a:hover :global(.plate img), .bento a:hover .phones img { scale: 1.03; }
+  }
+  .ssh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: clamp(48px, 5vw, 84px); padding: 22px clamp(20px, 2.4vw, 36px); background: #14161c; color: #f4f4f0; clip-path: var(--notch); font-size: var(--t-lead); line-height: 1.35; }
+  /* a dark strip in both themes, so everything on it takes the colours of the dark theme, in every state */
+  .ssh { --ink: #f4f4f0; --ink-2: #f4f4f0; --accent: var(--accent-d); --on-accent: #14161c; }
+  :global([data-theme='dark']) .ssh { background: var(--paper-up); }
+  .ssh-cmd { display: flex; align-items: center; gap: 12px; font-size: clamp(1rem, 0.8rem + 1vw, 1.375rem); }
+  .ssh-cmd code { font: inherit; }
+  .ssh-cmd span { color: var(--accent-d); }
+  .ssh-cmd i { width: 0.62em; height: 1.15em; margin-left: -8px; background: var(--accent-d); animation: blink 1.1s steps(2, jump-none) infinite; }
+  .ssh :global(.copy) { min-width: 44px; min-height: 44px; justify-content: center; }
+  .ssh :global(.copy.done .c-done) { color: #7fd19b; }
+  @keyframes blink { to { opacity: 0; } }
+
+  /* ── writing ── */
+  /* a newspaper front page: the newest across the top, the next three in columns under it */
+  .posts { display: grid; gap: clamp(36px, 4vw, 64px); }
+  .posts a { text-decoration: none; }
+  .post-lead { display: grid; gap: 14px; }
+  @media (min-width: 1001px) {
+    .post-lead { grid-template-columns: 7fr 5fr; grid-template-rows: 1fr auto auto; gap: 14px clamp(28px, 4vw, 64px); }
+    .post-lead :global(.plate) { grid-row: 1 / span 3; }
+    .post-lead h3 { align-self: end; font-size: calc(var(--headings) * clamp(1.9rem, 1.2rem + 2vw, 3.1rem)); }
+  }
+  @media (min-width: 761px) {
+    .post-list { --side: clamp(16px, 2vw, 32px); display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--side) * 2); border-block: 1px solid var(--rule); }
+    .posts .post-list li { position: relative; border: 0; padding: 4px 0; }
+    .posts .post-list li + li::before { content: ''; position: absolute; left: calc(var(--side) * -1); top: 0; bottom: 0; width: 1px; background: var(--rule); }
+  }
+  .posts h3 { transition: color 0.15s; }
+  @media (hover: hover) { .posts a:hover h3 { color: var(--accent); } }
+  .post-list li { border-top: 1px solid var(--rule); }
+  .post-list li:last-child { border-bottom: 1px solid var(--rule); }
+  .post-list a { display: grid; gap: 8px; padding: 22px 0 24px; }
+  .post-list :global(.plate) { margin-bottom: 12px; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 0 18px; color: var(--ink-2); font-size: 1rem; }
+
+  /* ── experience ── */
+  #experience > h2 { margin-bottom: clamp(32px, 4.4vw, 68px); }
+  .roles > li { position: relative; border-top: 1px solid var(--rule); }
+  .roles, .also { --dates: max(12.4em, 24%); }
+  .roles summary { display: grid; grid-template-columns: var(--dates) 1fr 24px; gap: var(--gap); padding: 26px 0; cursor: pointer; list-style: none; }
+  .role-dates { padding: 0.35em 0 0 26px; color: var(--ink-2); }
+  .role-main { display: grid; gap: 4px; }
+  .role-name { font-size: var(--t-lead); }
+  .roles > li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; margin-top: 38px; background: var(--accent); transform: scaleY(0); transform-origin: 50% 0; transition: transform 0.9s 0.1s var(--in-out); }
+  .roles > li:global(.in)::before, :global(html:not(.js)) .roles > li::before { transform: none; }
+  .roles > li::after { content: ''; position: absolute; left: 0; top: 34px; width: 12px; height: 12px; background: var(--accent); }
+  .role-points { display: grid; gap: 14px; padding: 0 24px 36px calc(var(--dates) + var(--gap)); }
+  .role-points li { max-width: 38em; text-wrap: pretty; }
+  .also { display: grid; grid-template-columns: var(--dates) 1fr 24px; gap: var(--gap); padding-top: 30px; border-top: 1px solid var(--rule); }
+  .also dl { display: grid; grid-template-columns: 1fr 1fr; gap: 22px var(--gap); }
+  .also dt { font: 400 var(--t-3)/1.1 var(--display); }
+  .also dd { color: var(--ink-2); }
+
+  /* small laptops: the buttons come before the list, so the dock never sits on them */
+  @media (min-width: 561px) and (max-height: 840px) and (orientation: landscape) {
+    .hero-copy { display: flex; flex-direction: column; padding: 20px 0 32px; }
+    .hero-links { order: 1; margin-top: 22px; }
+    .ev { order: 2; margin: 24px 0 0; }
+  }
+  /* a phone on its side */
+  @media (min-width: 561px) and (max-height: 480px) and (orientation: landscape) {
+    .hero { padding-top: 60px; }
+    h1 { font-size: calc(var(--fit) * 0.46); }
+    .hero-line { font-size: 1.35rem; }
+    .hero-copy { padding-top: 14px; }
+    .hero-links { margin-top: 14px; }
+    .ev a { grid-template-columns: 1fr; gap: 0; }
+  }
+  /* upright phones and tablets: name, portrait, then the words. */
+  @media (max-width: 1000px) and (orientation: portrait), (max-width: 560px) {
+    .hero { min-height: 0; padding-top: 66px; }
+    .hero-photo { position: relative; order: 1; height: auto; width: 100%; aspect-ratio: 1 / 0.82; }
+    .hero-links { flex-wrap: nowrap; }
+    .over :global(.head-tools) { padding: 0; background: none; }
+    .hero-in { display: contents; }
+    h1 { position: relative; z-index: 2; box-sizing: content-box; padding-left: var(--pad); font-size: calc(var(--fit) * 1.3); line-height: 0.8; margin-bottom: 0.12em; }
+    .hero-copy { order: 2; position: relative; z-index: 2; display: flex; flex-direction: column; margin: 0; padding: 22px var(--pad) 0; width: 100%; }
+    .hero-links { order: 1; margin-top: 22px; }
+    .ev { order: 2; margin: 28px 0 0; }
+  }
+  /* on a phone the portrait takes whatever height is left, so everything down to the buttons shows above the bar */
+  @media (max-width: 560px) {
+    .hero-photo { aspect-ratio: auto; height: clamp(56vw, 100svh - 522px, 104vw); }
+  }
+  /* most phone browsers leave about 660px, and small tablets are wide: the name goes on one line, as wide as the screen */
+  @media (max-width: 560px) and (max-height: 770px), (min-width: 561px) and (max-width: 760px) and (orientation: portrait) {
+    h1 { font-size: calc(var(--fit) * 0.96); width: auto; white-space: nowrap; margin-bottom: 0.16em; }
+    .hero-photo { aspect-ratio: auto; height: clamp(56vw, 100svh - 400px - 10vw, 104vw); }
+  }
+  /* an upright tablet with the column on the left */
+  @media (min-width: 761px) and (max-width: 1000px) and (orientation: portrait) {
+    .hero-photo { aspect-ratio: auto; height: clamp(46vw, 100svh - 590px, 76vw); }
+  }
+  @media (max-width: 560px) {
+    .hero-links { gap: 8px; }
+    .hero-links :global(.btn) { padding: 0 15px 1px 32px; }
+    .hero-links :global(.btn-bg::before) { left: 14px; }
+    .hero-social { margin: 0 -10px 0 auto; }
+    .hero-social :global(.icon-btn) { width: 40px; }
+  }
+  @media (max-width: 365px) { .hero-social :global(.icon-btn) { width: 34px; } }
+  /* the smallest phones: the menu and the footer have these links too */
+  @media (max-width: 340px) { .hero-social { display: none; } }
+  /* very little height: tighten everything above the buttons */
+  @media (max-width: 560px) and (max-height: 600px) {
+    .hero { padding-top: 60px; }
+    .hero-photo { height: 50vw; }
+    .hero-copy { padding-top: 12px; }
+    .hero-links { margin-top: 12px; }
+  }
+  @media (max-width: 1000px) {
+    .finds summary { grid-template-columns: 4fr 8fr 24px; gap: 8px var(--gap); }
+    .find-sum, .finds .tag { grid-column: 2; }
+    .finds summary :global(.find-ic) { grid-column: 3; grid-row: 1 / span 2; }
+    .find-body { padding-left: calc((100% - 24px - var(--gap) * 2) * 4 / 12 + var(--gap)); }
+    .about-intro, .about-view, .about:has(.table:not([hidden])) .about-intro { grid-column: 1 / -1; }
+    .about-view { margin-top: 36px; }
+  }
+  @media (max-width: 760px) {
+    .ev a { grid-template-columns: 1fr; gap: 0; }
+    .finds summary { grid-template-columns: 1fr 24px; gap: 6px 16px; }
+    .finds h3 { grid-column: 1; }
+    .find-sum, .finds .tag { grid-column: 1; }
+    .finds summary :global(.find-ic) { grid-column: 2; grid-row: 1 / span 3; }
+    .find-body { padding-left: 0; }
+    .facts > div { grid-template-columns: 1fr; gap: 4px; }
+    .b1, .b2, .b3, .b4, .b5, .b6 { grid-column: 1 / -1; }
+    .bento :global(.plate) { height: auto; aspect-ratio: 16 / 10; }
+    .phones { height: auto; aspect-ratio: 1 / 0.96; }
+    .roles summary { grid-template-columns: 1fr 24px; gap: 6px 16px; padding-left: 26px; }
+    .role-dates { padding: 0; }
+    .role-main { grid-column: 1; }
+    .roles summary :global(.find-ic) { grid-column: 2; grid-row: 1 / span 2; }
+    .role-points { padding: 0 0 30px 26px; }
+    .also { grid-template-columns: 1fr; }
+    .also dl { grid-template-columns: 1fr; }
+    /* two columns of prints, each at its own shape so nothing is cut off */
+    .table { aspect-ratio: auto; columns: 2; column-gap: 14px; }
+    .table[hidden] { display: none; }
+    .snap { position: relative; left: auto; top: auto; display: inline-block; width: 100%; margin-bottom: 14px; break-inside: avoid; rotate: calc(var(--r) * 0.5); touch-action: auto; }
+  }
+</style>

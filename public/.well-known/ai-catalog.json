@@ -39,7 +39,7 @@
     {
       "identifier": "urn:air:jkartik.in:portfolio-research:skill",
       "displayName": "Portfolio Research Skill",
-      "type": "text/markdown",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://jkartik.in/.well-known/agent-skills/portfolio-research/SKILL.md",
       "representativeQueries": [
         "Find official sources for Kartik Jain’s projects and experience",

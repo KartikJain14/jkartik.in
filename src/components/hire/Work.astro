@@ -1,0 +1,253 @@
+---
+// Selected work: four sites large, then "Show all" brings the rest as an index of big rows with a filter bar.
+// A native <dialog> is for looking closely. Without JavaScript everything is listed and nothing is hidden.
+import type { Work } from '../../lib/hire';
+import { groups } from '../../lib/hire';
+import Icon from '../Icon.astro';
+import { sizesFor, srcsetFor } from '../../lib/content';
+import Plate from '../Plate.astro';
+interface Props { items: Work[] }
+const { items } = Astro.props;
+const FIRST = 4;
+const data = items.map((w) => ({ slug: w.slug, name: w.name, client: w.client, summary: w.summary, highlight: w.highlight, did: w.did, stack: w.stack, year: w.year, role: w.roleText, domain: w.domain, url: w.status === 'live' ? w.url : '', study: w.caseStudy, desktop: w.images.desktop, mobile: w.images.mobile, alt: w.images.alt }));
+---
+<div class="work" data-work data-first={FIRST}>
+  <div class="tabs" role="group" aria-label="Filter the work by type" data-tabs>
+    <button type="button" data-filter="all" aria-pressed="true">All <span class="num">{items.length}</span></button>
+    {groups.map((g) => <button type="button" data-filter={g.key} aria-pressed="false">{g.label} <span class="num">{g.count}</span></button>)}
+    <i class="tabs-line" aria-hidden="true"></i>
+  </div>
+  <p class="sr-only" aria-live="polite" data-status></p>
+  <ul class="works">
+    {items.map((w, i) => (
+      <li class:list={[w.featured ? 'feat' : 'row', { later: i >= FIRST }]} id={`w-${w.slug}`} data-group={w.group}>
+        {w.featured && (
+          <button type="button" class="frames" data-open={i} aria-label={`Look closer at ${w.name}, ${w.domain}`}>
+            <span class="browser"><span class="browser-bar mono">{w.domain}</span><Plate src={w.images.desktop} alt={w.images.alt} ratio="16/10" sizes="(max-width: 900px) 82vw, (max-width: 1800px) 45vw, 802px" /></span>
+            <span class="phone" data-lit><img src={w.images.mobile} srcset={srcsetFor(w.images.mobile)} sizes={sizesFor('(max-width: 700px) 24vw, 180px')} alt="" width="780" height="1688" loading="lazy" decoding="async" /></span>
+          </button>
+        )}
+        <div class="w-name">
+          <h3 class={w.featured ? 't-2' : 'w-big'}>{w.featured ? w.name : <button type="button" data-open={i} data-peek={w.images.desktop} data-peek-width="420">{w.name}</button>}</h3>
+          <p class="soft">{w.client}, {w.year}</p>
+          {!w.featured && <button type="button" class="w-thumb" data-open={i} tabindex="-1" aria-hidden="true" data-lit><img src={w.images.desktop} srcset={srcsetFor(w.images.desktop)} sizes={sizesFor('(max-width: 700px) 92vw, 300px')} alt="" width="1200" height="750" loading="lazy" decoding="async" /></button>}
+        </div>
+        <div class="w-text">
+          <p>{w.summary}</p>
+          {w.highlight && <p class="w-high">{w.highlight}</p>}
+        </div>
+        <div class="w-facts">
+          <p><b>{w.roleText}.</b> {w.did.join(', ')}</p>
+          <p class="w-links">
+            {w.status === 'live' ? <a class="link" href={w.url}>{w.domain}</a> : <span class="soft">No longer online</span>}
+            {w.caseStudy && <a class="link" href={w.caseStudy}>Case study</a>}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <button type="button" class="w-more" data-more hidden><span>Show all {items.length}</span><Icon name="arrow-down" size={24} /></button>
+
+  <dialog class="look" aria-labelledby="look-name" tabindex="-1">
+    <div class="look-top">
+      <div class="look-view" role="group" aria-label="Screenshot size">
+        <button type="button" data-shot="desktop" aria-pressed="true"><Icon name="monitor" /> Desktop</button>
+        <button type="button" data-shot="mobile" aria-pressed="false"><Icon name="smartphone" /> Phone</button>
+      </div>
+      <div class="look-nav">
+        <span class="num" aria-live="polite" data-count></span>
+        <button type="button" class="icon-btn" data-zoom aria-pressed="false" aria-label="Zoom in"><Icon name="zoom-in" size={24} /></button>
+        <button type="button" class="icon-btn" data-step="-1" aria-label="Previous project"><Icon name="arrow-left" size={24} /></button>
+        <button type="button" class="icon-btn" data-step="1" aria-label="Next project"><Icon name="arrow-right" size={24} /></button>
+        <button type="button" class="icon-btn" data-shut aria-label="Close"><Icon name="close" size={24} /></button>
+      </div>
+    </div>
+    <div class="look-stage" tabindex="0" role="group" aria-label="Screenshot"><img alt="" data-big /></div>
+    <div class="look-info">
+      <div><h2 class="t-2" id="look-name"></h2><p class="soft" data-client></p></div>
+      <div><p data-sum></p><p class="w-high" data-high></p></div>
+      <div><p data-role></p><p class="soft" data-stack></p><p class="w-links" data-links></p></div>
+    </div>
+  </dialog>
+  <script type="application/json" data-works set:html={JSON.stringify(data)} />
+</div>
+<script>
+  import { viewChange, reduced } from '../../scripts/ui';
+  type W = { slug: string; name: string; client: string; summary: string; highlight?: string; did: string[]; stack: string[]; year: string; role: string; domain: string; url: string; study?: string; desktop: string; mobile: string; alt: string };
+  const root = document.querySelector<HTMLElement>('[data-work]')!;
+  const data: W[] = JSON.parse(root.querySelector('[data-works]')!.textContent!);
+  const items = [...root.querySelectorAll<HTMLElement>('.works > li')];
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const line = root.querySelector<HTMLElement>('.tabs-line')!;
+  const more = root.querySelector<HTMLButtonElement>('[data-more]')!;
+  const status = root.querySelector('[data-status]')!;
+  const first = Number(root.dataset.first) - (innerWidth < 760 ? 1 : 0);
+  const bar = root.querySelector<HTMLElement>('[data-tabs]')!;
+  let filter = 'all', all = false;
+
+  const underline = () => { if (bar.hidden) return; const t = tabs.find((b) => b.dataset.filter === filter)!; line.style.cssText = `transform:translate(${t.offsetLeft}px, ${t.offsetTop + t.offsetHeight - 4}px) scaleX(${t.offsetWidth / 100})`; };
+  const visible = () => items.filter((li) => !li.hidden);
+  const render = () => {
+    items.forEach((li, i) => { li.hidden = filter === 'all' ? !all && i >= first : li.dataset.group !== filter; });
+    const feats = visible().filter((li) => li.classList.contains('feat'));
+    items.forEach((li) => li.classList.toggle('solo', feats.length === 1 && li === feats[0]));
+    more.hidden = filter !== 'all' || all || items.length <= first;
+    bar.hidden = !all;
+    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.filter === filter)));
+    underline();
+  };
+  const change = (fn: () => void) => {
+    const go = () => { fn(); render(); };
+    if (reduced.matches || !document.startViewTransition) go();
+    else { root.classList.add('moving'); void viewChange(go).then(() => root.classList.remove('moving')); }
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    if (t.dataset.filter === filter) return;
+    change(() => { filter = t.dataset.filter!; });
+    status.textContent = `Showing ${items.filter((li) => filter === 'all' || li.dataset.group === filter).length} of ${items.length} projects`;
+  }));
+  more.addEventListener('click', () => { all = true; render(); status.textContent = `Showing all ${items.length} projects`; items[first].querySelector<HTMLElement>('button')?.focus({ preventScroll: true }); });
+  // a link to #w-something must reach it even if it is filtered or folded away
+  const reveal = () => {
+    const target = location.hash.startsWith('#w-') && document.getElementById(location.hash.slice(1));
+    if (target && target.hidden) { filter = 'all'; all = true; render(); target.scrollIntoView(); }
+  };
+  render(); reveal();
+  addEventListener('hashchange', reveal);
+  addEventListener('resize', underline);
+  document.fonts.ready.then(underline);
+
+  /* looking closer */
+  const look = root.querySelector<HTMLDialogElement>('dialog')!;
+  const q = <T extends HTMLElement = HTMLElement>(s: string) => look.querySelector<T>(s)!;
+  const stage = q('.look-stage'), big = q<HTMLImageElement>('[data-big]'), zoom = q<HTMLButtonElement>('[data-zoom]');
+  let order: number[] = [], at = 0, shot: 'desktop' | 'mobile' = 'desktop', from: HTMLElement | null = null;
+  const setZoom = (on: boolean) => { stage.classList.toggle('zoomed', on); zoom.setAttribute('aria-pressed', String(on)); zoom.setAttribute('aria-label', on ? 'Zoom out' : 'Zoom in'); if (on) stage.scrollTo((stage.scrollWidth - stage.clientWidth) / 2, 0); };
+  const paint = () => {
+    const w = data[order[at]];
+    setZoom(false);
+    stage.dataset.shot = shot;
+    big.src = w[shot];
+    big.alt = shot === 'desktop' ? w.alt : `${w.name} on a phone`;
+    [big.width, big.height] = shot === 'desktop' ? [1200, 750] : [780, 1688];
+    look.querySelectorAll('[data-shot]').forEach((b) => b.tagName === 'BUTTON' && b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.shot === shot)));
+    q('[data-count]').textContent = `${at + 1} of ${order.length}`;
+    q('#look-name').textContent = w.name;
+    q('[data-client]').textContent = `${w.client}, ${w.year}`;
+    q('[data-sum]').textContent = w.summary;
+    q('[data-high]').textContent = w.highlight ?? '';
+    q('[data-role]').textContent = `${w.role}. ${w.did.join(', ')}`;
+    q('[data-stack]').textContent = w.stack.join(', ');
+    const link = (href: string, text: string) => { const a = document.createElement('a'); a.className = 'link'; a.href = href; a.textContent = text; if (/^http/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
+    q('[data-links]').replaceChildren(...[w.url && link(w.url, w.domain), w.study && link(w.study, 'Case study')].filter(Boolean) as Node[]);
+    [at + 1, at - 1].forEach((n) => { const o = data[order[(n + order.length) % order.length]]; new Image().src = o[shot]; });
+  };
+  const step = (n: number) => { at = (at + n + order.length) % order.length; paint(); };
+  root.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => {
+    order = items.map((li, i) => (li.hidden ? -1 : i)).filter((i) => i >= 0);
+    at = order.indexOf(Number(b.dataset.open));
+    from = b; shot = innerWidth < 700 ? 'mobile' : 'desktop';
+    paint(); look.showModal(); look.focus({ preventScroll: true }); document.documentElement.style.overflow = 'hidden';
+  }));
+  look.addEventListener('close', () => { document.documentElement.style.overflow = ''; from?.focus({ preventScroll: true }); });
+  look.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest<HTMLElement>('[data-step], [data-shut], button[data-shot], [data-zoom], .look-stage');
+    if (!t) return;
+    if (t.dataset.step) step(Number(t.dataset.step));
+    else if ('shut' in t.dataset) look.close();
+    else if (t.matches('button[data-shot]')) { shot = t.dataset.shot as typeof shot; paint(); }
+    else if (!swiped) setZoom(!stage.classList.contains('zoomed'));
+  });
+  look.addEventListener('keydown', (e) => {
+    if (stage.classList.contains('zoomed') && document.activeElement === stage) return;
+    if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
+  });
+  let sx = 0, sy = 0, swiped = false;
+  stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiped = e.touches.length > 1; }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (swiped || stage.classList.contains('zoomed')) return;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) { swiped = true; step(dx < 0 ? 1 : -1); setTimeout(() => (swiped = false), 350); }
+  });
+</script>
+<style>
+  .w-big button { padding-block: 8px; margin-block: -8px; }
+  .tabs { position: relative; display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2.4vw, 36px); margin-bottom: clamp(28px, 3.4vw, 52px); }
+  .tabs[hidden] { display: none; }
+  .tabs button { min-height: 48px; font-size: var(--t-lead); color: var(--ink-2); transition: color 0.2s; }
+  .tabs button span { font-size: 1rem; }
+  .tabs [aria-pressed='true'] { color: var(--ink); }
+  .tabs-line { position: absolute; left: 0; top: 0; width: 100px; height: 4px; background: var(--accent); transform-origin: 0 0; transition: transform 0.42s var(--out); }
+  :global(html:not(.js)) .tabs { display: none; }
+  .works { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 var(--gap); }
+  .works > li { scroll-margin-top: 40px; }
+  .feat { grid-column: span 6; margin-bottom: clamp(56px, 6.4vw, 104px); }
+  .feat:nth-child(4n + 1) { grid-column: span 7; }
+  .feat:nth-child(4n + 2) { grid-column: span 5; }
+  .feat:nth-child(4n + 3) { grid-column: span 5; }
+  .feat:nth-child(4n + 4) { grid-column: span 7; }
+  .feat.solo { grid-column: 1 / -1; display: grid; grid-template-columns: 7fr 5fr; grid-template-rows: auto auto 1fr; gap: 0 var(--gap); }
+  .feat.solo .frames { grid-row: 1 / span 3; margin: 0; }
+  .frames { position: relative; display: block; width: 100%; padding: 0 9% 0 0; margin-bottom: 26px; text-align: left; }
+  .browser { display: block; background: #14161c; transition: transform 0.6s var(--out); }
+  :global([data-theme='dark']) .browser { background: #3a362e; }
+  .browser-bar { display: flex; align-items: center; height: 34px; padding: 0 12px; color: #f4f4f0; }
+  .frames .phone { position: absolute; right: 0; bottom: -4%; width: 21%; transition: transform 0.6s var(--out); }
+  .phone { display: block; overflow: hidden; aspect-ratio: 780 / 1688; border: clamp(4px, 0.5vw, 7px) solid #14161c; background: #14161c; }
+  :global([data-theme='dark']) .phone { border-color: #3a362e; }
+  .phone img { width: 100%; height: 100%; object-fit: cover; }
+  .w-high { margin-top: 8px; font-weight: 600; }
+  .w-links { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 8px; }
+  .feat .w-text { max-width: 40em; margin: 12px 0; }
+  .row { grid-column: 1 / -1; display: grid; grid-template-columns: 5fr 4fr 3fr; gap: 12px var(--gap); padding: 26px 0 30px; border-top: 1px solid var(--rule); transition: opacity 0.25s; }
+  .w-big { font-size: clamp(1.8rem, 1.15rem + 2.3vw, 3.2rem); line-height: 1.04; }
+  .w-big button { font: inherit; text-align: left; letter-spacing: inherit; transition: color 0.15s, transform 0.4s var(--out); }
+  .w-name .soft { margin-top: 6px; }
+  .w-thumb { display: none; }
+  .w-more { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 26px 0; border-block: 1px solid var(--rule); font: 400 var(--t-3)/1 var(--display); transition: color 0.15s; }
+  .w-more[hidden] { display: none; }
+  .w-more :global(.icon) { transition: transform 0.3s var(--out); }
+  .moving .works { view-transition-name: works; }
+  .moving .tabs-line { view-transition-name: tabs-line; }
+  @media (hover: hover) and (pointer: fine) {
+    .frames:hover .browser { transform: translateY(-6px); }
+    .frames:hover .phone { transform: translateY(-16px); }
+    .row:hover .w-big button { color: var(--accent); transform: translateX(14px); }
+    .works:has(.row:hover) .row:not(:hover) { opacity: 0.45; }
+    .w-more:hover { color: var(--accent); }
+    .w-more:hover :global(.icon) { transform: translateY(5px); }
+  }
+
+  .look { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #14161c; color: #f4f4f0; --ink: #f4f4f0; --ink-2: #bdb9ae; --rule: rgb(244 244 240 / 0.24); --accent: var(--accent-d); overscroll-behavior: contain; }
+  .look:focus-visible { outline: 0; }
+  .look[open] { display: grid; grid-template-rows: auto 1fr auto; animation: look 0.32s var(--out); }
+  @keyframes look { from { opacity: 0; transform: translateY(16px); } }
+  .look-top { display: flex; justify-content: space-between; align-items: center; padding: 8px var(--pad); }
+  .look-view, .look-nav { display: flex; align-items: center; gap: 4px; }
+  .look-view button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 16px; color: var(--ink-2); }
+  .look-view [aria-pressed='true'] { color: var(--ink); box-shadow: inset 0 -3px var(--accent); }
+  .look-nav .num { margin-right: 10px; }
+  .look-stage { overflow: hidden; display: grid; place-items: center; padding: 6px var(--pad); min-height: 0; cursor: zoom-in; touch-action: pan-y pinch-zoom; }
+  .look-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; min-height: 0; object-fit: contain; }
+  .look-stage.zoomed { overflow: auto; cursor: zoom-out; place-items: start; touch-action: auto; }
+  .look-stage.zoomed img { max-width: none; max-height: none; width: max(150vw, 1500px); }
+  .look-stage.zoomed[data-shot='mobile'] img { width: min(780px, 150vw); margin-inline: auto; }
+  .look-info { display: grid; grid-template-columns: 4fr 5fr 4fr; gap: var(--gap); padding: 20px var(--pad) 28px; }
+  @media (max-width: 1000px) {
+    .works > .feat { grid-column: 1 / -1; display: block; }
+    .row { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
+    .row .w-name { grid-row: 1 / span 2; }
+    .row .w-facts { grid-column: 2; }
+  }
+  @media (max-width: 760px) {
+    .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); }
+    .tabs button { flex: none; }
+    .row { grid-template-columns: 1fr; grid-template-rows: none; }
+    .row .w-name { grid-row: auto; }
+    .row .w-facts { grid-column: 1; }
+    .look-info { grid-template-columns: 1fr; gap: 10px; max-height: 38dvh; overflow: auto; }
+    .look-view button { font-size: 0; gap: 0; padding: 0 12px 0 0; }
+    .look-stage { padding: 0; }
+  }
+  @media (hover: none), (max-width: 760px) { .w-thumb { display: block; width: 100%; margin-top: 16px; } .w-thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; } }
+</style>

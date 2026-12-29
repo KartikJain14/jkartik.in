@@ -1,167 +1,126 @@
 ---
+// One article: the title and its picture, the list of sections beside a narrow column of text.
 import Base from '../../layouts/Base.astro';
-import { coverFor } from '../../lib/covers';
-import { imageSize } from '../../lib/image-size';
-import { getCollection, render } from 'astro:content';
-import type { CollectionEntry } from 'astro:content';
-import { SITE, WEBSITE_ID, PERSON_ID, personRef, breadcrumbs } from '../../lib/seo';
+import Head from '../../components/Head.astro';
+import Contact from '../../components/Contact.astro';
+import Cover from '../../components/Cover.astro';
+import Trail from '../../components/Trail.astro';
+import Contents from '../../components/Contents.astro';
+import Pager from '../../components/Pager.astro';
+import Prose from '../../components/Prose.astro';
+import Button from '../../components/Button.astro';
+import { render } from 'astro:content';
+import type { Post } from '../../lib/content';
+import { cardFor, formatDate, getPosts, readingMinutes } from '../../lib/content';
+import { imageSize } from '../../lib/image-size.mjs';
+import { EMAIL } from '../../data/site';
+import { SITE, WEBSITE_ID, PERSON_ID, breadcrumbs, personRef } from '../../lib/seo';
 
 export async function getStaticPaths() {
-  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-  );
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    props: { post, newer: posts[i - 1] ?? null, older: posts[i + 1] ?? null },
-  }));
+  const posts = await getPosts();
+  return posts.map((post, i) => {
+    const newer = posts[i - 1] ?? null, older = posts[i + 1] ?? null;
+    // two more to read: the same subject first, then the newest, never the ones the pager already offers
+    const related = posts
+      .filter((p) => ![post.id, newer?.id, older?.id].includes(p.id))
+      .sort((a, b) => Number(b.data.tag === post.data.tag) - Number(a.data.tag === post.data.tag) || b.data.date.valueOf() - a.data.date.valueOf())
+      .slice(0, 2);
+    return { params: { slug: post.id }, props: { post, newer, older, related } };
+  });
 }
-
-interface Props {
-  post: CollectionEntry<'blog'>;
-  newer: CollectionEntry<'blog'> | null;
-  older: CollectionEntry<'blog'> | null;
-}
-const { post, newer, older } = Astro.props as Props;
-const { Content, headings } = await render(post);
-const sections = headings.filter((heading) => heading.depth === 2);
-
+interface Props { post: Post; newer: Post | null; older: Post | null; related: Post[] }
+const { post, newer, older, related } = Astro.props;
+const { headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2);
 const d = post.data;
-const cover = d.cover ?? coverFor(d.tag, 600);
-const coverSize = imageSize(cover);
-const dateH = d.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-const dateISO = d.date.toISOString();
-const words = (post.body ?? '').trim().split(/\s+/).length;
-const mins = Math.max(1, Math.round(words / 200));
-
-// OG image must be a real, fetchable URL — use a real cover file if the post has
-// one, otherwise the brand image (never the inline SVG data-URI cover).
-const ogImage = d.socialImage ?? d.cover ?? '/og/kartik-jain.jpg';
-const postUrl = new URL(`/blog/${post.id}/`, Astro.site).href;
-const imageUrl = new URL(ogImage, Astro.site).href;
-const socialSize = imageSize(ogImage);
+const mins = readingMinutes(post.body);
+const url = `${SITE}/blog/${post.id}/`;
+const ogImage = cardFor(post);
 const modified = d.updated ?? d.date;
-const related = (await getCollection('blog', ({ data }) => !data.draft))
-  .filter((candidate) => candidate.id !== post.id)
-  .sort((first, second) => Number(second.data.tag === d.tag) - Number(first.data.tag === d.tag)
-    || second.data.date.valueOf() - first.data.date.valueOf())
-  .slice(0, 3);
-
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'BlogPosting',
-      '@id': `${postUrl}#post`,
-      headline: d.title,
-      description: d.description,
-      datePublished: dateISO,
-      dateModified: modified.toISOString(),
-      url: postUrl,
-      mainEntityOfPage: { '@id': `${postUrl}#webpage` },
-      inLanguage: 'en',
-      image: { '@type': 'ImageObject', url: imageUrl, ...(socialSize ?? {}) },
-      wordCount: words,
-      articleSection: d.tag,
-      keywords: d.tag,
-      author: personRef,
-      publisher: personRef,
-      isPartOf: { '@id': `${SITE}/blog/#blog` },
-      isAccessibleForFree: true,
-      timeRequired: `PT${mins}M`,
+      '@type': 'BlogPosting', '@id': `${url}#post`, headline: d.title, description: d.description, datePublished: d.date.toISOString(), dateModified: modified.toISOString(), url,
+      mainEntityOfPage: { '@id': `${url}#webpage` }, inLanguage: 'en', image: { '@type': 'ImageObject', url: new URL(ogImage, SITE).href, ...(imageSize(ogImage) ?? {}) },
+      wordCount: (post.body ?? '').trim().split(/\s+/).length, articleSection: d.tag, keywords: d.tag, author: personRef, publisher: personRef,
+      isPartOf: { '@id': `${SITE}/blog/#blog` }, isAccessibleForFree: true, timeRequired: `PT${mins}M`,
     },
     {
-      '@type': 'WebPage',
-      '@id': `${postUrl}#webpage`,
-      url: postUrl,
-      name: d.title,
-      description: d.seoDescription ?? d.description,
-      isPartOf: { '@id': WEBSITE_ID },
-      mainEntity: { '@id': `${postUrl}#post` },
-      about: { '@id': PERSON_ID },
-      breadcrumb: { '@id': `${postUrl}#breadcrumb` },
+      '@type': 'WebPage', '@id': `${url}#webpage`, url, name: d.title, description: d.seoDescription ?? d.description, isPartOf: { '@id': WEBSITE_ID },
+      mainEntity: { '@id': `${url}#post` }, about: { '@id': PERSON_ID }, breadcrumb: { '@id': `${url}#breadcrumb` },
     },
-    { ...breadcrumbs([['Home', '/'], ['Writing', '/blog/'], [d.title, `/blog/${post.id}/`]]), '@id': `${postUrl}#breadcrumb` },
+    { ...breadcrumbs([['Home', '/'], ['Writing', '/blog/'], [d.title, `/blog/${post.id}/`]]), '@id': `${url}#breadcrumb` },
   ],
 };
+const link = (p: Post | null, label: string) => (p ? { label, title: p.data.title, href: `/blog/${p.id}/` } : { label: 'Index', title: 'All posts', href: '/blog/' });
 ---
-<Base title={`${d.title} — Kartik Jain`} description={d.seoDescription ?? d.description} ogType="article" image={ogImage} published={d.date} modified={modified} active="blog" progress={true}>
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-
-  <main>
-  <article>
-    <div class="post-head">
-      <a class="crumb hero-in" href="/blog/">← Writing</a>
-      <p class="eyebrow hero-in" style="--d:.05s">{d.tag}</p>
-      <h1 class="title hero-in" style="--d:.1s">{d.title}</h1>
-      <div class="byline hero-in" style="--d:.15s">
-        <a class="who" href="/" rel="author" style="text-decoration:none">Kartik Jain</a>
-        <time datetime={dateISO}>{dateH}</time>
-        {d.updated && <span>Updated <time datetime={d.updated.toISOString()}>{d.updated.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</time></span>}
-        <span>{mins} min read</span>
-      </div>
-    </div>
-
-    <img class="cover-hero hero-in" style="--d:.2s" alt="" src={cover} width={coverSize?.width} height={coverSize?.height} />
-
-    <div class="prose">
-      {sections.length > 2 && <nav aria-label="In this article" class="article-contents">
-        <details>
-          <summary>In this article</summary>
-          <ol>{sections.map((section) => <li><a href={`#${section.slug}`}>{section.text}</a></li>)}</ol>
-        </details>
-      </nav>}
-      <Content />
-      <aside aria-label="Related writing">
-        <h2>Related writing</h2>
-        <ul>{related.map((candidate) => <li><a href={`/blog/${candidate.id}/`}>{candidate.data.title}</a></li>)}</ul>
+<Base title={`${d.title} — Kartik Jain`} name={d.short} description={d.seoDescription ?? d.description} ogType="article" image={ogImage} published={d.date} modified={modified} active="/blog/">
+  <Fragment slot="head">
+    <link rel="expect" href="#picture" blocking="render" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+  <div class="read-line" data-read-line aria-hidden="true"></div>
+  <div class="page">
+    <header><Head /></header>
+    <main id="main" tabindex="-1" class="wrap entry">
+      <article>
+        <Trail items={[['Home', '/'], ['Writing', '/blog/']]} />
+        <div class="entry-head">
+          <div class="post-words">
+            <h1 class="entry-title article">{d.title}</h1>
+            <p class="lead">{d.description}</p>
+            <dl class="byline num">
+              <div><dt>By</dt><dd><a class="link" href="/" rel="author">Kartik Jain</a></dd></div>
+              <div><dt>Published</dt><dd><time datetime={d.date.toISOString()}>{formatDate(d.date)}</time></dd></div>
+              {d.updated && <div><dt>Updated</dt><dd><time datetime={d.updated.toISOString()}>{formatDate(d.updated)}</time></dd></div>}
+              <div><dt>{d.tag}</dt><dd>{mins} min read</dd></div>
+            </dl>
+          </div>
+          <div id="picture"><Cover entry={post} ratio="1200/630" eager sizes="(max-width: 760px) 100vw, 1200px" /></div>
+        </div>
+        <div class="read article">
+          <div class="read-side">{sections.length > 2 && <Contents headings={sections} />}</div>
+          <div class="read-main">
+            {sections.length > 2 && <Contents headings={sections} line />}
+            <Prose entry={post} dropcap />
+            <div class="after">
+              <aside class="cta" aria-labelledby="author">
+                <h2 class="t-2" id="author">Kartik Jain</h2>
+                <p class="soft rich">Security engineer and backend developer in Mumbai. Open to internships, and to freelance work: <a href="/hire/website-security-audit/">security testing</a>, <a href="/hire/web-app-development/">backends, APIs</a> and websites.</p>
+                <Button href="/hire/" data-track="cta-hire" data-track-what={`article ${post.id}`}>Work with me</Button>
+                <p class="soft fix">Questions or corrections? <a class="link" href={`mailto:${EMAIL}`}>Email me</a>, or read <a class="link" href="/publishing/">how this site is written and corrected</a>.</p>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </article>
+      <aside class="more" aria-label="Related writing">
+        {related.length > 0 && (
+          <Fragment>
+            <h2 class="t-2">Related writing</h2>
+            <ul class="related">
+              {related.map((p) => (
+                <li><a href={`/blog/${p.id}/`}><Cover entry={p} ratio="1200/630" sizes="(max-width: 600px) 92vw, (max-width: 1800px) 44vw, 750px" /><h3 class="t-3">{p.data.title}</h3><p class="soft num">{formatDate(p.data.date)}, {readingMinutes(p.body)} min read</p></a></li>
+              ))}
+            </ul>
+          </Fragment>
+        )}
       </aside>
-      <p class="aside">Questions or corrections? <a href="mailto:contact@jkartik.in">Email Kartik</a>. Read <a href="/publishing/">about this site's authorship and publishing</a>.</p>
-    </div>
-
-    <div class="endcard reveal">
-      <div class="txt">
-        <p class="ec-title"><a href="/" rel="author" style="color:inherit;text-decoration:none">Kartik Jain</a></p>
-        <p>Security engineer and backend developer in Mumbai. Available for web-app security testing, penetration testing, and backend/API builds.</p>
-        <a class="cta" href="/hire/">Work with me →</a>
-      </div>
-    </div>
-
-    <nav class="pager">
-      {newer ? (
-        <a class="prev" href={`/blog/${newer.id}/`}>
-          <span class="plabel">← Newer</span>
-          <span class="ptitle">{newer.data.title}</span>
-        </a>
-      ) : (
-        <a class="prev" href="/blog/">
-          <span class="plabel">← Index</span>
-          <span class="ptitle">All posts</span>
-        </a>
-      )}
-      {older ? (
-        <a class="next" href={`/blog/${older.id}/`}>
-          <span class="plabel">Older →</span>
-          <span class="ptitle">{older.data.title}</span>
-        </a>
-      ) : (
-        <a class="next" href="/blog/">
-          <span class="plabel">Index →</span>
-          <span class="ptitle">All posts</span>
-        </a>
-      )}
-    </nav>
-  </article>
-  </main>
+      <Pager label="More writing" back={link(newer, 'Newer')} next={link(older, 'Older')} />
+    </main>
+  </div>
+  <Contact />
 </Base>
-
 <style>
-  .article-contents {
-    margin-block: 1.5rem 2rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--hairline);
-    border-radius: 8px;
-    background: var(--bg-lift);
+  main { outline: 0; }
+  .fix { margin-top: 10px; }
+  .more { margin-top: clamp(64px, 8vw, 128px); }
+  .related { display: grid; grid-template-columns: 1fr 1fr; gap: 36px var(--gap); margin: 28px 0 clamp(48px, 6vw, 88px); }
+  .related a { display: grid; gap: 10px; text-decoration: none; }
+  .related h3 { margin-top: 6px; }
+  @media (hover: hover) { .related a:hover h3 { text-decoration: underline; text-decoration-thickness: max(1px, 0.05em); text-underline-offset: 0.14em; } }
+  @media (max-width: 560px) {
+    .related { grid-template-columns: 1fr; }
   }
-  .article-contents summary { cursor: pointer; font-weight: 600; }
-  .article-contents a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 </style>

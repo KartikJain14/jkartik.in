@@ -1,0 +1,45 @@
+/* The knobs. Everything about the look that is a matter of taste is set here, once.
+   Change a value, save, and both themes and every page follow.
+   If you change a paper colour, also change the two theme-color lines in layouts/Base.astro. */
+:root {
+  /* one ink. -l prints on light paper, -d on dark paper. Each needs 4.5:1 against its paper. */
+  --accent-l: #14161c;
+  --accent-d: #e9e9e3;
+  /* paper (newsprint): the page, one step up, one step down */
+  --paper-l: #e4e1d8; --paper-up-l: #efede6; --paper-down-l: #d5d1c5;
+  --paper-d: #171612; --paper-up-d: #23211c; --paper-down-d: #0e0d0b;
+  /* large solid areas in the dark theme: the contact sheet, the page change, the security card.
+     Black ink would vanish into dark paper there. With a coloured ink, use var(--accent-l). */
+  --slab-d: #2b2822;
+
+  /* headings, and the cut of Redaction the name is set in: Redaction, or Redaction 35 / 50 / 70 */
+  --display: 'Redaction', 'Display Fallback', 'Display Fallback Noto', 'Times New Roman', serif;
+  --name: 'Redaction 50';
+  /* section headings: pixelated like the name. var(--display) makes them clean again. */
+  --worn: var(--name), var(--display);
+
+  /* 1 is the drawn size. 0.9 is calmer, 1.15 is louder. */
+  --headings: 1.15;
+  --words: 1;
+  --space: 1;
+
+  /* the size of one printed dot in the portrait, in px. Smaller shows more of the face, larger is more graphic. */
+  --dot: 2;
+  /* how much of the photo opens up around the pointer. 1 shows the whole face at once. */
+  --brush: 1;
+  /* the size of one step in a pixel corner */
+  --corner: 0px;
+
+  /* pictures rest as a print on the paper, and turn to colour under the pointer or, on phones, in the
+     middle of the screen. Set both to none to keep every picture in colour. */
+  --print-l: grayscale(1) sepia(0.17) brightness(0.91) contrast(1.04);
+  --print-d: grayscale(1) sepia(0.12) brightness(0.8);
+
+  /* how long the line takes to run once round the search box at the top of every page but the homepage */
+  --search-line: 5s;
+
+  /* length of the page change and the first-visit sheet. 0.8 is quicker, 1.2 is slower. */
+  --pace: 1;
+}
+@media (max-width: 560px) { :root { --dot: 1; } }
+@media (min-width: 2300px) { :root { --dot: 3; } }

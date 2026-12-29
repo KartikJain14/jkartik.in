@@ -1,178 +1,219 @@
 ---
-// Contact, built to convert with no backend: a short project brief that turns into a ready-to-send
-// email (mailto:), plus copy-to-clipboard. Nothing is sent from the page. Without JS the form
-// still posts to mailto: as plain text.
-import { CONTACT_EMAIL, briefNeeds, briefCurrencies, briefTimelines, replyTime } from '../../data/hire';
+// A project brief that turns into an email in the visitor's own mail app. Nothing is sent from the
+// page, and it never says otherwise. A draft is kept in this tab only. Without JavaScript the form
+// still opens the mail app with plain-text fields.
+import { CONTACT_EMAIL, briefCurrencies, briefNeeds, briefTimelines, process } from '../../data/hire';
+import Button from '../Button.astro';
+import Copy from '../Copy.astro';
+import Icon from '../Icon.astro';
+/** `pick` is the need that is already ticked, on a page about one service. */
+interface Props { pick?: string }
+const { pick } = Astro.props;
+if (pick && !briefNeeds.includes(pick)) throw new Error(`"${pick}" is not one of briefNeeds in src/data/hire.ts`);
 ---
-<div class="bb">
-  <div class="bb-side">
-    <p class="bb-lede reveal">
-      Fill this in and it becomes an email in your mail app, ready to send. Nothing is sent from this page, and it takes about a minute.
-    </p>
-    <ol class="bb-next reveal" style="--d:.05s">
-      <li><b>I reply</b><span>{replyTime.replace(/^Usually replies/, 'usually')}.</span></li>
-      <li><b>A 15-minute call</b><span>about the business and what it needs.</span></li>
-      <li><b>A written proposal</b><span>with the scope, timeline and one fixed price.</span></li>
-    </ol>
-    <div class="bb-mail reveal" style="--d:.1s">
-      <span class="bb-mail-k">Prefer plain email?</span>
-      <span class="bb-mail-v">
-        <a href={`mailto:${CONTACT_EMAIL}`} data-umami-event="hire-mailto-plain">{CONTACT_EMAIL}</a>
-        <button type="button" class="copy-mail" data-copy={CONTACT_EMAIL} data-umami-event="hire-copy-email" aria-label={`Copy ${CONTACT_EMAIL}`}>copy</button>
-      </span>
+<div class="brief">
+  <div class="b-side">
+    <p class="lead">Fill this in and it becomes an email in your own mail app. It takes about a minute, and nothing is sent until you press send there.</p>
+    <div class="b-then">
+      <h3 class="t-3">What happens next</h3>
+      <ol class="b-next">{process.map((p) => <li><b>{p.name}</b> {p.text}</li>)}</ol>
     </div>
+    <p class="b-plain">Prefer plain email?<br /><a class="link" href={`mailto:${CONTACT_EMAIL}`} data-track="hire-mailto-plain">{CONTACT_EMAIL}</a> <Copy value={CONTACT_EMAIL} label={`Copy ${CONTACT_EMAIL}`} event="hire-copy-email" /></p>
   </div>
-
-  <div class="bb-card reveal" style="--d:.08s">
-    <form class="bb-form" action={`mailto:${CONTACT_EMAIL}`} method="post" enctype="text/plain" novalidate>
-      <div class="bb-row two">
-        <label class="bb-field">
-          <span class="bb-l">Your name <span class="bb-req" aria-hidden="true">*</span></span>
-          <input name="name" type="text" autocomplete="name" required aria-required="true" placeholder="Your full name" />
-        </label>
-        <label class="bb-field">
-          <span class="bb-l">Business or organisation</span>
-          <input name="business" type="text" autocomplete="organization" placeholder="Your business name" />
-        </label>
-      </div>
-      <div class="bb-row two">
-        <label class="bb-field">
-          <span class="bb-l">Current website <span class="bb-opt">if you have one</span></span>
-          <input name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" />
-        </label>
-        <label class="bb-field">
-          <span class="bb-l">Your phone <span class="bb-opt">optional</span></span>
-          <input name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="+91 00000 00000" />
-        </label>
-      </div>
-
-      <fieldset class="bb-set">
-        <legend class="bb-l">What do you need? <span class="bb-opt">pick any</span></legend>
-        <div class="bb-chips">
-          {briefNeeds.map((n) => (
-            <label class="bb-chip"><input type="checkbox" name="needs" value={n} /><span>{n}</span></label>
-          ))}
+  <div class="b-card">
+    <form action={`mailto:${CONTACT_EMAIL}`} method="post" enctype="text/plain" novalidate data-brief>
+      <fieldset>
+        <legend>You</legend>
+        <div class="two">
+          <div class="f"><label for="b-name">Your name</label><input id="b-name" name="name" autocomplete="name" required aria-describedby="b-err" /><p class="err" id="b-err" role="alert" hidden>Please add your name so I know who to reply to.</p></div>
+          <div class="f"><label for="b-biz">Business or organisation <small>optional</small></label><input id="b-biz" name="business" autocomplete="organization" /></div>
         </div>
       </fieldset>
-
-      <fieldset class="bb-set">
-        <legend class="bb-l">Budget <span class="bb-opt">optional</span></legend>
-        <div class="bb-budget">
-          <select name="currency" aria-label="Currency">
-            {briefCurrencies.map((c) => <option value={c} selected={c === 'INR'}>{c}</option>)}
-          </select>
-          <input name="budget" type="text" maxlength="40" aria-label="Budget amount" placeholder="20k - 30k" />
+      <fieldset>
+        <legend>The project</legend>
+        <p class="f-l" id="b-needs">What do you need? <small>pick any</small></p>
+        <div class="checks" role="group" aria-labelledby="b-needs">
+          {briefNeeds.map((n) => <label><input type="checkbox" name="needs" value={n} checked={n === pick} /><i aria-hidden="true"><Icon name="check" /></i><span>{n}</span></label>)}
         </div>
+        <label class="has"><input type="checkbox" data-has-site /><i aria-hidden="true"><Icon name="check" /></i><span>I already have a website</span></label>
+        <div class="fold" data-fold><div class="f"><label for="b-url">Its address</label><input id="b-url" name="website" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" /></div></div>
+        <div class="f"><label for="b-msg">What does the business do, and what should the site help with?</label><textarea id="b-msg" name="message" rows="4"></textarea></div>
       </fieldset>
-
-      <fieldset class="bb-set">
-        <legend class="bb-l">When do you need it?</legend>
-        <div class="bb-chips">
-          {briefTimelines.map((t) => (
-            <label class="bb-chip"><input type="radio" name="timeline" value={t} /><span>{t}</span></label>
-          ))}
+      <details class="b-extra" data-extra>
+        <summary><span class="t-3">Budget, timing, phone <small>optional</small></span><Icon name="plus" /></summary>
+        <div class="b-extra-in">
+        <div class="f">
+          <label for="b-budget">Budget</label>
+          <div class="money"><select name="currency" aria-label="Currency">{briefCurrencies.map((c) => <option selected={c === 'INR'}>{c}</option>)}</select><input id="b-budget" name="budget" maxlength="40" placeholder="A range is fine" /></div>
+          <label class="has unsure"><input type="checkbox" name="unsure" value="yes" data-unsure /><i aria-hidden="true"><Icon name="check" /></i><span>I haven’t settled on one yet</span></label>
         </div>
-      </fieldset>
-
-      <label class="bb-field">
-        <span class="bb-l">Anything else?</span>
-        <textarea name="message" rows="4" placeholder="What does the business do, and what should the site help with?"></textarea>
-      </label>
-
-      <div class="bb-submit">
-        <button type="submit" class="h-btn primary" data-umami-event="hire-brief-submit">Write the email <svg class="arr" aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-        <p class="bb-fine">Opens your email app with everything filled in, addressed to {CONTACT_EMAIL}.</p>
+        <div>
+          <p class="f-l" id="b-when">When do you need it?</p>
+          <div class="pills" role="radiogroup" aria-labelledby="b-when">
+            {briefTimelines.map((t) => <label><input type="radio" name="timeline" value={t} /><span>{t}</span></label>)}
+          </div>
+        </div>
+        <div class="f"><label for="b-tel">Your phone</label><input id="b-tel" name="phone" type="tel" autocomplete="tel" maxlength="40" /></div>
+        </div>
+      </details>
+      <div class="b-send">
+        <Button type="submit" icon="mail">Write the email</Button>
+        <p>Opens your email app with all of this filled in, addressed to {CONTACT_EMAIL}. You can change anything before it goes.</p>
       </div>
-      <p class="bb-err" role="alert" hidden>Please add your name so I know who to reply to.</p>
     </form>
-
-    <div class="bb-done" hidden tabindex="-1">
-      <p class="bb-done-k">Almost done</p>
-      <h3 class="bb-done-h">Your email app should now be open with the brief filled in. Just press send.</h3>
-      <p class="bb-done-p">Didn't open? Copy the brief below and send it to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from any email account.</p>
-      <pre class="bb-preview"></pre>
-      <div class="bb-done-actions">
-        <button type="button" class="h-btn primary bb-copy" data-umami-event="hire-brief-copy">Copy the brief</button>
-        <button type="button" class="copy-mail h-btn ghost" data-copy={CONTACT_EMAIL}>Copy email address</button>
-        <button type="button" class="bb-edit">Edit the brief</button>
+    <div class="b-done" hidden tabindex="-1" data-done>
+      <h3 class="t-2">Your email app should be open. Press send there and it reaches me.</h3>
+      <p>Nothing has been sent yet. If no email opened, copy the brief below and send it to <a class="link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from any email account.</p>
+      <pre data-preview class="rr-block"></pre>
+      <div class="b-acts">
+        <Button data-copy-brief data-track="hire-brief-copy" icon="copy">Copy the brief</Button>
+        <Button quiet data-edit icon="arrow-left">Edit it</Button>
       </div>
     </div>
   </div>
 </div>
-
 <script>
-  const form = document.querySelector<HTMLFormElement>('.bb-form');
-  const done = document.querySelector<HTMLElement>('.bb-done');
-  if (form && done) {
-    const EMAIL = form.action.replace(/^mailto:/, '');
-    const err = form.querySelector<HTMLElement>('.bb-err')!;
-    const nameInput = form.querySelector<HTMLInputElement>('input[name="name"]')!;
-    const preview = done.querySelector<HTMLElement>('.bb-preview')!;
-    let lastBody = '';
+  import { contact, copyText, reduced, track } from '../../scripts/ui';
+  const form = document.querySelector<HTMLFormElement>('[data-brief]')!;
+  const done = document.querySelector<HTMLElement>('[data-done]')!;
+  const email = form.action.replace('mailto:', '');
+  const name = form.elements.namedItem('name') as HTMLInputElement;
+  const site = form.elements.namedItem('website') as HTMLInputElement;
+  const has = form.querySelector<HTMLInputElement>('[data-has-site]')!;
+  const fold = form.querySelector<HTMLElement>('[data-fold]')!;
+  const err = form.querySelector<HTMLElement>('.err')!;
+  const label = form.querySelector<HTMLElement>('[type=submit] .btn-text')!;
+  const KEY = 'hire-draft';
+  let text = '';
 
-    const compose = () => {
-      const fd = new FormData(form);
-      const v = (k: string) => String(fd.get(k) ?? '').trim();
-      const needs = fd.getAll('needs').map(String);
-      const name = v('name');
-      const business = v('business');
-      const who = business || name;
-      const subject = `Project enquiry: ${who}${needs.length ? ` (${needs.slice(0, 2).join(', ')}${needs.length > 2 ? ', …' : ''})` : ''}`;
-      const lines = [
-        'Hi Kartik,',
-        '',
-        v('message') || "I'd like to talk about a project.",
-        '',
-        '— Project brief —',
-        `Name: ${name}`,
-        business ? `Business: ${business}` : null,
-        v('website') ? `Current website: ${v('website')}` : null,
-        // the lead's own number: optional, any format, never blocks sending
-        v('phone') ? `Phone: ${v('phone')}` : null,
-        needs.length > 0 ? `Needs: ${needs.join(', ')}` : null,
-        v('budget') ? `Budget: ${v('currency')} ${v('budget')}` : null,
-        v('timeline') ? `Timeline: ${v('timeline')}` : null,
-        '',
-        'Sent from jkartik.in/hire',
-      ];
-      // empty optional fields drop out entirely
-      const body = lines.filter((l): l is string => l !== null).join('\n');
-      return { subject, body };
-    };
+  const sync = () => { fold.classList.toggle('open', has.checked); fold.inert = !has.checked; };
+  const compose = () => {
+    const d = new FormData(form);
+    const v = (k: string) => String(d.get(k) ?? '').trim();
+    const needs = d.getAll('needs').map(String);
+    const subject = `Project enquiry: ${v('business') || v('name')}${needs.length ? ` (${needs.slice(0, 2).join(', ')}${needs.length > 2 ? ', …' : ''})` : ''}`;
+    const row = (k: string, value: string) => (value ? `${k}: ${value}` : null);
+    const body = [
+      'Hi Kartik,', '', v('message') || 'I’d like to talk about a project.', '', '— Project brief —',
+      row('Name', v('name')), row('Business', v('business')), row('Current website', has.checked ? v('website') : ''), row('Phone', v('phone')),
+      row('Needs', needs.join(', ')), row('Budget', v('budget') ? `${v('currency')} ${v('budget')}` : v('unsure') && 'not settled yet'), row('Timeline', v('timeline')),
+      '', `Sent from jkartik.in${location.pathname.replace(/\/$/, '')}`,
+    ].filter((l) => l !== null).join('\n');
+    return { subject, body };
+  };
 
-    form.addEventListener('input', () => { if (nameInput.value.trim()) { err.hidden = true; nameInput.removeAttribute('aria-invalid'); } });
+  // keep a draft in this tab, so a reload or a detour doesn't lose it
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify([has.checked, ...[...new FormData(form)].map(([k, v]) => [k, v])])); } catch {} };
+  try {
+    const [had, ...rows] = JSON.parse(sessionStorage.getItem(KEY) ?? '[false]') as [boolean, ...[string, string][]];
+    has.checked = had;
+    // a draft says what is ticked, so it also clears the box a service page ticks to begin with
+    if (rows.length) form.querySelectorAll<HTMLInputElement>('[name="needs"]').forEach((el) => (el.checked = false));
+    rows.forEach(([k, v]) => form.querySelectorAll<HTMLInputElement>(`[name="${k}"]`).forEach((el) => {
+      if (el.type === 'checkbox' || el.type === 'radio') { if (el.value === v) el.checked = true; } else el.value = v;
+    }));
+    // whatever a draft holds is in sight
+    if (rows.some(([k, v]) => v && ['budget', 'unsure', 'timeline', 'phone'].includes(k))) form.querySelector<HTMLDetailsElement>('[data-extra]')!.open = true;
+  } catch {}
+  sync();
+  form.addEventListener('input', () => track('hire-form-start'), { once: true });
+  form.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.value === 'Redesign or fix my site' && t.checked) has.checked = true;
+    sync(); save();
+    if (name.value.trim()) { err.hidden = true; name.removeAttribute('aria-invalid'); }
+  });
+  has.addEventListener('change', () => { if (has.checked) site.focus({ preventScroll: true }); });
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!nameInput.value.trim()) {
-        err.hidden = false;
-        nameInput.setAttribute('aria-invalid', 'true');
-        nameInput.focus();
-        return;
-      }
-      const { subject, body } = compose();
-      lastBody = `To: ${EMAIL}\nSubject: ${subject}\n\n${body}`;
-      preview.textContent = lastBody;
-      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      // show the fallback right away: if no mail app opens, the brief is one tap from the clipboard
-      form.hidden = true;
-      done.hidden = false;
+  // Safari focuses a field without scrolling to it, so do both
+  const toName = () => { name.focus({ preventScroll: true }); name.closest('.f')!.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!name.value.trim()) { err.hidden = false; name.setAttribute('aria-invalid', 'true'); toName(); return; }
+    const { subject, body } = compose();
+    text = `To: ${email}\nSubject: ${subject}\n\n${body}`;
+    done.querySelector('[data-preview]')!.textContent = text;
+    label.textContent = 'Opening your mail app';
+    // the brief is written and the mail app asked to open. Whether it was sent, nobody here can know.
+    track('hire-brief-submit'); contact('form');
+    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setTimeout(() => {
+      form.hidden = true; done.hidden = false; label.textContent = 'Write the email';
       done.focus({ preventScroll: true });
-      done.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    });
-
-    done.querySelector<HTMLButtonElement>('.bb-copy')!.addEventListener('click', (e) => {
-      const btn = e.currentTarget as HTMLButtonElement;
-      navigator.clipboard?.writeText(lastBody).then(() => {
-        btn.textContent = 'Copied';
-        setTimeout(() => { btn.textContent = 'Copy the brief'; }, 1600);
-      });
-    });
-
-    done.querySelector<HTMLButtonElement>('.bb-edit')!.addEventListener('click', () => {
-      done.hidden = true;
-      form.hidden = false;
-      nameInput.focus();
-    });
-  }
+      done.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
+    }, reduced.matches ? 0 : 500);
+  });
+  done.querySelector('[data-copy-brief]')!.addEventListener('click', () => copyText(text, 'Brief copied'));
+  done.querySelector('[data-edit]')!.addEventListener('click', () => { done.hidden = true; form.hidden = false; toName(); });
 </script>
+<style>
+  /* taller tap area; the underline stays on the text */
+  .b-plain .link { padding-block: 12px; background-origin: content-box; }
+  .brief { display: grid; grid-template-columns: 4fr 8fr; gap: clamp(32px, 5vw, 96px); align-items: start; }
+  .b-side { position: sticky; top: 40px; display: grid; gap: 30px; }
+  .b-then { display: grid; gap: 18px; }
+  .b-next { counter-reset: n; display: grid; gap: 14px; }
+  .b-next li { counter-increment: n; display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; }
+  .b-next li::before { content: counter(n); grid-row: span 2; font: 400 1.45rem/1.1 var(--display); color: var(--accent); }
+  .b-card { background: var(--paper-up); padding: clamp(20px, 3.6vw, 56px); }
+  fieldset { border: 0; padding: 0; margin: 0 0 40px; min-width: 0; display: grid; gap: 20px; }
+  legend { padding: 0; margin-bottom: 18px; font: 400 var(--t-3)/1 var(--display); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .f { display: grid; gap: 7px; }
+  .f label, .f-l { font-weight: 500; }
+  small { font-size: 1rem; font-weight: 400; color: var(--ink-2); }
+  input:not([type='checkbox'], [type='radio']), textarea, select { width: 100%; min-height: 50px; padding: 11px 14px; font: inherit; color: var(--ink); background: var(--paper); border: 0; border-bottom: 2px solid var(--ink-2); border-radius: 0; transition: border-color 0.15s, background 0.15s; }
+  input::placeholder, textarea::placeholder { color: var(--ink-2); opacity: 1; }
+  textarea { resize: vertical; min-height: 128px; line-height: 1.45; }
+  :is(input, textarea, select):not([type='checkbox'], [type='radio']):focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+  [aria-invalid='true'] { border-color: var(--bad) !important; }
+  .err { color: var(--bad); }
+  .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 4px 20px; }
+  .checks label, .has { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+  .checks input, .has input, .pills input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .checks i, .has i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; color: var(--on-accent); background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink-2); transition: background 0.12s, box-shadow 0.12s; }
+  .checks i :global(.icon), .has i :global(.icon) { clip-path: inset(0 100% 0 0); transition: clip-path 0.24s steps(5); }
+  :checked + i { background: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+  :checked + i :global(.icon) { clip-path: inset(0); }
+  :focus-visible + i, .pills :focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .fold { display: grid; grid-template-rows: 0fr; margin-top: -20px; transition: grid-template-rows 0.36s var(--out), margin 0.36s var(--out), visibility 0.36s; visibility: hidden; }
+  .fold > * { overflow: hidden; }
+  .fold.open { grid-template-rows: 1fr; margin-top: 0; visibility: visible; }
+  :global(html:not(.js)) .fold { grid-template-rows: 1fr; margin: 0; visibility: visible; }
+  :global(html:not(.js)) .has:not(.unsure) { display: none; }
+  .money { display: grid; grid-template-columns: 112px 1fr; gap: 8px; }
+  select { appearance: none; background: var(--paper) linear-gradient(currentColor 0 0) calc(100% - 16px) 24px / 8px 4px no-repeat; cursor: pointer; }
+  @supports (appearance: base-select) {
+    select, ::picker(select) { appearance: base-select; }
+    select { display: flex; align-items: center; }
+    select::picker-icon { display: none; }
+    ::picker(select) { border: 0; margin-top: 4px; padding: 4px; background: var(--ink); color: var(--paper); }
+    option { padding: 9px 12px; }
+    option:checked { background: var(--accent-l); color: #f4f4f0; }
+    option:not(:checked):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--paper) 18%, transparent); outline: 0; }
+    option::checkmark { display: none; }
+  }
+  .b-extra { margin-bottom: 36px; border-block: 1px solid var(--rule); }
+  .b-extra summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; cursor: pointer; list-style: none; transition: color 0.15s; }
+  .b-extra summary::-webkit-details-marker { display: none; }
+  .b-extra summary small { font-family: var(--text); letter-spacing: 0; white-space: nowrap; }
+  .b-extra summary :global(.icon) { flex: none; transition: transform 0.3s var(--out); }
+  .b-extra[open] summary :global(.icon) { transform: rotate(45deg); }
+  .b-extra-in { display: grid; gap: 24px; padding: 8px 0 30px; }
+  @media (hover: hover) { .b-extra summary:hover { color: var(--accent); } }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pills span { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; background: var(--paper); clip-path: var(--notch); cursor: pointer; transition: background 0.15s, color 0.15s; }
+  .pills label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pills :checked + span { background: var(--accent); color: var(--on-accent); }
+  @media (hover: hover) { .pills span:hover { background: var(--paper-down); } .pills :checked + span:hover { background: var(--accent); } }
+  .b-send { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+  .b-send p { flex: 1 1 260px; color: var(--ink-2); }
+  .b-done { display: grid; gap: 20px; outline: 0; }
+  .b-done[hidden] { display: none; }
+  pre { margin: 0; padding: 20px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: var(--paper); max-height: 420px; overflow: auto; }
+  .b-card :global(.btn.quiet .btn-bg) { background: var(--paper); }
+  .b-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+  /* one column: the line about it, the form, and then what happens next */
+  @media (max-width: 900px) { .brief { grid-template-columns: 1fr; } .b-side { display: contents; } .b-card { order: 1; } .b-then { order: 2; } .b-plain { order: 3; } }
+  @media (max-width: 560px) { .checks { grid-template-columns: 1fr 1fr; gap: 6px 14px; } .checks label { gap: 9px; line-height: 1.2; } .two { grid-template-columns: 1fr; } .b-card { margin-inline: calc(var(--pad) * -1); padding: 28px var(--pad); } }
+</style>

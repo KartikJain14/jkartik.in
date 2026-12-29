@@ -1,78 +1,96 @@
 ---
-title: "End-to-end encrypted file sharing: GhostShare's browser encryption design"
-description: "How I designed GhostShare's encrypted notes and file sharing with browser-side Argon2id, AES-256-GCM, direct uploads to Cloudflare R2 and explicit trust limits."
-seoDescription: "How GhostShare encrypts files in the browser with Argon2id and AES-256-GCM before uploading to Cloudflare R2, and where the trust boundaries remain."
+title: "What my server can and can't read: designing GhostShare's encryption"
+short: "Secret sharing"
+description: "GhostShare encrypts notes and files in the browser, so a stolen database is unreadable. One step in joining a room weakens that, and this is how to fix it."
 date: 2026-07-18
-updated: 2026-11-13
+updated: 2026-12-29
 tag: "Applied crypto"
-cover: "/projects/ghostshare.png"
+cover: "/art/ghostshare.png"
 ---
 
-**End-to-end encrypted file sharing encrypts content on the sender's device and decrypts it on the recipient's device, keeping the content key away from the storage server.** In [GhostShare](/projects/ghostshare/), I implemented this in the browser: Argon2id derives a room key, AES-256-GCM encrypts notes and file chunks, and Cloudflare R2 stores the encrypted uploads.
+Almost every "private" sharing tool has the same asterisk. The server *could* read your data, and it promises not to. One breach, one subpoena or one curious administrator, and the promise is gone.
 
-The goal is specific: a database or object-storage leak should not reveal the shared content without the room secret. The design still trusts the client code delivered to the browser, exposes metadata, and grants access to anyone with the room link. Those boundaries matter as much as the encryption algorithm.
+I built [GhostShare](/projects/ghostshare/) to shrink that asterisk. Notes and files are encrypted in your browser, and the server stores only the result. This post is about how that works and where it stops.
 
-## What does GhostShare's encryption protect against?
+<div class="admonition warning">
 
-The threat model covers an observer who can read stored ciphertext and server-side activity without obtaining the room secret. This includes a database leak, exposed objects, or an operator inspecting stored content. It does not cover an attacker who can change the JavaScript the browser executes; that attacker could steal the secret before encryption.
-
-That single assumption dictates everything else. If the server is hostile, the key can never reach it — which means the key has to live and die in the browser.
-
-<figure>
-  <img src="/blog/diag-ghostshare.png" alt="Flow diagram: plaintext is encrypted in the browser with an Argon2id-derived key before anything crosses to the server, which only ever stores ciphertext and a room id." />
-  <figcaption>The whole design in one line: encryption happens <em>before</em> the wire. Everything left of the dashed boundary is your browser; everything right of it only ever holds ciphertext.</figcaption>
-</figure>
-
-## How does a URL fragment keep the room secret out of HTTP requests?
-
-A room is identified by a secret that lives in the URL fragment — the part after `#`, which browsers famously *don't* send to the server. From that secret, the client derives an AES-256 key with **Argon2id**, a memory-hard KDF, so even if a room secret is weak, brute-forcing it is expensive.
-
-```ts
-// the room secret lives in the URL fragment (#…) — which browsers never send to the server
-const roomSecret = location.hash.slice(1);
-// derive the AES key from it, in-browser, with Argon2id (memory-hard, params tuned for the browser)
-const key = await argon2id({ password: roomSecret, salt });   // salt is per-room and isn't secret
-```
-
-Why Argon2id and not just `PBKDF2` or a raw hash? Because the room secret is the only thing standing between an attacker with the ciphertext and the plaintext. A memory-hard function makes an offline guessing attack cost real RAM per attempt, not just CPU.
-
-## How are files encrypted before upload to Cloudflare R2?
-
-Once the key exists, every write is encrypted with AES-256-GCM before it leaves the tab. GCM matters here specifically because it's **authenticated** — it doesn't just hide the content, it detects tampering, so a hostile server can't flip bits in your ciphertext and have you decrypt garbage that looks valid.
-
-```ts
-const iv = crypto.getRandomValues(new Uint8Array(12));   // fresh per message
-const ciphertext = await crypto.subtle.encrypt(
-  { name: "AES-GCM", iv }, key, new TextEncoder().encode(plaintext),
-);
-// what the server receives — an opaque blob and an IV, nothing it can read
-await POST(`/rooms/${roomId}`, { iv, blob: ciphertext });
-```
-
-Files take the same idea and stream it. Instead of sending a file through the app server, the client chunks it (~5 MiB), encrypts each chunk, and uploads directly to Cloudflare R2 with parallel PUTs, retries, and resume. The app server hands out short-lived signed upload URLs and otherwise never touches the bytes — which keeps big transfers off the origin *and* keeps them encrypted end to end.
-
-<div class="admonition info">
-
-**Don't roll your own crypto — compose vetted primitives.** Nothing here invents an algorithm. It's Argon2id + AES-GCM from the platform's Web Crypto and a reviewed WASM build, wired together carefully. The engineering is in the *protocol* — where keys live, what crosses the wire — not in the math.
+**Correction, 29 December 2026.** Earlier versions of this post were called "The server can't read this" and said the room secret never reaches the server. That's true of the encryption key and wrong about the password. When you join a room, the browser sends the password to the server to find it. I've rewritten the parts that depended on it, and [explain the gap below](#the-gap-the-password).
 
 </div>
 
-## How does realtime synchronization work with encrypted content?
+## Start with who you're defending against
 
-Collaboration is over Socket.IO with a Redis adapter so it scales past one node. But the realtime layer inherits the same rule: it moves **ciphertext**. A server relaying encrypted blobs between room members learns the shape of activity — who's connected, how often — but never content. That's an acceptable leak for this threat model; hiding metadata too is a much harder problem (and a different product).
+Before choosing an algorithm, it helps to write down who might be looking and what they'd get. For GhostShare, three cases are worth keeping apart:
 
-Rooms are ephemeral by construction: every room carries a TTL, and an hourly job reaps whatever's expired. "Delete" isn't a favor the server does you later — it's the default state everything decays into.
+- Someone who steals the **database**.
+- Someone who gets into the **storage bucket** where the files are.
+- Someone who controls the **running server**, whether that's an intruder or me.
 
-## What are the limits of browser-based end-to-end encryption?
+The first two should walk away with nothing they can read. The third is much harder to stop, for reasons that apply to nearly everything that runs in a browser.
 
-Zero-knowledge is a strong claim, so here's what it does *not* buy you:
+<figure>
+  <picture>
+    <source media="(max-width: 640px)" srcset="/blog/diag-ghostshare-m.png" />
+    <img src="/blog/diag-ghostshare.png" alt="In the browser, a key made from the password with Argon2id encrypts notes and files with AES-256-GCM. Only ciphertext crosses to the server, which stores it in Postgres and R2. The password also crosses when joining a room, and the server keeps only an HMAC of it." />
+  </picture>
+  <figcaption>What crosses the line. Content is always encrypted first. The password crosses once, on joining, and the server keeps only an HMAC of it.</figcaption>
+</figure>
 
-- **Metadata is visible.** Connection timing, blob sizes, room lifetimes — the server sees all of it. Content is safe; patterns aren't.
-- **The client is trusted.** If the page you're served is malicious, it's game over — the key is in that page. This is the fundamental limit of in-browser E2E: you're trusting the code delivery, so subresource integrity and a tight origin matter.
-- **One key per room, for now.** Rotating keys on membership change (re-wrapping chunk keys) is the next step; today, a leaked link is a leaked room.
+## From a password to a key
 
-The defensible claim is that the storage and relay services do not receive plaintext content or the room key during the intended client flow. This is an architecture description, not a claim of an independent security audit. Encryption also cannot force a recipient to forget content or prove that every server-side copy was deleted after expiry.
+A room has one password, and everybody who types it gets the same encryption key. The browser makes that key with **Argon2id**, mixing in a random salt and the room's ID so that two rooms with the same password would still have different keys.
 
----
+```ts
+const key = await argon2id({
+  password,
+  salt: concat(roomSalt, `ghostshare:${roomId}`),
+  memorySize: 64 * 1024,   // 64 MiB per guess
+  iterations: 3,
+  parallelism: 1,
+  hashLength: 32,          // an AES-256 key
+});
+```
 
-See the [GhostShare project overview](/projects/ghostshare/) for the stack and application features. For another example of keeping policy enforceable on the server, read how I handled [booking rules in a college administration system](/blog/when-a-form-becomes-infrastructure/). Both projects start with the same question: which component actually enforces the promise?
+Argon2id is slow on purpose, and hungry. People choose weak passwords, so an attacker holding the ciphertext will try a list of them. Needing 64 MiB of memory for every guess makes a list of a billion very expensive.
+
+## Encrypting before anything is sent
+
+Every note and every piece of a file goes through AES-256-GCM before it leaves the tab.
+
+```ts
+const iv = crypto.getRandomValues(new Uint8Array(12));   // fresh every time
+const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, bytes);
+```
+
+The GCM part means the ciphertext is also **authenticated**. If anyone changes a single bit of it on the server, decryption fails loudly instead of giving you something subtly different. File names are encrypted in the same way.
+
+Files are cut into 5 MiB chunks and uploaded four at a time, straight from the browser to Cloudflare R2, using signed links that expire within minutes. My server hands out the links and never carries the file. An interrupted upload can resume, because the browser can ask which chunks arrived.
+
+Live updates travel over Socket.IO, and those messages are ciphertext too.
+
+<div class="admonition info">
+
+**Nothing here is my own cryptography.** AES comes from the browser and Argon2id from a published WebAssembly build. What I designed is how they fit together, and as the next section shows, that is where the mistakes are.
+
+</div>
+
+## The gap: the password
+
+An invite link keeps the password after a `#`, in the part of a URL that browsers don't send to servers. The page reads it and then wipes it from the address bar. So far, so good.
+
+Then the page has to find the room. To do that it sends the password to the server, which computes an HMAC of it with a secret of its own, looks that up, and replies with the room's ID and salt. The password isn't stored or logged. A stolen database holds only HMACs, which are useless without the server's secret.
+
+But it was there, in memory, for a moment. Someone who had altered the running server could keep it, and with the ID and the salt could derive the same key you did.
+
+The way out is to never send the password. The browser would run it through Argon2id and split the result into two independent values: one to look the room up with, one to encrypt with. Only the first is sent, and it says nothing about the second. It changes how rooms are found, so existing rooms couldn't be carried across. Rooms expire within a month unless someone extends them, which makes that easier than most migrations. It isn't built yet.
+
+## What encryption doesn't hide
+
+- **The pattern.** The server sees when people connect, how many are in a room, and the type and size of each file.
+- **The page itself.** Your browser runs the code my server gives it. If somebody replaced that code, it could read everything before encrypting it. This is the limit of encryption in any web page, however good the protocol.
+- **A shared password.** Everyone in the room holds the same key for as long as it exists. You can't remove one person without starting again.
+- **A recipient.** They can copy what they read. Rooms expire and are deleted from the server, and nobody can delete a screenshot.
+
+So the accurate claim is smaller than the one I first made. GhostShare protects what you share if the database or the storage leaks, and asks you to trust the server while you're joining. It hasn't had an independent audit either.
+
+"Never" is an expensive word in a post about security. The code is what decides whether it's true.

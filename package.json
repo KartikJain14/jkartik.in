@@ -1,24 +1,35 @@
 {
-  "name": "jkartik.in",
+  "name": "jkartik.in-next",
   "type": "module",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && node scripts/build-agent-content.mjs",
+    "dev": "npm run -s pictures && astro dev",
+    "build": "npm run -s pictures && astro build",
+    "preview": "astro preview",
+    "preview:drafts": "npm run -s pictures && SHOW_DRAFTS=1 astro build --outDir .drafts && astro preview --outDir .drafts",
+    "check": "astro check",
+    "resume": "node scripts/build-resume.mjs",
+    "pictures": "node scripts/dither.mjs && node scripts/resume-previews.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "preview": "astro preview",
-    "resume": "node scripts/build-resume.mjs",
-    "astro": "astro"
+    "paid": "node scripts/paid.mjs"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
-    "astro": "^7.1.4",
-    "marked": "^18.0.7"
+    "astro": "^7.5.3",
+    "marked": "^18.4.4",
+    "pixelarticons": "^2.4.2",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@types/node": "^26.1.2",
-    "parse5": "^7.3.0"
+    "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/newsreader": "^6.0.2",
+    "@fontsource/departure-mono": "^6.0.1",
+    "@types/node": "^26.6.12",
+    "parse5": "^8.1.1",
+    "typescript": "^6.0.3"
   }
 }

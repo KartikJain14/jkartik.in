@@ -1,208 +1,106 @@
 # jkartik.in
 
-Personal site, blog, and project showcase. Built with [Astro](https://astro.build) —
-static output, no client framework, the "Ember" design system (warm editorial dark/light,
-one accent, film grain, scroll motion, no gradients).
+The source of [jkartik.in](https://jkartik.in/). Astro static site, no client framework, no CMS.
 
-## Develop
+How it is written: `docs/writing.md`. What to do each month: `docs/maintenance.md`. What is counted: `docs/analytics.md`.
 
-```bash
-npm install      # once
-npm run dev      # local dev server at http://localhost:4321
-npm run build    # static build → dist/
-npm run preview  # serve the built dist/ locally
+## Run it
+
+```sh
+npm install
+npm run dev       # work on it
+npm run build     # production build in dist/
+npm run preview   # serve dist/
+npm run check     # types and content schema
+npm run check:seo # titles, descriptions, dates, structured data, alt text, links and anchors in dist/
+npm run preview:drafts   # build and serve with the unapproved client reviews showing
+npm run resume    # rebuild the résumé PDFs from resume/
+node art/render.mjs <name>     # draw the dotted object of a project or article from art/scenes/
+node art/diagrams.mjs <name>   # print a diagram from art/diagrams/, wide and for phones
+node art/cards.mjs <name>      # draw the picture a shared project or article shows
+npm run pictures  # redraw the dot prints and smaller copies (dev and build do this by themselves)
+npm run indexnow -- --submit   # after publishing: tell Bing and others which pages changed
+npm run paid -- <amount> <currency> <source>   # note a payment in Umami, see docs/analytics.md
 ```
 
-## Project layout
+## Add, edit or remove content
 
-```
-public/                     static assets served at the site root
-  Kartik_Resume.pdf         résumé — compiled from resume/Kartik_Resume.tex at build
-  favicon.ico, kartik.png   icons / OG image
-  robots.txt, llms.txt      crawler files
-  site.webmanifest
-  .well-known/security.txt
-src/
-  styles/global.css         the whole Ember design system
-  layouts/Base.astro        <head>/SEO, nav, footer, motion, console easter egg
-  components/               Nav, Footer, PostCard, ProjectCard
-  lib/covers.ts             generates the abstract SVG cover art
-  content/
-    blog/*.md               one markdown file per post
-    projects/*.md           one markdown file per project
-  content.config.ts         frontmatter schema for both collections
-  pages/                    index, blog/, blog/[slug], projects/, projects/[slug], 404
-```
+| To… | Do this |
+|---|---|
+| Add a post | Copy `src/content/blog/_template.md` to `src/content/blog/<slug>.md`. Images go in `public/blog/`. Add its line to `public/llms-full.txt`; the check says which. Then `node art/cards.mjs <slug>`. |
+| Add a project | Copy `src/content/projects/_template.md` to `src/content/projects/<slug>.md`. Images go in `public/projects/`. Then `node art/cards.mjs <slug>`. |
+| Give one a picture | See “Pictures” below |
+| Remove one | Delete its file and its images, also in `public/art/`, `art/scenes/` and `public/og/`. |
+| Reorder or feature a project | Change `order` (lower is earlier) or `featured`. The homepage shows the first six. |
+| Add a client site | Add an entry to `src/data/showcase.ts` and `<slug>-desktop.webp` and `<slug>-mobile.webp` to `public/hire/shots/`. Counts, filters and the gallery follow. |
+| Change hire copy, FAQ, quotes | `src/data/hire.ts` |
+| Change or add a page under `/hire/` | `src/content/services/<slug>.md`, from `_template.md` there. The menu, search, sitemap, structured data and the list at the end of the other pages follow. Its card on `/hire/` is in `services` in `src/data/hire.ts`. Then draw its share image with `scripts/og.mjs`, and add its line to `public/llms.txt` and `public/llms-full.txt`. |
+| Publish a client review | Set `approved` in `src/data/quote-drafts.ts`, once the client has agreed to the exact text. The four on `/hire/` are named in `hireQuotes` in `src/data/hire.ts`; the pages under it show the reviews of the work they show |
+| Count a new press | `data-track` on the link or button. Names and rules: `docs/analytics.md` |
+| Show typed text again somewhere | Give that element `class="rr-block"`, so that it is left out of recordings |
+| Change the email address or the link to the previous version | `src/data/site.ts` (`OLD_SITE`), then `public/llms.txt`, `public/humans.txt` and `resume/` |
+| Change a résumé | `resume/CAREER.md` and `resume/facts.tex`, then `npm run resume`. Sizes, dates and first-page pictures follow. Guide: `resume/README.md` |
+| Add a résumé | A `.tex` file in `resume/roles/`, `npm run resume`, and an entry in `src/data/resumes.ts` |
+| Add a research case | `src/data/disclosures.ts`. Pick its `group`; add `year` only if you know it |
+| Write a post and see it as you type | `/blog/preview/`. It stays in your browser |
+| Put a file name on a code block | ```` ```ts title="server.ts" ```` |
+| Give a picture a caption | `![what it shows](/blog/picture.png "The caption")` |
+| Change homepage copy and roles | `src/data/home.ts` |
+| Add a photo to the collage | Put it in `public/me/`, add a line to `collage` in `src/data/home.ts` |
+| Change a hero portrait | Replace the photo in `photos/`, set its crop in `PORTRAITS` in `scripts/dither.mjs` |
+| Speed of the line round the search box | `--search-line` in `src/styles/design.css` |
+| What the footer face says when poked | `STEPS` in `src/scripts/buddy.ts` |
+| Finer or bolder dots, larger or smaller opening | `--dot` and `--brush` in `src/styles/design.css` |
+| Change ink, paper, typeface, sizes, dots, corners, speed | `src/styles/design.css` |
 
-## Add a blog post
+Every list, related posts, search, RSS, the sitemap, and the Markdown pages come from these files. A post or project without a cover gets its title as the picture. `../checks/content.sh` adds and removes a sample of each to prove it.
 
-**Copy `src/content/blog/_template.md`** to `src/content/blog/<slug>.md`, then delete
-what you don't need. It publishes at `/blog/<slug>/`. The template demonstrates every
-supported feature (all frontmatter fields + drop cap, headings, lists, task lists,
-quotes, code, images, captioned figures, tables, strikethrough, dividers) so you never
-have to implement anything — just edit and delete.
+## Analytics
 
-Files whose name starts with `_` (like `_template.md`) are **ignored** — they never
-build, never appear in listings, and never hit the sitemap. Same for `draft: true`.
+My own Umami, at `stats.jkartik.in`: page views, events, speed, errors, and, when they are switched on there, replays and heatmaps. Only the build in `.github/workflows/publish.yml` counts, and only on jkartik.in. What is sent, and how to set up each page of Umami: `docs/analytics.md`.
 
-That's it — the homepage "Writing" grid, the `/blog/` listing (newest = featured),
-the sitemap, and prev/next links all update automatically.
+## Where things are
 
-Images: drop the file in `public/blog/` and reference it as `/blog/your-image.jpg`.
+- `src/styles/design.css`: every setting that is a matter of taste. Start here to change the look.
+- `src/styles/global.css`: type, buttons, dock, search, motion, all built from those settings.
+- `src/components/`: shared parts, with `hire/` for that page.
+- `scripts/dither.mjs`: before every dev and build, prints images as one-ink dot plates and makes smaller copies of every screenshot and photo in `public/_d/`. `srcsetFor()` in `src/lib/pictures.ts` lists them for an `<img>`. Always give `sizes={sizesFor('…')}` with it, as wide as the picture is really shown, or the browser takes a larger one than it needs. Pictures in Markdown get both by themselves.
+- `scripts/preload-modules.mjs`: after the build, names every script a page needs in its head, so they load together.
+- `src/lib/prose.mjs`: turns Markdown's HTML into the site's code blocks, figures and tables. The draft page uses the same code.
+- `resume/`: the résumés and the master profile. Start with `resume/README.md`.
+- `scripts/build-resume.mjs`: builds and checks the résumé PDFs. `scripts/ats-check.mjs` gives a rough score.
+- `scripts/resume-previews.mjs`: first page, size and date of every PDF.
+- `src/scripts/recorder.ts`: starts Umami's replays and heatmaps, and says who is never recorded. `scripts/paid.mjs`: notes a payment.
+- `scripts/build-agent-content.mjs`: Markdown and search text of every page, at the end of each build.
+- `docker/`, `Dockerfile`, `compose.prod.yml`: the server. Every redirect and security header is in `docker/nginx.conf`.
+- `scripts/og.mjs`: redraws the link-preview images from the real pages: the homepage, `/hire/` and each page under it. Run by hand after a design change or a new service page.
+- `scripts/skeleton.mjs`: draws the skeleton on `/hire/` (poses and frames at the top of the file) into `src/styles/skeleton.png`. Run by hand after changing it.
+- `scripts/favicon.mjs`: draws the tab icon, a pixel face. Run by hand after changing the drawing or the ink.
+- `docs/`: writing, analytics, maintenance.
+- `.github/`: `quality.yml` checks every pull request, `publish.yml` publishes, Dependabot updates once a month.
 
-After a substantial revision, set `updated: YYYY-MM-DD` without changing the original
-`date`. It updates the visible byline, article metadata and sitemap. Optional `socialImage`
-selects a representative large image for sharing when the original cover is too small.
+## Keeping it light
 
-Run `npm run build && npm run check:seo` to check search metadata, dates, structured data,
-article image sizes and internal links. See [search visibility](docs/search-visibility.md)
-for supported search appearances, IndexNow and post-deployment webmaster setup.
+- An animation that never ends gets `data-loop` on its element. It then stands still while it is off screen (`ui.ts`, `global.css`). Move it in steps, not smoothly: ten to fifteen a second look the same here and cost far less.
+- Styles travel inside each page (`inlineStylesheets` in `astro.config.mjs`), so the first visit paints one round trip earlier.
+- The stand-in fonts at the top of `global.css` have the width and height of the real ones. A new typeface needs its own numbers there, or the text jumps when it arrives.
 
-### Authoring features (all shown in `_template.md`)
+## Without scripts, and on paper
 
-- **Syntax highlighting** — put a language after the code fence; colours are automatic.
-- **Copy button** — appears on hover over any code block.
-- **Callouts** — `<div class="admonition info|warning|error|success">` (see template).
-- **Embeds** — YouTube `<iframe>` and self-hosted `<video>` (file in `public/blog/`).
-- **Live preview** — open **`/blog/preview/`** on a laptop: a client-side split-pane
-  editor (edit Markdown, see it rendered in the real theme). Personal, desktop-only,
-  `noindex`, not linked, not in the sitemap — no server component.
+Every page must also work without its scripts and on paper. A button that only a script can answer is hidden by `html:not(.js)` (the end of `global.css`, or the component itself). `@media print` there turns every page dark on white, opens the folds and leaves out what only works on a screen; give a new section that isn't meant for paper a line in it. Start a view transition with `viewChange()` from `src/scripts/ui.ts`: a second press cuts the first one short, and that would otherwise be counted as an error.
 
-## Add a project
+## Pictures
 
-**Copy `src/content/projects/_template.md`** to `src/content/projects/<slug>.md`, then
-delete what you don't need. It publishes at `/projects/<slug>/`. The meta bar
-(role/year/status), the Live/Source buttons, and the tech chips all render from the
-frontmatter — you just write the case-study body. The frontmatter fields:
+A project or article shows, in this order: its real screenshot or photo (`photo:` in the file, or `projectPhotos` and `projectPhones` in `src/data/home.ts`), its `cover:`, or else its title.
 
-```markdown
----
-title: "Project name"
-description: "One-line summary."
-tag: "Backend"                 # drives the auto cover art
-stack: ["Node.js", "PostgreSQL", "Redis"]
-role: "Backend & infra"
-year: 2026
-status: "In production"
-live: "https://example.com"    # optional → renders a "Live site" button
-source: "https://github.com/…" # optional → renders a "Source" button
-featured: true                 # optional → this is the big card on /projects/
-order: 1                       # sort order (lower = earlier)
----
-```
+- **Dotted objects**: `cover: "/art/<name>.png"`. For anything without a screenshot. `art/scenes/<name>.mjs` describes a small 3D object, `node art/render.mjs <name>` lights it and prints it as dots; the file is a mask, so it takes the colours of the theme. `art/kit.mjs` has the parts and explains itself; `art/scenes/bad-db.mjs` is a short example.
+- **Diagrams**: `art/diagrams/<name>.html`, look in `art/diagrams.css`, printed with `node art/diagrams.mjs <name>` to `public/blog/`. One ink on the paper colour `#e4e1d8`, no greys: that is how the site knows a diagram, and in the dark theme it swaps light and dark. If the paper colour in `design.css` changes, change it there and in `src/lib/pictures.ts` too, and print them again.
+- **Share cards** (LinkedIn, WhatsApp): `node art/cards.mjs` draws all of them from the titles and the pictures above. `scripts/og.mjs` does the homepage, `/hire/` and its pages.
 
-## Cover art
+The three `art/` commands are run by hand; their results are kept in the project, so building the site needs none of it. Diagrams and cards use the browser that `npx playwright install chromium-headless-shell` installs.
 
-If a post/project doesn't set `cover:`, `src/lib/covers.ts` generates a flat, on-brand
-SVG cover from its `tag`. To use a real image, drop it in `public/` and point `cover:` at it.
+Screenshots rest as a grey newsprint print and turn to colour under the pointer, or in the middle of the screen on touch. Mark a picture with `data-lit` to give it this; set `--print-l` and `--print-d` to `none` in `design.css` to keep everything in colour. Wide tiles are 16:10, so 1200 × 750 pictures fit without cropping.
 
-## When facts change
+MPSTME ACM is the live site, mpstmeacm.com. GhostShare, Railway Concession and Delego are the real apps run locally with made-up sample data ("Student 01", SAP ID 70000000000), so no real student or user appears. Keep it that way when you retake them.
 
-Update `public/llms.txt` and `public/llms-full.txt` (machine-readable profiles) and
-`src/lib/seo.ts` (the JSON-LD `Person`, the descriptor, and the `/hire/` services). The
-sitemap is generated at build time by `src/pages/sitemap.xml.ts` (served at `/sitemap.xml`):
-it reads the collections, finds new pages under `src/pages/`, and globs `public/resume/*.pdf`,
-so new posts, projects, pages and résumés appear automatically.
-
-## Résumé
-
-The résumé served at `/Kartik_Resume.pdf` is a **committed file** — the build just serves it.
-
-- Source: `resume/Kartik_Resume.tex` (edit this).
-- Compile it **locally** with `npm run resume` (uses
-  [tectonic](https://tectonic-typesetting.github.io) — install it once via
-  `sudo pacman -S tectonic` / `apt` / `brew` / `cargo install tectonic`), then commit the
-  updated `public/Kartik_Resume.pdf`.
-- The site build and CI do **not** compile the PDF — no LaTeX toolchain in the pipeline.
-
-## Docker
-
-One multi-stage image builds the site. Nginx serves the static pages and assets, and
-forwards agent search, Markdown requests, MCP, and A2A to a loopback Node process.
-The Node process uses an index built from the public HTML pages in the sitemap.
-
-```bash
-docker compose up --build      # → http://localhost:8080
-# or
-docker build -t jkartik-in .
-docker run -p 8080:80 jkartik-in
-```
-
-- The **build stage** installs `git` (so the sitemap can date each page from git history),
-  runs `npm run build`, then is discarded.
-- `.git` is intentionally **kept** out of `.dockerignore` — the sitemap's `lastmod` values
-  come from each file's last commit, so the build needs history.
-
-Use the Docker preview to check discovery headers and agent endpoints.
-
-```bash
-curl -i -H 'Accept: text/markdown' http://localhost:8080/
-curl -i 'http://localhost:8080/.well-known/search?q=backend'
-```
-
-## Deploy (GHCR + Watchtower on your Ubuntu server)
-
-Pull-based — **no SSH keys or deploy secrets in GitHub, no inbound access to the server:**
-
-- **CI** (`.github/workflows/publish.yml`) — on push to `main`, builds the image and pushes
-  `ghcr.io/kartikjain14/jkartik.in:<sha>` + `:latest` to GHCR (Actions layer cache keeps it
-  fast). PRs build only.
-- **The server** runs the app container **plus Watchtower** (`compose.prod.yml`). Watchtower
-  polls GHCR and, when a new `:latest` appears, pulls it and recreates the container itself.
-
-The only GitHub credential involved is the automatic `GITHUB_TOKEN` (for pushing to GHCR).
-
-**One-time server setup (Ubuntu):**
-
-```bash
-# Docker + compose plugin
-curl -fsSL https://get.docker.com | sh
-sudo usermod -aG docker "$USER"          # then log out and back in
-
-# grab compose.prod.yml — the only file the server needs
-mkdir -p ~/apps/jkartik.in && cd ~/apps/jkartik.in
-curl -O https://raw.githubusercontent.com/KartikJain14/jkartik.in/main/compose.prod.yml
-```
-
-Push once so the image exists, then make the GHCR package **public** (GitHub → your profile →
-Packages → `jkartik.in` → Package settings → visibility → Public) so the server pulls without
-auth. (To keep it private, `docker login ghcr.io` on the server with a PAT instead.) Then:
-
-```bash
-docker compose -f compose.prod.yml up -d   # app on 127.0.0.1:8080 + Watchtower
-```
-
-**Front it with your existing nginx + TLS** (jkartik.in → the container):
-
-```nginx
-server {
-    server_name jkartik.in;
-    location / {
-        proxy_pass         http://127.0.0.1:8080;
-        proxy_set_header   Host              $host;
-        proxy_set_header   X-Real-IP         $remote_addr;
-        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
-        proxy_set_header   X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-```bash
-sudo certbot --nginx -d jkartik.in       # HTTPS via Let's Encrypt
-```
-
-After that, **just push to `main`** — CI publishes, and within ~60s Watchtower updates the live
-container. Nothing else to run.
-
-**Rollback** — revert the commit and push (CI rebuilds `:latest`, Watchtower picks it up), or
-pin an old image immediately on the server:
-
-```bash
-cd ~/apps/jkartik.in
-docker compose -f compose.prod.yml stop watchtower
-docker run -d --name jkartik-in --restart unless-stopped -p 127.0.0.1:8080:80 \
-  ghcr.io/kartikjain14/jkartik.in:<old-sha>
-```
-
-> Watchtower mounts the Docker socket (`/var/run/docker.sock`) — effectively host root. That's
-> the standard trade-off for auto-updates; `--label-enable` scopes it to just this container.
+Fonts are self-hosted (Redaction, Newsreader, Departure Mono, all OFL). Icons are Pixelarticons (MIT).

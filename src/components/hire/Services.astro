@@ -1,15 +1,101 @@
 ---
-// Services, A to Z, in client language. Each cell: what it is, what's included, and one real
-// line of proof. Full-cell hover highlight, like the research rows.
+// What I can be hired for: six cards, each leading to its own page. The pictures are real: sites from the work
+// section, the phone app, and a lock made of my own published findings.
 import { services } from '../../data/hire';
+import { disclosures } from '../../data/disclosures';
+import Icon from '../Icon.astro';
+// scrambled until someone looks closer (scripts/cipher.ts)
+const findings = disclosures.map((d) => `${d.org}: ${d.type.split(' · ')[0]}`.toLowerCase());
+import { sizesFor, srcsetFor } from '../../lib/content';
+const shot = (n: string, k = 'desktop') => `/hire/shots/${n}-${k}.webp`;
+const pictures: Record<string, [string, string?][]> = {
+  websites: [['ai4hce'], ['marketing-machines']],
+  'online-stores': [['schon-zapato', 'mobile'], ['khoy', 'mobile']],
+  'web-apps': [['railway-concession']],
+  'event-websites': [['elev8']],
+  'mobile-apps': [['eguru', 'mobile']],
+};
 ---
-<ul class="sv-grid" role="list">
-  {services.map((s, i) => (
-    <li class="sv reveal" id={s.slug} style={`--d:${((i % 2) * 0.06).toFixed(2)}s`}>
-      <h3 class="sv-name">{s.name}</h3>
-      <p class="sv-what">{s.what}</p>
-      <p class="sv-inc"><span class="sr-only">Includes: </span>{s.includes.join(' · ')}</p>
-      <p class="sv-proof">{s.proof}</p>
+<ul class="svc">
+  {services.map((s) => (
+    <li class={`s-${s.slug}`} id={s.slug}>
+      <div class="s-pic" aria-hidden="true" data-lit>
+        {(pictures[s.slug] ?? []).map(([n, k]) => <img src={shot(n, k)} srcset={srcsetFor(shot(n, k))} sizes={sizesFor(k ? '(max-width: 700px) 64px, 200px' : '(max-width: 700px) 200px, (max-width: 1100px) 48vw, 460px')} alt="" loading="lazy" width={k ? 780 : 1200} height={k ? 1688 : 750} />)}
+        {s.slug === 'security' && <div class="s-lock"><canvas data-cipher={JSON.stringify(findings)}></canvas></div>}
+      </div>
+      <div class="s-text">
+        <h3 class="t-3" data-loop={s.slug === 'security' ? '' : undefined}><a href={`/hire/${s.page}/`}>{s.name}</a></h3>
+        <p>{s.what}</p>
+      </div>
+      <Icon name="arrow-right" size={24} />
     </li>
   ))}
 </ul>
+<script>import '../../scripts/cipher';</script>
+<style>
+  .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+  .svc li { position: relative; display: flex; flex-direction: column; background: var(--paper-up); scroll-margin-top: 24px; transition: transform 0.35s var(--out); }
+  .s-text { display: grid; gap: 8px; padding: clamp(18px, 1.6vw, 26px) clamp(56px, 4.6vw, 72px) clamp(22px, 2vw, 30px) clamp(18px, 1.6vw, 26px); align-content: start; }
+  .svc h3 { line-height: 1.05; }
+  .svc h3 a { color: inherit; text-decoration: none; }
+  /* the whole card is the link */
+  .svc h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .svc h3 a:focus-visible { outline: 0; }
+  .svc li:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .svc li > :global(.icon) { position: absolute; right: clamp(16px, 1.4vw, 24px); bottom: clamp(22px, 2vw, 30px); transition: transform 0.35s var(--out); }
+  .svc li:active { transform: scale(0.99); }
+  .s-pic { position: relative; overflow: hidden; height: clamp(200px, 17vw, 270px); background: var(--paper-down); }
+  .s-pic img { display: block; height: auto; transition: transform 0.6s var(--out); }
+  .s-websites .s-pic, .s-mobile-apps .s-pic { background: var(--slab); }
+  .s-websites img { position: absolute; width: 66%; box-shadow: 0 18px 40px -18px rgb(10 12 20 / 0.7); }
+  .s-websites img:first-child { right: 5%; top: 9%; }
+  .s-websites img:last-child { left: 5%; top: 32%; }
+  .s-online-stores img { position: absolute; width: 34%; top: 12%; left: 13%; border: 6px solid #14161c; }
+  .s-online-stores img:last-child { left: auto; right: 13%; top: 26%; }
+  .s-web-apps img, .s-event-websites img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .s-mobile-apps img { width: 44%; margin: 7% auto 0; border: 6px solid #57534a; }
+  /* the security card: a lock of scrambled text that opens under the pointer */
+  .s-security { background: var(--slab) !important; color: var(--on-slab); --rainbow: linear-gradient(100deg, #eb5f57, #f58b57, #fac35f, #91c882, #82aadc, #9b82c8, #c882b4, #eb5f57); }
+  .s-security .s-pic { background: none; color: inherit; }
+  .s-lock { position: absolute; inset: 0; }
+  .s-security canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  /* its name shimmers letter by letter. The colour lives only here. */
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .s-security h3 { color: transparent; justify-self: start; background: linear-gradient(100deg, transparent 0 40%, #eb5f57 43%, #f58b57 45%, #fac35f 47%, #91c882 50%, #82aadc 53%, #9b82c8 55%, #c882b4 57%, transparent 60%) 100% 0 / 340% 100% no-repeat, linear-gradient(var(--on-slab) 0 0); -webkit-background-clip: text; background-clip: text; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .svc li:hover > :global(.icon) { transform: translateX(6px); }
+    .svc li:hover img:first-child { transform: translateY(-8px); }
+    .svc li:hover img:last-child:not(:first-child) { transform: translateY(8px); }
+    .s-web-apps:hover img:first-child, .s-event-websites:hover img:first-child { transform: scale(1.04) !important; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* three times, then it rests */
+    .s-security h3 { animation: shimmer 5s steps(60) 3; }
+    @keyframes shimmer { 0%, 30% { background-position: 100% 0, 0 0; } 75%, 100% { background-position: 0 0, 0 0; } }
+  }
+  @media (hover: hover) {
+    .s-security:hover h3 { background-image: var(--rainbow), none; background-size: 200% 100%, 0 0; animation: run 2.2s steps(33) infinite; }
+  }
+  @keyframes run { from { background-position: 200% 0, 0 0; } to { background-position: 0 0, 0 0; } }
+  @media (max-width: 1100px) { .svc { grid-template-columns: 1fr 1fr; } }
+  /* phones: a row each, the picture as a square on the left */
+  @media (max-width: 700px) {
+    .svc { grid-template-columns: 1fr; gap: 10px; }
+    .svc li { display: grid; grid-template-columns: 108px 1fr; min-height: 118px; }
+    .s-pic { height: 100%; }
+    .s-text { gap: 5px; padding: 14px 44px 16px 16px; align-content: center; }
+    .svc li > :global(.icon) { right: 14px; bottom: calc(50% - 12px); }
+    .s-websites img { width: 120%; }
+    .s-websites img:first-child { right: auto; left: 12%; top: 10%; }
+    .s-websites img:last-child { left: 12%; top: 52%; }
+    .s-online-stores img { width: 42%; left: 6%; border-width: 3px; }
+    .s-online-stores img:last-child { right: 6%; }
+    .s-web-apps img, .s-event-websites img { object-position: 0 0; }
+    .s-mobile-apps img { width: 58%; margin-top: 12%; border-width: 3px; }
+    /* the lock is drawn at its usual size and shown at half */
+    .s-lock { inset: 0 auto auto 0; width: 200%; height: 200%; transform: scale(0.5); transform-origin: 0 0; }
+  }
+  /* on paper the hidden words are just words */
+  @media print { .s-security { color: inherit; } .s-security h3 { color: inherit !important; background: none !important; } .s-security .s-pic { display: none; } }
+</style>

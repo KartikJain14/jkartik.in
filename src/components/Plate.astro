@@ -1,0 +1,31 @@
+---
+// A photo or screenshot. It starts as a dithered plate, one ink on paper, and resolves into the real picture when it
+// scrolls into view.
+import { plateFor, sizeOf, sizesFor, srcsetFor } from '../lib/content';
+
+interface Props {
+  src: string;
+  alt?: string;
+  ratio?: string;
+  position?: string;
+  eager?: boolean;
+  /** how wide it is shown, for picking one of the smaller copies */
+  sizes?: string;
+  class?: string;
+  /** address of the page this picture belongs to: it travels there when the page is opened (layouts/Base.astro) */
+  travel?: string;
+}
+const { src, alt = '', ratio, position = 'top', eager = false, sizes = '(max-width: 760px) 92vw, 760px', class: cls, travel } = Astro.props;
+const { width, height } = sizeOf(src);
+const plate = plateFor(src);
+const srcset = srcsetFor(src);
+const style = [
+  `--ar:${ratio ?? `${width}/${height}`}`,
+  `--at:${position}`,
+  plate ? `--plate:url(${plate})` : '',
+].filter(Boolean).join(';');
+---
+<span class:list={['plate', plate && 'plate-develop', cls]} style={style} data-plate={plate ? '' : undefined} data-lit data-travel={travel}>
+  <img src={src} srcset={srcset} sizes={srcset && sizesFor(sizes)} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  {plate && <span class="plate-print" aria-hidden="true"></span>}
+</span>

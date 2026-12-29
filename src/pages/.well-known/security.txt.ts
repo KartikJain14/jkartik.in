@@ -4,7 +4,7 @@ export function GET() {
   const exp = new Date(Date.UTC(now.getUTCFullYear() + 1, now.getUTCMonth(), now.getUTCDate()));
   const body = [
     '# Security policy for jkartik.in',
-    'Contact: mailto:security@jkartik.in',
+    'Contact: mailto:contact@jkartik.in',
     'Expires: ' + exp.toISOString(),
     'Preferred-Languages: en',
     'Canonical: https://jkartik.in/.well-known/security.txt',

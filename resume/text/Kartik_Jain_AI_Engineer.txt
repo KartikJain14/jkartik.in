@@ -1,0 +1,65 @@
+Kartik Jain
+AI Engineering | LLM Applications and Agent Tooling
+Mumbai, India | contact@jkartik.in | jkartik.in | github.com/KartikJain14 | linkedin.com/in/kartikjain1410
+
+SUMMARY
+Third-year B.Tech IT student who puts language models into working software: agent skills for a company’s internal
+work, quizzes generated from live-class transcripts, and an open-source MCP server for AI agents.
+
+EDUCATION
+SVKM’s NMIMS, Mukesh Patel School of Technology Management & Engineering (MPSTME)
+B.Tech in Information Technology | CGPA 8.34/10
+Jul 2024 – Apr 2028 (expected)
+Coursework: Principles of Artificial Intelligence, Data Warehousing and Mining, Probability and Statistics, Linear
+Algebra and Differential Equations, Data Structures and Algorithms
+
+EXPERIENCE
+Techwondoe | AI Backend Intern
+Nov 2026 – Dec 2026
+• Solved a long-standing operations problem at the company by designing and building automation workflows and
+custom AI agent skills.
+• Automated workflows with the GitHub CLI, then turned them into AI agents for internal use at the company.
+• Evaluated self-hosted platforms against the company’s infrastructure and needs; the evidence shaped which one it
+adopted. Wrote the documentation and recorded the video tutorials for the rollout.
+VisionRise Technosoft Pvt. Ltd. | Software Developer Intern
+May 2026 – Oct 2026
+• Built quiz generation from live-class transcripts with Gemini: output is held to a JSON schema, validated again
+before saving, and stays a draft until the instructor publishes it.
+• Designed and built a white-label learning platform from database to app store: a 260+ endpoint REST API
+(TypeScript, Express, PostgreSQL) and a React Native app, live on Google Play as Rise Academy and eGuru.
+• Integrated Zoom live classes through signature-verified webhooks: a unique index drops repeated join events, and
+recording downloads are claimed atomically and retried after a crash.
+R.U.D.R.A Cybersecurity Pvt. Ltd. | Security Engineer Intern
+May 2025 – Jul 2025
+• Replaced an external tool costing ~$20,000 a year with attack-surface monitoring built on BBOT.
+• Built a custom Semgrep (SAST) module that maps findings in large codebases as a Neo4j graph.
+
+PROJECTS
+Fool The LLM | TypeScript, Next.js, Express, PostgreSQL, Gemini | Apr 2026
+• Built and ran a prompt-injection contest for ~70 participants: players attack a Gemini model guarding a secret
+across escalating levels, with a token budget per player and live logs for organizers.
+Lite Mail MCP | Go, OAuth 2.0, SMTP, IMAP, Docker | github.com/KartikJain14/lite-mail-mcp | Dec 2026
+• Built an open-source Model Context Protocol (MCP) server that lets AI agents send email through the owner’s own
+mail server, with OAuth (PKCE), sending limits and encrypted credentials.
+• Made retries safe: each send is recorded before SMTP starts, so repeating an idempotency key returns the first
+result instead of sending again. CI runs the tests with Go’s race detector.
+usb-ai | Python, llama.cpp | github.com/KartikJain14/usb-ai | May 2026
+• Packed an offline coding assistant into a single Windows file: a quantized Gemma 2 2B model runs on the CPU
+through llama.cpp and streams formatted answers, with nothing to install and no network access.
+
+SECURITY RESEARCH
+
+jkartik.in/research
+
+• Placed 1st on the global leaderboard of chat.win’s AI Jailbreakathon (LLM prompt attack and defense).
+• Awarded a $1,500 bug bounty by Meta for a privilege-escalation vulnerability in WhatsApp.
+
+LEADERSHIP
+• Chairperson, ACM MPSTME (since Jun 2026): lead ~250 members; ran a programming course for ~500 learners.
+
+SKILLS
+AI: AI agents, Model Context Protocol (MCP), LLM red teaming, structured output, Gemini API, llama.cpp
+Languages: Python, TypeScript, JavaScript, SQL, Go, Java
+Backend and Web: FastAPI, Flask, Node.js, Express, REST APIs, Next.js, React
+Data and Infrastructure: PostgreSQL, Redis, MongoDB, Docker, Linux, Git, GitHub Actions (CI/CD)
+

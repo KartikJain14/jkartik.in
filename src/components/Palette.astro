@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="palette" id="palette" aria-label="Search the site">
+  <div class="pal-field">
+    <Icon name="search" />
+    <input type="search" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search projects, writing, pages" aria-label="Search projects, writing and pages" />
+    <button type="button" class="icon-btn" data-pal-close aria-label="Close search"><Icon name="close" /></button>
+  </div>
+  <div class="pal-list" id="pal-list" role="listbox" aria-label="Results"></div>
+  <p class="sr-only" aria-live="polite" data-pal-status></p>
+  <div class="pal-foot" aria-hidden="true"><span><span class="kbd">↑↓</span> move</span><span><span class="kbd">Enter</span> open</span><span><span class="kbd">Esc</span> close</span></div>
+</dialog>

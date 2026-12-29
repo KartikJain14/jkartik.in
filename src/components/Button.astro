@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+interface Props extends HTMLAttributes<'a'> { href?: string; quiet?: boolean; icon?: string; type?: 'button' | 'submit' }
+const { href, quiet = false, icon = 'arrow-right', class: cls, type = 'button', ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+<Tag class:list={['btn', { quiet }, cls]} href={href} type={href ? undefined : type} {...rest as any}><span class="btn-bg" aria-hidden="true"></span><span class="btn-text"><slot /></span><Icon name={icon} size={24} class="btn-arrow" /></Tag>

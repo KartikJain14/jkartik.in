@@ -1,35 +1,34 @@
 ---
 title: "GhostShare"
-description: "Encrypted, ephemeral realtime sharing — anonymous rooms, no accounts, and storage the server can't read."
+description: "Share notes and files in an encrypted room that needs no account and deletes itself. The server stores only ciphertext."
 tag: "Applied crypto"
-cover: "/projects/ghostshare.png"
 live: "https://share.jkartik.in"
 stack: ["TypeScript", "Next.js", "Fastify", "Socket.IO", "PostgreSQL", "Redis", "Cloudflare R2"]
-role: "Solo — full-stack"
+role: "Solo, full-stack"
 year: 2026
 status: "Live"
 featured: true
 order: 1
 ---
 
-Most "private" sharing tools still hold your plaintext — they just promise not to look. GhostShare is built so it *can't*. Keys are derived in the browser, the server only ever sees ciphertext, and rooms evaporate on a timer. It's the project where I stopped trusting the server, including my own.
+Send someone a config file or a scan of an ID over chat and a readable copy stays there until somebody remembers to delete it. GhostShare is a room for that kind of sharing. You pick a password, the other person types the same one, and you both see the same notes and files, live. After a day, three days, a week or a month, the room deletes itself.
 
-## What it does
+## What the server is left holding
 
-- **Anonymous rooms, no accounts** — open a link, share notes and files, done. Nothing ties a room to a person.
-- **Zero-knowledge by construction** — the AES-256-GCM key is derived in-browser with Argon2id and never leaves the client. The backend stores only encrypted blobs.
-- **Direct-to-R2 encrypted uploads** — files are chunked, encrypted, and streamed straight to object storage in parallel, with retry and resume, so the app server never touches the bytes.
-- **Ephemeral** — every room carries a TTL, and an hourly job reaps whatever's expired.
-- **Realtime + offline-first** — edits sync over Socket.IO (Redis-backed so it scales horizontally), and queue locally in IndexedDB when you're offline.
+Everything is encrypted in the browser before it is uploaded. The key is derived from the room password with Argon2id and used with AES-256-GCM, so the database and the storage bucket hold only ciphertext. File names are encrypted too. The key itself is never sent.
 
-## The part that mattered
+**The weak point is joining.** Your browser sends the room password to the server, which uses it to find the room and keeps only an HMAC of it. Someone who steals the database or the bucket gets nothing readable. Someone who controls the running server could record passwords as they arrive and derive the keys. Closing that gap means deriving two separate values in the browser, one to find the room and one to encrypt with, and sending only the first.
 
-The whole design falls apart if the key ever hits the wire, so it doesn't. Encryption happens before anything is sent — the server is handed an opaque blob and a room id, and that's all it ever knows.
+I go through the protocol and its limits in [the article about GhostShare's encryption](/blog/zero-knowledge-sharing/).
 
-I wrote up the full threat model and the crypto protocol in [The server can't read this: designing zero-knowledge sharing](/blog/zero-knowledge-sharing/).
+## Big files on a small server
 
-## What I'd do differently
+Files are cut into 5 MiB chunks, encrypted, and uploaded four at a time straight to Cloudflare R2 through short-lived signed URLs. The app server hands out the URLs and never carries the bytes. If an upload is interrupted, the browser asks which chunks already arrived and sends the rest.
 
-Key rotation per room is the next step — right now a room is one key for its whole life. Rotating on membership change (with re-wrapped chunk keys) would make "someone screenshotted the link an hour ago" a non-event.
+## Edits that survive a dropped connection
 
-> The point wasn't to build another pastebin. It was to build one where "trust me" isn't part of the threat model.
+Changes reach everyone in the room over Socket.IO, with Redis behind it so more than one server can share a room. Go offline and your edits wait in IndexedDB until you're back. An hourly job removes expired rooms and any chunks an abandoned upload left behind.
+
+## Still open
+
+A room has one key for its whole life. Anyone who learned the password an hour ago can still read the room now, and the only way to shut them out is to delete it and start another. Changing the key when someone leaves would mean re-encrypting what's already there, and I haven't built that.

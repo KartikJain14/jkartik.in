@@ -1,9 +1,8 @@
 ---
 title: "meven"
-description: "In development: a portal to replace MPSTME's paper chain of approvals for event rooms and entry permissions with one tracked application and a full audit trail."
-seoDescription: "In development: a portal replacing MPSTME's paper chain of approvals for event rooms and entry permissions with one tracked application and an audit trail."
+description: "In development: one online application to replace the paper trail behind every room, canopy and guest pass a college committee asks for."
 tag: "Backend"
-cover: "/projects/meven.png"
+cover: "/art/meven.png"
 stack: ["TypeScript", "Next.js", "Express 5", "PostgreSQL", "Redis", "Cloudflare R2", "Docker"]
 role: "Solo"
 year: 2026
@@ -13,20 +12,20 @@ order: 14
 
 <div class="admonition info">
 
-**In development.** meven isn't in use yet. This page describes what I'm building and how, not a shipped system.
+**Not in use yet.** This page describes what I'm building, and it will change.
 
 </div>
 
-Every student committee at MPSTME that wants a classroom, a refuge area, a canopy, or entry for a guest or outside participants goes through the same approval chain: faculty mentor, then an institutional approver, then the administrative office for allotment, and sometimes the Joint Registrar. Today that chain runs on paper. meven (the MPSTME Event & Facility Requisition Portal) is my attempt to move it online without changing the chain itself.
+To run an event at MPSTME, a student committee needs signatures. A classroom, a canopy outside, a guest speaker at the gate: each request goes on paper to a faculty mentor, then an institutional approver, then the office that allots the space, and sometimes the Joint Registrar. If a sheet goes missing, so does the record of who agreed to what.
 
-## What it does
+meven puts that on a website and leaves the order of approval exactly as it is. The people who sign today still decide, in the same sequence.
 
-- **One application, many requests.** A committee files a single application that can carry any mix of categories (rooms, refuge, canopy, guest entry, participant entry) under one reference number. Each category is decided separately at the allotment stage, so a "yes" on rooms doesn't wait on a "no" on a canopy.
-- **The existing chain, unchanged.** The portal routes each application through the same approvers in the same order. It replaces the paper, not the people.
-- **An official result.** An approved application ends in a numbered permission document, with a full audit trail of who decided what and when.
+## One form for the whole event
 
-## How it's built
+A committee fills in one application for everything it needs, under one reference number. The office asked for this. The first version had five separate forms, one for each kind of request.
 
-A pnpm monorepo in TypeScript: a Next.js portal, an Express 5 API, and a separate background worker for email and other slow work. PostgreSQL is the single source of truth; Redis only holds queue and rate-limit state, so losing it loses nothing that matters. Attachments go to Cloudflare R2, all authorization is server-side role-based access, and it deploys with Docker on Coolify.
+Each part is still decided separately, so the rooms can be approved while the canopy is under discussion. At the end there is a numbered permission document, and a history of every decision with a name and time beside it.
 
-> An approval workflow is mostly an audit log with a form on top. If the log is right, the rest is UI.
+## Under it
+
+The site is in Next.js and the API in Express 5, with a separate worker for email and other slow jobs. PostgreSQL holds everything that matters. Redis only runs the queue and the rate limits, so losing it means some work is retried and no application is lost. What each person may do is checked on the server, whatever the page shows them.

@@ -1,31 +1,30 @@
 ---
 title: "GrouPay"
-description: "Multi-tenant billing for societies and communities — invoices, payment tracking, and an audit trail, with clean role isolation top to bottom."
+description: "Billing for housing societies: residents, invoices, payments and an activity log, with each society's books kept apart from the next."
 tag: "SaaS"
-cover: "/projects/groupay.png"
+cover: "/art/groupay.png"
 stack: ["TypeScript", "Next.js", "Express", "Drizzle", "PostgreSQL"]
-role: "Solo — full-stack"
+role: "Team project, backend"
 year: 2025
-status: "Personal project"
+status: "Side project"
 source: "https://github.com/KartikJain14/groupay"
 order: 13
 ---
 
-Every housing society runs its maintenance billing on a WhatsApp group and a spreadsheet someone's cousin owns. GrouPay is the boring-but-correct version: multi-tenant billing where a super-admin runs the platform, each society runs itself, and every rupee has a paper trail.
+Plenty of housing societies collect maintenance through a WhatsApp group and one person's spreadsheet. It works until somebody asks who marked flat 402 as paid. GrouPay gives each society its own ledger, with a record of every change to it.
 
-## What it does
+I worked on the backend: the first database schema, sign-in, and the API routes for the two kinds of administrator. The web app was a teammate's.
 
-- **Three tiers of tenancy** — a super-admin manages *channels* (societies/buildings) and their admins; each channel-admin manages their own residents. Nobody sees across the boundary.
-- **Invoices & payments** — issue invoices, track who's paid and who's pending, and expose a public invoice-view link residents can open without an account.
-- **Audit everything** — every state change lands in an activity log, so "who marked this paid?" always has an answer.
-- **Auth that suits money** — OTP plus password sign-in, with role-scoped routes across the whole API surface.
+## Who can see what
 
-## Under the hood
+There are three levels. A platform admin creates societies and appoints their admins. A society's admin manages its residents and invoices. Residents open an invoice from a link, with no account needed.
 
-The domain model is enforced in the schema, not just the UI — payment and invoice states are typed enums, and the row-level tenancy checks sit in middleware so a mis-scoped query can't leak another society's ledger. It's ~15k lines across a pnpm monorepo, with the schema tracked through eight migrations as the model tightened.
+The rule that matters is that one society's admin can never reach another's books. Every request names a society, and the server compares it with the one in the admin's signed session before the route runs. If they differ, the request is refused.
 
-## What I'd do differently
+## Built for arguments about money
 
-Online settlement is scaffolded but deliberately parked behind manual confirmation for now — flipping on the Razorpay path with proper webhook reconciliation is the step that turns it from a ledger into a payment product.
+Changes to residents, invoices and payments go to an activity log with the name of whoever made them. Invoice and payment states are fixed types in the database, so a typo can't invent a new one. The platform admin signs in with a password, and a society's admin with a code sent to their phone.
 
-> The hard part of billing software was never the invoice. It was making sure two societies sharing one deployment can never, ever see each other's books.
+## What it doesn't do
+
+It doesn't collect money. Payments are recorded by hand after they arrive. Online payment was started and left switched off, because it isn't finished until the provider's confirmations are reconciled against the ledger.

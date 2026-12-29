@@ -1,8 +1,8 @@
 ---
 title: "hindcribe"
-description: "Offline Hindi speech-to-text and Hindi→English translation — no API keys, no cloud, built for a government grievances hackathon."
+description: "Hindi speech to text, and Hindi to English, with nothing leaving the computer. Built for a government grievances hackathon."
 tag: "ML"
-cover: "/projects/hindcribe.png"
+cover: "/art/hindcribe.png"
 stack: ["Python", "Flask", "Vosk", "Argos Translate", "FFmpeg"]
 role: "Solo"
 year: 2024
@@ -11,20 +11,16 @@ source: "https://github.com/KartikJain14/hindcribe"
 order: 20
 ---
 
-Public-grievance audio comes in Hindi, and the systems that need to read it want English text — but you can't ship citizens' recordings off to a third-party cloud API. hindcribe does the whole pipeline on-device: upload a Hindi audio clip and get back both a Hindi transcript and an English translation, with nothing ever leaving the machine.
+A citizen records a complaint in Hindi. The office that has to act on it needs text, often in English. The quickest route is a cloud speech API, and that means handing a stranger's grievance, in their own voice, to another company.
 
-## What it does
+I built hindcribe for **DARPG 2024**, the government's public-grievances hackathon, to do the whole job on one machine. Upload a recording and you get a Hindi transcript and an English translation. It needs no internet connection and no API key.
 
-- **Upload → transcript → translation** — drop an MP3, get Hindi text (Vosk) and an English rendering (Argos Translate) back.
-- **Fully offline, open-source stack** — no OpenAI, no Google Cloud, no keys. Everything runs locally, which is the point for anything touching citizen data.
-- **Normalizes messy input** — FFmpeg converts whatever audio format shows up into the WAV shape the recognizer expects before it ever hits the model.
+## Three tools in a row
 
-## How it fits together
+FFmpeg converts whatever was uploaded into the audio format the recognizer expects. Vosk turns the speech into Hindi text. Argos Translate, bundled with the project so it works offline, turns that into English. A small Flask app puts a page in front of them.
 
-It's a small, honest pipeline where each stage does one thing: FFmpeg for audio prep, Vosk for offline ASR, Argos (vendored, so it works with no network) for translation, Flask to glue it into a web UI. Each utility has its own unit tests — for a hackathon build, having the transcription and translation steps individually verifiable saved a lot of "why is the output garbage" debugging.
+Each step has its own tests. When the output is nonsense, the first question is whether the machine misheard or mistranslated, and testing the steps separately answers it.
 
-## Context
+## What going offline costs
 
-Built for **DARPG 2024**, the government's public-grievances hackathon — where "don't send the data to a cloud you don't control" isn't a nice-to-have, it's the whole constraint.
-
-> The interesting part wasn't the models — it was proving you can do useful Hindi ASR and translation with an entirely offline, auditable stack.
+Small offline models make more mistakes than large hosted ones, and an error in the transcript carries through to the translation. I'd treat the output as a first draft for a person to correct, which is why you get the Hindi as well as the English.

@@ -1,46 +1,86 @@
 ---
+// Who writes this site and how: a short author block, then the policies as a list.
+import { sizesFor, srcsetFor } from '../../lib/content';
+import '../../styles/lists.css';
 import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Contact from '../../components/Contact.astro';
+import { EMAIL, OLD_SITE, OLD_SOURCE } from '../../data/site';
 import { SITE, WEBSITE_ID, personRef, breadcrumbs } from '../../lib/seo';
 
 const title = 'About this site, authorship & contact — Kartik Jain';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'AboutPage',
-      '@id': `${SITE}/publishing/#webpage`,
-      url: `${SITE}/publishing/`,
-      name: title,
-      mainEntity: personRef,
-      isPartOf: { '@id': WEBSITE_ID },
-    },
+    { '@type': 'AboutPage', '@id': `${SITE}/publishing/#webpage`, url: `${SITE}/publishing/`, name: title, mainEntity: personRef, isPartOf: { '@id': WEBSITE_ID } },
     breadcrumbs([['Home', '/'], ['About this site', '/publishing/']]),
   ],
 };
+const mail = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
+const policies = [
+  ['Contact and corrections', `Email ${mail} about projects, internships, or anything you read here. If I got something wrong, send me the link and the sentence, and I’ll fix it.`],
+  ['Dates and revisions', 'The published date is when an article first appeared, and it stays. An “updated” date means the substance changed, not a comma. If I correct something that was wrong, the article says so. An older article describes the system as it was then.'],
+  ['Whose work it is', 'Some of these projects are mine alone. Others were built with a team, for a client or during an internship, and each page gives my role and whether the thing is in use, a prototype or finished with. Where the source is public, there’s a link to it. Where it’s private, you only have my word and the screenshots.'],
+  ['What the research does and doesn’t say', 'If I say I reported a vulnerability, that’s all I’m claiming. It doesn’t mean the vendor confirmed it or paid for it, unless I say so. Benchmark results hold for the data and method described, and I include the parts that didn’t work. To report a problem in this site, use the contact in <a href="/.well-known/security.txt">security.txt</a>.'],
+  ['When I have an interest', 'The <a href="/hire/">hire page</a> sells my own services, and shows sites I built for clients or with a team. When an article is about work I did for a client, an employer or my college, it says so. Read it knowing that.'],
+  ['Following along', 'New writing goes out through the <a href="/rss.xml">RSS feed</a>. I’m also on <a href="https://github.com/KartikJain14">GitHub</a> and <a href="https://www.linkedin.com/in/kartikjain1410/">LinkedIn</a>.'],
+];
+// only says that visits are counted when this build really counts them (the same two variables as in Base.astro)
+const counted = import.meta.env.PROD && import.meta.env.PUBLIC_UMAMI_SRC && import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+const site = [
+  ['What it is made with', 'Plain pages built with <a href="https://astro.build">Astro</a>, hand-written CSS and small scripts, with no framework running in your browser. It is printed in one ink on one paper. Headings are set in <a href="https://github.com/jeremymickel/Redaction">Redaction</a>, a typeface that comes in several states of wear, text in <a href="https://github.com/productiontype/Newsreader">Newsreader</a> and small print in <a href="https://departuremono.com">Departure Mono</a>. The icons are <a href="https://pixelarticons.com">Pixelarticons</a>. My portraits are ordinary photos that a script turns into dots.'],
+  ['What it knows about you', `${counted ? 'Page views, a few button presses, loading times and script errors are counted with <a href="https://umami.is">Umami</a>, on a server I run myself, without cookies. Some visits are also recorded, so I can see where a page confuses people: how far down it was read, what was pressed, where the pointer went. Anything you type is turned into stars before it leaves your browser, and a browser that asks not to be tracked is never recorded.' : 'This copy of the site counts nothing: no analytics are loaded.'} The project form on the hire page and the postcard on the homepage are not sent to me by the site. They open your own mail app with the text filled in, and nothing leaves until you press send there. Your choice of light or dark and an unfinished project form are remembered by your browser and stay in it.`],
+  ['For machines', 'There is an <a href="/rss.xml">RSS feed</a>, a <a href="/sitemap.xml">sitemap</a>, a <a href="/llms.txt">short profile for AI assistants</a> and a <a href="/llms-full.txt">longer one</a>. The site works without JavaScript, only with less going on.'],
+  ['Things that answer back', 'The word “break” on the homepage. The last line of the footer, and the face next to it. The tab, when you leave it. The submarine on the <a href="/hire/">hire page</a>. The lock on the security card there. And a <a href="/404" rel="nofollow">page that does not exist</a>, which would rather you did not poke it.'],
+];
 ---
-<Base title={title} description="Who writes jkartik.in, how to contact Kartik Jain, and how to read the dates, project ownership and limitations in his engineering articles.">
+<Base title={title} name="About" description="Who writes jkartik.in, how to reach Kartik Jain, what the dates mean, whose work each project is, and how corrections are made.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <main>
-    <article>
-      <header class="post-head">
-        <a class="crumb" href="/">← Home</a>
-        <h1 class="title">About this site &amp; contact</h1>
-      </header>
-      <div class="prose">
-        <h2>Written and published by Kartik Jain</h2>
-        <p>I’m Kartik Jain, a security engineer and backend developer in Mumbai, studying Information Technology at NMIMS MPSTME. This is my personal portfolio and engineering blog. I write about systems I build, maintain, test and investigate. My <a href="/">profile</a>, <a href="/resume/">résumés</a>, <a href="/projects/">projects</a> and <a href="/research/">security research</a> provide the background behind the articles.</p>
-        <h2>Contact and corrections</h2>
-        <p>For project enquiries, questions about an article or factual corrections, email <a href="mailto:contact@jkartik.in">contact@jkartik.in</a>. Please include the article URL and the passage you’re referring to. For internships and recruitment, use <a href="mailto:career@jkartik.in">career@jkartik.in</a>.</p>
-        <h2>Dates and revisions</h2>
-        <p>The publication date identifies when an article first appeared. A separate update date records a substantial revision. Updating an old article does not make its original experiment or event new. Where an article describes an earlier version of a system, its results should be read in that context.</p>
-        <h2>Project ownership and evidence</h2>
-        <p>Client projects, employer work, team prototypes and personal experiments have different contexts. Project pages identify my role and whether the work is in production, a prototype or in development. Private source code is not presented as publicly reproducible evidence. Technical writeups include implementation details and, where available, source links, screenshots or measurements.</p>
-        <h2>Research limitations and security disclosures</h2>
-        <p>A reported vulnerability is not necessarily a confirmed bounty or vendor acknowledgement. Benchmark results describe the stated dataset and method; they do not establish that a technique works universally. See each article for its assumptions, negative results and limitations. To report a vulnerability in this site, use the contact in <a href="/.well-known/security.txt">security.txt</a>.</p>
-        <h2>Client relationships</h2>
-        <p>My <a href="/hire/">freelance work page</a> promotes services I provide and identifies client work. An article about work I performed for an employer or client should be read with that relationship in mind.</p>
-        <p>You can follow new writing through the <a href="/rss.xml">RSS feed</a> or find me on <a href="https://github.com/KartikJain14">GitHub</a> and <a href="https://www.linkedin.com/in/kartikjain1410/">LinkedIn</a>.</p>
+  <div class="page">
+    <header><Head /></header>
+    <main id="main" tabindex="-1" class="wrap">
+      <div class="list-head"><h1>About this site &amp; contact</h1></div>
+      <section class="author" aria-labelledby="author">
+        <span class="plate face" style="--ar:1;--at:center" data-lit><img src="/_d/portrait.webp" width="720" height="720" alt="Kartik Jain" /></span>
+        <div class="rich">
+          <h2 class="t-2" id="author">Written and published by Kartik Jain</h2>
+          <p class="lead">I’m Kartik Jain, a security engineer and backend developer in Mumbai, studying Information Technology at NMIMS MPSTME. I write here about systems I’ve built, looked after or taken apart. This page is about how I do that: what the dates mean, whose work is whose, and where to complain. For the background, there’s my <a href="/">profile</a>, <a href="/resume/">résumés</a>, <a href="/projects/">projects</a> and <a href="/research/">security research</a>.</p>
+        </div>
+      </section>
+      <div class="policies rich">
+        {policies.map(([name, html]) => <section><h2 class="t-2">{name}</h2><p set:html={html} /></section>)}
       </div>
-    </article>
-  </main>
+      <section class="own" aria-labelledby="site">
+        <h2 class="t-1" id="site">The site itself</h2>
+        <div class="policies rich">
+          {site.map(([name, html]) => <section><h3 class="t-2">{name}</h3><p set:html={html} /></section>)}
+          <section id="previous-version">
+            <h3 class="t-2">The previous version</h3>
+            <div class="before">
+              <p>This site was rebuilt from nothing in December 2026. The one before it, begun in March 2025, was warm paper, rust-coloured ink and rounded buttons. {OLD_SITE ? <Fragment>It stays online as it was: <a href={OLD_SITE}>{new URL(OLD_SITE).host}</a>.</Fragment> : <Fragment>This is how it looked, and <a href={OLD_SOURCE}>its source code</a> is still on GitHub.</Fragment>}</p>
+              <a class="before-pic" href={OLD_SITE || OLD_SOURCE} data-lit tabindex="-1" aria-hidden="true"><img src="/me/previous.webp" srcset={srcsetFor('/me/previous.webp')} sizes={sizesFor('(max-width: 760px) 90vw, 620px')} width="1280" height="800" alt="" loading="lazy" decoding="async" /></a>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+  <Contact />
 </Base>
+<style>
+  main { outline: 0; }
+  .list-head h1 { font-size: calc(var(--headings) * clamp(2.5rem, 6.4vw, 6.4rem)); line-height: 0.95; max-width: 9em; }
+  .author { display: grid; grid-template-columns: 5fr 7fr; gap: 24px clamp(28px, 4vw, 64px); align-items: end; margin-bottom: clamp(56px, 7vw, 112px); }
+  .face { width: min(100%, 380px); }
+  .author .t-2 { margin-bottom: 14px; }
+  .policies section { display: grid; grid-template-columns: 5fr 7fr; gap: 10px clamp(28px, 4vw, 64px); padding: 28px 0 34px; border-top: 1px solid var(--rule); }
+  .policies section:last-child { border-bottom: 1px solid var(--rule); }
+  .own { margin-top: var(--section); }
+  .own > h2 { margin-bottom: clamp(30px, 4vw, 60px); }
+  .before { display: grid; gap: 26px; }
+  .before-pic { display: block; max-width: 620px; background: none !important; }
+  .before-pic img { width: 100%; }
+  .policies h2, .policies h3 { max-width: 13em; }
+  .policies p { max-width: 38em; font-size: calc(var(--t-body) * 1.04); line-height: 1.58; padding-top: 0.25em; }
+  @media (max-width: 760px) { .author, .policies section { grid-template-columns: 1fr; } .face { width: 56%; } }
+</style>

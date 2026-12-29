@@ -1,20 +1,20 @@
 ---
-title: "Building a database storage engine in Java: B-Trees, tombstones and compaction"
-description: "How I built bad-db, a Java storage engine with a binary record format, an in-memory B-Tree index, tombstone deletes and compaction, and what it lacks for durability."
-seoDescription: "Build a Java storage engine: binary records, an in-memory B-Tree index, tombstone deletes and compaction, with clear limits around crash recovery."
+title: "Writing a storage engine from scratch: what happens between INSERT and the disk"
+short: "Storage engine"
+description: "I built a small database engine in Java to open the black box: records at byte offsets, a hand-written B-Tree, deletes that don't delete, no crash safety."
 date: 2026-04-16
-updated: 2026-11-13
+updated: 2026-12-29
 tag: "Systems"
-cover: "/projects/bad-db.png"
+cover: "/art/bad-db.png"
 ---
 
-**A database storage engine turns keys into persistent records by defining a file format, locating records through an index, and reclaiming space after deletion.** In [bad-db](/projects/bad-db/), I implemented those pieces in Java using `RandomAccessFile`, an in-memory B-Tree mapping primary keys to byte offsets, tombstones, and compaction.
+You can use databases for years and never picture what happens between `INSERT` and the disk. I got tired of the black box, so I wrote one.
 
-I built it to understand what happens after an `INSERT`, rather than to replace PostgreSQL. The records live on disk; the index is rebuilt when the file opens. The engine also has a small query language, BQL, and a REPL. This walkthrough follows the read, insert and delete paths, then explains why the absence of a write-ahead log makes this a learning project.
+[bad-db](/projects/bad-db/) is a small storage engine in plain Java. It has its own file format, a B-Tree index I implemented node splits and all, deletes, compaction, and a tiny query language on top. It's named honestly. Follow one row through it and you'll meet most of the ideas a real engine is built on, and the big one it's missing.
 
-## How are database records stored in a file?
+## A file is only bytes
 
-The first realization: a database file is just bytes, and *you* impose the meaning. bad-db stores records in a single file addressed by **byte offset** through Java's `RandomAccessFile`. Writing a record means serializing it, appending it, and remembering where it went. Reading it means seeking to that offset. No magic — just an agreement about layout that both the writer and reader honor.
+A database file has no rows in it. It has bytes, and *you* decide what they mean. bad-db writes each record by turning it into bytes, appending them to the end of one file, and remembering the position where they started. To read the record, it goes back to that position and decodes. Java's `RandomAccessFile` can jump to any byte, so this is one step however large the file is.
 
 ```java
 // bad-db's actual read path: look the key up, get an offset, seek, read (Table.java)
@@ -24,22 +24,25 @@ public Record searchByPrimaryKey(int key) throws IOException {
 }
 ```
 
-The moment you have "records live at offsets," the real question appears: given a primary key, how do you find its offset *without reading the whole file?*
+The second line is the interesting one. Given a primary key, how do you know the position *without reading the whole file*?
 
-## Why use a B-Tree index for primary-key lookups?
+## Why a B-Tree
 
-The lazy answer is a scan — read everything, check each key. That's O(n) per lookup and dies the instant the file is big. The next lazy answer is a hash map from key to offset. Fast for point lookups, but it can't do ranges (`id between 40 and 60`) and it has to fit in memory or spill awkwardly.
+You could scan: read everything and check each key. That gets slower with every row you add. You could keep a hash map from key to position, which is fast for one key and no help for "every id between 40 and 60".
 
-A **B-Tree** maintains sorted keys in a balanced structure, supporting logarithmic lookup and ordered traversal. bad-db uses it to map each primary key to a file offset. That describes the index structure; it does not mean bad-db implements a production database's disk-page index or a complete range-query optimizer.
+A **B-Tree** keeps its keys sorted and stays shallow, so finding one key takes a few steps and walking through them in order is possible too. In bad-db it maps each primary key to a byte offset. Mine lives entirely in memory. A production database stores the tree itself in fixed-size pages on disk, which is a harder problem than the one I solved.
 
 <figure>
-  <img src="/blog/diag-bad-db.png" alt="Read path: a BQL query is parsed, the key is looked up in the in-memory B-Tree which yields a file offset, then a single seek reads the record from the page file." />
-  <figcaption>The read path. The B-Tree turns a key into a byte offset, so a lookup is one index traversal plus one file read — never a scan.</figcaption>
+  <picture>
+    <source media="(max-width: 640px)" srcset="/blog/diag-bad-db-m.png" />
+    <img src="/blog/diag-bad-db.png" alt="Read path: a BQL query is parsed, the key is looked up in the in-memory B-Tree, which gives a byte offset, and one seek reads the record from the file." />
+  </picture>
+  <figcaption>Reading one row. The tree turns a key into a byte offset, and the file is touched once.</figcaption>
 </figure>
 
-## How does splitting keep a B-Tree balanced?
+## Splitting a node before you need to
 
-Insertion is where a B-Tree earns its balance, and where I learned the most. The invariant is that a node holds at most `2t − 1` keys. You never insert into a full node — you **split it first**, pushing its median key up to the parent, so growth happens at the root and the tree stays balanced by construction.
+Insertion is where I learned the most. A node may hold at most `2t − 1` keys. The trick is that you never insert into a full node. If the next node on your way down is full, you **split it first** and push its middle key up into the parent, which is guaranteed to have room because you did the same thing there a step earlier. The tree only ever gets taller at the root, so every branch stays the same length.
 
 ```java
 // bad-db's real splitChild — the upper half and the median leave the full node (BTreeNode.java)
@@ -58,26 +61,30 @@ public void splitChild(int i, BTreeNode y) {
 }
 ```
 
-The mirror of this is `insertNonFull`, which only ever descends into children it has already guaranteed aren't full. Get these two right and the tree is balanced for free — get them subtly wrong and you get a corrupted index that reads fine until, one insert later, it doesn't.
+`remove(t)` is called again and again with the same index because each removal shifts the rest of the list down by one. Get that subtly wrong and you have an index that reads fine until, one insert later, it doesn't.
 
-## How do tombstones and compaction handle deleted records?
+## Deleting without rewriting the world
 
-Deleting a record by actually removing its bytes would mean rewriting everything after it. So bad-db does what real engines do: it writes a **tombstone** — a marker that says "the record at this offset is dead." Reads skip tombstoned records; the space is simply wasted for now.
+Removing a record's bytes from the middle of a file would mean moving everything after it. So bad-db does what many engines do and writes a **tombstone**: one byte in front of the record flips from live to dead. Reads skip it. The space is wasted for now.
 
-That trades write cost for space, and the debt comes due eventually. **Compaction** is the collector: it walks the live records, copies them into a fresh file, and drops the tombstoned dead weight — then the index is rebuilt to point at the new offsets.
+An update is the same move twice. The new version is appended, then the old one is marked dead.
+
+The waste has to be collected eventually. **Compaction** gathers the live records and rewrites the file with only those in it, then rebuilds the index, because every offset has changed.
+
+My tree isn't as tidy on the way out as on the way in. A proper B-Tree delete borrows from neighbours and merges nodes. Mine copies all the entries out, drops one, and builds a new tree. The answer is right and the cost is far too high, and I'd fix that before adding anything else.
 
 <div class="admonition warning">
 
-**The index can be rebuilt from the record file.** On reopen, bad-db scans the file and reconstructs its B-Tree. This avoids persisting the index, at the cost of startup work proportional to the file size. It cannot repair damaged record bytes or make an interrupted write safe.
+**The file is the truth and the index is a shortcut to it.** The tree is never saved. Every time a table is opened, bad-db reads the file once and rebuilds it. That's slow for a big file, but the index can't quietly disagree with the data.
 
 </div>
 
-## Why is this storage engine unsuitable for production data?
+## What makes it bad
 
-I'll say the quiet part: bad-db is single-threaded and has **no write-ahead log**. If it crashes mid-write, a page can tear, and there's no recovery pass to make it whole again. That gap *is* the line between a teaching engine and one you'd trust with data — durability under failure is most of what "a real database" actually means, and it's the next rabbit hole.
+bad-db is single-threaded and has **no write-ahead log**. A real engine first records what it's about to do, forces that note onto the disk, and only then touches the data. After a crash it reads the notes and finishes or undoes the work.
 
-But that's exactly why it was worth building. You don't feel the value of a WAL until you've written the engine that doesn't have one and understood precisely what breaks.
+Mine just writes, and never even asks the operating system to flush. Cut the power during an insert and the file can end in half a record. Cut it during compaction and it's worse, because my version empties the original file before writing the live records back. A careful one would write a second file and swap them at the end.
 
----
+That's exactly why it was worth building. You don't feel what a write-ahead log is for until you've written the engine that lacks one, and can point at the line where the data would go missing.
 
-The full engine, including the BQL parser and REPL, is [the bad-db project](/projects/bad-db/) (source on GitHub). Write one of these once and you'll never read "the database persists your data" the same way again.
+The full engine, with its query parser and prompt, is [on GitHub](https://github.com/KartikJain14/bad-db). For the same lesson from the other side, where I lean on Postgres to keep a promise my own code couldn't, there's [the race condition I fixed by accident](/blog/what-conc-qr-taught-me-about-myself/).

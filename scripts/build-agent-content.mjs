@@ -1,14 +1,15 @@
+// Markdown and search text of every public page, for assistants that ask for text/markdown and for
+// /.well-known/search. Runs at the end of every build (astro.config.mjs) on the folder that build wrote.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { parse } from 'parse5';
 import { agentSearchMetadata, escapeMarkdown } from '../src/lib/agent-search.mjs';
 
-const dist = resolve('dist');
 const agent = agentSearchMetadata();
 const origin = new URL(agent.endpoint).origin;
 const omittedTags = new Set(['dialog', 'footer', 'form', 'input', 'nav', 'noscript', 'script', 'select', 'source', 'style', 'svg', 'template', 'textarea']);
 const blocks = new Set(['article', 'aside', 'dd', 'details', 'div', 'dl', 'figcaption', 'figure', 'header', 'main', 'p', 'section']);
-const inlineLabels = new Set(['span', 'time']);
+const inlineLabels = new Set(['a', 'b', 'i', 'small', 'span', 'strong', 'time']);
 
 const children = (node) => node?.childNodes ?? [];
 const attr = (node, name) => node?.attrs?.find((item) => item.name === name)?.value;
@@ -22,8 +23,14 @@ function* elements(node) {
   }
 }
 
+const classes = (node) => attr(node, 'class')?.split(' ') ?? [];
+// parts of the page that are controls or repeats, not content
+const controls = ['skip', 'toc', 'toc-line', 'filters', 'trail', 'pad', 'to-top'];
+
 function isOmitted(node) {
-  return omittedTags.has(node.tagName) || attr(node, 'hidden') !== undefined || attr(node, 'aria-hidden') === 'true';
+  const inside = classes(node.parentNode);
+  if ((inside.includes('zoom') && classes(node).includes('sr-only')) || (inside.includes('code') && node.tagName === 'figcaption')) return true;
+  return omittedTags.has(node.tagName) || classes(node).some((name) => controls.includes(name)) || attr(node, 'hidden') !== undefined || attr(node, 'aria-hidden') === 'true';
 }
 
 function visibleText(node, separator = ' ') {
@@ -98,6 +105,8 @@ function toMarkdown(node, base) {
   }
   if (tag === 'table') return renderTable(node, base);
   if (tag === 'button') {
+    // a word or a name you can press is still part of its sentence or heading
+    if (/^(p|h[1-6])$/.test(node.parentNode?.tagName ?? '')) return renderChildren(node, base);
     const code = children(node).find(({ tagName }) => tagName === 'code');
     return code ? toMarkdown(code, base) : '';
   }
@@ -108,6 +117,7 @@ function toMarkdown(node, base) {
   const inline = value.trim();
   switch (tag) {
     case 'a': {
+      if (classes(node).includes('anchor')) return value; // a heading's link to itself
       const target = linkTarget(attr(node, 'href'), base);
       if (!inline || !target) return value;
       if (attr(node, 'class')?.split(' ').includes('row')) {
@@ -128,7 +138,7 @@ function toMarkdown(node, base) {
     case 'del': return inline ? `~~${inline}~~` : '';
     case 'blockquote': return block(inline.split('\n').map((line) => `> ${line}`).join('\n'));
     case 'dt': return block(`**${inline}**`);
-    case 'summary': return block(`**${inline}**`);
+    case 'summary': return block(/^#{1,6} /m.test(inline) ? inline : `**${inline}**`);
     case 'hr': return block('---');
     case 'br': return '  \n';
     default: return value;
@@ -149,7 +159,7 @@ function compactMarkdown(value) {
   return lines.join('\n').trim();
 }
 
-async function readPage(url) {
+async function readPage(dist, url) {
   if (url.origin !== origin || !url.pathname.endsWith('/') || url.search || url.hash) return;
   const localPath = resolve(dist, `.${decodeURIComponent(url.pathname)}index.html`);
   if (!localPath.startsWith(`${dist}${sep}`)) throw new Error(`Invalid sitemap path ${url.href}`);
@@ -182,13 +192,16 @@ async function readPage(url) {
   };
 }
 
-const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
-// Only page loc elements count. The sitemap also includes nested image:loc entries.
-const urls = [...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>/g)].map(([, loc]) => new URL(loc));
-const pages = (await Promise.all(urls.map(readPage))).filter(Boolean);
-if (!pages.some((page) => page.path === '/')) throw new Error('The portfolio homepage is missing from the agent content index');
+/** @param {string} dist absolute path of the built site */
+export async function buildAgentContent(dist) {
+  const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
+  // Only page loc elements count. The sitemap also includes nested image:loc entries.
+  const urls = [...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>/g)].map(([, loc]) => new URL(loc));
+  const pages = (await Promise.all(urls.map((url) => readPage(dist, url)))).filter(Boolean);
+  if (!pages.some((page) => page.path === '/')) throw new Error('The portfolio homepage is missing from the agent content index');
 
-const output = join(dist, '.agent-content');
-await mkdir(output, { recursive: true });
-await writeFile(join(output, 'index.json'), JSON.stringify(pages));
-console.log(`Built Markdown and search content for ${pages.length} public portfolio pages.`);
+  const output = join(dist, '.agent-content');
+  await mkdir(output, { recursive: true });
+  await writeFile(join(output, 'index.json'), JSON.stringify(pages));
+  return pages.length;
+}

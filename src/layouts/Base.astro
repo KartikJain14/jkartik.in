@@ -1,9 +1,10 @@
 ---
 import '../styles/global.css';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
-import { DEFAULT_OG, NAME, website, personCompact } from '../lib/seo';
-import { imageSize, imageType } from '../lib/image-size';
+import Dock from '../components/Dock.astro';
+import Palette from '../components/Palette.astro';
+import { DEFAULT_OG, NAME, SITE, website, personCompact } from '../lib/seo';
+import { imageSize, imageType } from '../lib/image-size.mjs';
+import { pages } from '../data/site';
 import { agentSearchMetadata } from '../lib/agent-search.mjs';
 
 interface Props {
@@ -12,77 +13,56 @@ interface Props {
   ogType?: string;
   image?: string;
   imageAlt?: string;
-  /** article pages: publish / last-modified dates for article:* meta */
   published?: Date;
   modified?: Date;
   noindex?: boolean;
+  /** dock item to mark as current on nested pages, e.g. "/blog/" */
   active?: string;
-  progress?: boolean;
+  /** what the page-change sheet says: one or two words */
+  name?: string;
 }
+const { title, description, ogType = 'website', image = DEFAULT_OG.src, imageAlt, published, modified, noindex = false, active, name } = Astro.props;
 
-const {
-  title,
-  description,
-  ogType = 'website',
-  image = DEFAULT_OG.src,
-  imageAlt,
-  published,
-  modified,
-  noindex = false,
-  active,
-  progress = false,
-} = Astro.props;
-
-// homepage hides the nav until you scroll past the hero (it shows the same links);
-// every other page shows the nav from the very top.
+// what the page-change sheet says, never more than two words: the page's short name, its name in the menu, or a
+// title that is that short. A page with none of them shows the section it belongs to.
+const sheet = [name, pages.find((p) => p.href === Astro.url.pathname)?.label, title.replace(/ — [^—]*$/, '')].find((s) => s && s.trim().split(/\s+/).length <= 2)
+  ?? pages.find((p) => p.href === active)?.label ?? NAME;
 const isHome = Astro.url.pathname === '/';
-
-// One URL per page: always the trailing-slash directory form (build.format = 'directory').
 const path = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/([^/])$/, '$1/');
 const canonical = new URL(path, Astro.site).href;
-
-const SUFFIX = ` — ${NAME}`;
-const bareTitle = title.endsWith(SUFFIX) ? title.slice(0, -SUFFIX.length) : title;
-const docTitle = title;
-const ogTitle = title.length <= 60 ? title : bareTitle;
-
-// meta description: ≤155 chars, cut at a word boundary (cards keep the full text).
+const suffix = ` — ${NAME}`;
+const ogTitle = title.length > 60 && title.endsWith(suffix) ? title.slice(0, -suffix.length) : title;
 const clamp = (s: string, n = 155) => {
   const t = s.replace(/\s+/g, ' ').trim();
   if (t.length <= n) return t;
   const cut = t.slice(0, n - 1);
-  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:—–-]+$/, '') + '…';
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:—–-]+$/, '')}…`;
 };
 const metaDescription = clamp(description);
-const agentSearch = agentSearchMetadata(Astro.site);
-
 const imageUrl = new URL(image, Astro.site).href;
-const isDefaultImage = image === DEFAULT_OG.src;
-const dims = isDefaultImage ? DEFAULT_OG : imageSize(image);
+const isDefault = image === DEFAULT_OG.src;
+const dims = isDefault ? DEFAULT_OG : imageSize(image);
 const mime = imageType(image);
-const alt = imageAlt ?? (isDefaultImage ? DEFAULT_OG.alt : `Cover image for “${ogTitle}”`);
+const alt = imageAlt ?? (isDefault ? DEFAULT_OG.alt : `Cover image for “${ogTitle}”`);
+const graph = { '@context': 'https://schema.org', '@graph': isHome ? [website] : [website, personCompact] };
 
-// Sitewide graph: the WebSite + a compact Person, so every page's author/@id references
-// resolve. The homepage emits the full Person itself (src/lib/seo.ts → personFull).
-const siteGraph = {
-  '@context': 'https://schema.org',
-  '@graph': isHome ? [website] : [website, personCompact],
-};
+// Rendered only in a production build that sets both variables (see .env.example).
+const umamiSrc = import.meta.env.PROD ? import.meta.env.PUBLIC_UMAMI_SRC : '';
+const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+const release = import.meta.env.PUBLIC_RELEASE?.slice(0, 7); // the commit, so that an error in Umami says which version it came from
 ---
 <!DOCTYPE html>
-<html lang="en" id="top">
+<html lang="en" id="top" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>{docTitle}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
   <meta name="description" content={metaDescription} />
   <meta name="author" content="Kartik Jain" />
   <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
-  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)" />
-  {Object.entries(agentSearch).map(([name, content]) => <meta name={`agent:${name}`} content={content} />)}
-
+  <meta name="theme-color" content="#e4e1d8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#171612" media="(prefers-color-scheme: dark)" />
+  {Object.entries(agentSearchMetadata(Astro.site?.href)).map(([name, content]) => <meta name={`agent:${name}`} content={content} />)}
   <link rel="canonical" href={canonical} />
   <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
   <link rel="alternate" type="application/rss+xml" title="Kartik Jain — Writing" href="/rss.xml" />
@@ -91,18 +71,14 @@ const siteGraph = {
   <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   <link rel="apple-touch-icon" href="/kartik.png" />
   <link rel="manifest" href="/site.webmanifest" />
-
   <link rel="me" href="https://github.com/KartikJain14" />
   <link rel="me" href="https://www.linkedin.com/in/kartikjain1410/" />
   <link rel="me" href="https://x.com/kartikjain1410" />
   <link rel="me" href="mailto:contact@jkartik.in" />
+  <slot name="first" />
+  <link rel="preload" href="/fonts/redaction-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
-  <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/instrument-serif-400-italic.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="dns-prefetch" href="https://cloud.umami.is" />
-
-  <!-- Open Graph -->
   <meta property="og:site_name" content="Kartik Jain" />
   <meta property="og:title" content={ogTitle} />
   <meta property="og:description" content={metaDescription} />
@@ -114,14 +90,10 @@ const siteGraph = {
   {dims && <meta property="og:image:width" content={String(dims.width)} />}
   {dims && <meta property="og:image:height" content={String(dims.height)} />}
   <meta property="og:image:alt" content={alt} />
-  {ogType === 'profile' && <meta property="profile:first_name" content="Kartik" />}
-  {ogType === 'profile' && <meta property="profile:last_name" content="Jain" />}
-  {ogType === 'profile' && <meta property="profile:username" content="kartikjain1410" />}
+  {ogType === 'profile' && <><meta property="profile:first_name" content="Kartik" /><meta property="profile:last_name" content="Jain" /><meta property="profile:username" content="kartikjain1410" /></>}
   {ogType === 'article' && <meta property="article:author" content="https://jkartik.in/" />}
   {published && <meta property="article:published_time" content={published.toISOString()} />}
   {modified && <meta property="article:modified_time" content={modified.toISOString()} />}
-
-  <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={ogTitle} />
   <meta name="twitter:description" content={metaDescription} />
@@ -130,150 +102,71 @@ const siteGraph = {
   <meta name="twitter:site" content="@kartikjain1410" />
   <meta name="twitter:creator" content="@kartikjain1410" />
 
-  <script type="application/ld+json" set:html={JSON.stringify(siteGraph)} />
-
+  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+  <style is:inline>@view-transition { navigation: auto; }</style>
   <script is:inline>
-    document.documentElement.classList.add('js');
-    /* set the theme before paint — saved choice, else OS preference — so there's no flash */
-    try {
-      var _t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-      document.documentElement.dataset.theme = _t;
-    } catch (e) {}
+    (function (d) {
+      d.classList.add('js');
+      try {
+        d.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        /* the ink sheet plays once per session, never blocks input, and ends on its own */
+        if (!sessionStorage.getItem('seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.referrer.startsWith(location.origin)) d.classList.add('first-visit');
+        sessionStorage.setItem('seen', '1');
+      } catch (e) {}
+      /* page changes: the sheet with this page's name passes over while the browser swaps the two pages */
+      /* a change that is cut short is normal (a second click, a link to a mail app), not an error */
+      var quiet = function (t) { ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { if (t[k]) t[k].catch(function () {}); }); };
+      /* a picture marked data-travel="/its/page/" carries over to that page, and back to the list it came from */
+      var carried = function (key) { return key && document.querySelector('[data-travel="' + CSS.escape(key).replace(/\\([/-])/g, '$1') + '"]'); };
+      var onScreen = function (el) { var b = el && el.getBoundingClientRect(); return b && b.bottom > 0 && b.top < innerHeight; };
+      addEventListener('pageswap', function (e) {
+        if (!e.viewTransition) return;
+        quiet(e.viewTransition);
+        try {
+          var to = new URL(e.activation.entry.url).pathname, here = location.pathname;
+          var key = carried(to) ? to : ['/', '/projects/', '/blog/'].indexOf(to) > -1 ? here : '', el = carried(key);
+          if (!onScreen(el)) return;
+          el.style.viewTransitionName = 'travel';
+          sessionStorage.setItem('travel', key);
+          e.viewTransition.finished.catch(function () {}).then(function () { el.style.viewTransitionName = ''; });
+        } catch (x) {}
+      });
+      addEventListener('pagereveal', function (e) {
+        var t = e.viewTransition, key = null;
+        try { key = sessionStorage.getItem('travel'); sessionStorage.removeItem('travel'); } catch (x) {}
+        if (!t) return;
+        quiet(t);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return t.skipTransition();
+        var el = carried(key), way = onScreen(el) ? 'travelling' : 'arriving';
+        if (way === 'travelling') { el.style.viewTransitionName = 'travel'; el.classList.add('arrived'); }
+        d.classList.add(way);
+        var skip = function () { t.skipTransition(); };
+        addEventListener('pointerdown', skip); addEventListener('keydown', skip);
+        t.finished.catch(function () {}).then(function () { d.classList.remove(way); if (el) el.style.viewTransitionName = ''; removeEventListener('pointerdown', skip); removeEventListener('keydown', skip); });
+      });
+      /* if the page's script never arrives, show everything as if there were none */
+      addEventListener('load', function () { setTimeout(function () { if (!('ready' in d.dataset)) d.classList.remove('js', 'first-visit'); }, 1500); });
+    })(document.documentElement);
   </script>
-
+  <!-- the page behind a link is fetched while the pointer rests on it, so it opens at once. Fetched, not run. -->
+  <script type="speculationrules" is:inline set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.*' } }] }, eagerness: 'moderate' }] })} />
   <!-- If you're reading this: hi. Ship things, be kind, drink water. -->
-
   <slot name="head" />
-
-  <!-- Umami analytics -->
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="2d866edd-cb4c-4a8e-90b2-f2152ce0a813"></script>
+  {umamiSrc && umamiId && <script is:inline defer src={umamiSrc} data-website-id={umamiId} data-domains={new URL(SITE).hostname} data-performance="true" data-errors="true" data-release={release} data-exclude-hash="true"></script>}
 </head>
-<body class={isHome ? undefined : 'has-topnav'}>
-  <Nav active={active} />
-  {progress && <div class="progress" id="progress"></div>}
-
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="intro" aria-hidden="true"><div class="world"><b></b><span><b></b><i></i><b></b></span></div></div>
+  <div class:list={['sheet', { long: sheet.length > 9 }]} aria-hidden="true"><span>{sheet}</span></div>
   <slot />
-
-  <Footer />
-
+  <Dock active={active} />
+  <Palette />
+  <div class="toasts" role="status" aria-live="polite"></div>
   <script>
+    import '../scripts/ui';
+    import '../scripts/tab';
     import '../lib/portfolio-webmcp';
-  </script>
-
-  <script is:inline>
-    (function () {
-      var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      /* a little something for anyone who opens the console */
-      console.log('%c ~ Kartik Jain ', 'background:#e0a054;color:#14120f;font:700 13px monospace;padding:3px 8px;border-radius:4px');
-      console.log('%cPoking around the source? Respect.\nFound a bug or a vuln?  → /.well-known/security.txt\nWant to build something? → contact@jkartik.in', 'color:#8b8375;font:12px/1.7 monospace');
-
-      /* copy button on every code block (subtle, appears on hover) */
-      var COPY_ICON = '<svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-      var CHECK_ICON = '<svg class="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-      document.querySelectorAll('.prose pre').forEach(function (pre) {
-        var wrap = document.createElement('div');
-        wrap.className = 'code-wrap';
-        pre.parentNode.insertBefore(wrap, pre);
-        wrap.appendChild(pre);
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'copy-btn';
-        btn.setAttribute('aria-label', 'Copy code');
-        btn.innerHTML = COPY_ICON + CHECK_ICON;
-        wrap.appendChild(btn);
-        btn.addEventListener('click', function () {
-          navigator.clipboard.writeText(pre.innerText.replace(/\n$/, '')).then(function () {
-            wrap.classList.add('copied');
-            setTimeout(function () { wrap.classList.remove('copied'); }, 1400);
-          });
-        });
-      });
-
-      /* any link leaving jkartik.in opens in a new tab */
-      document.querySelectorAll('a[href]').forEach(function (a) {
-        var url;
-        try { url = new URL(a.href, location.href); } catch (e) { return; }
-        if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-        if (url.host === location.host || url.host === 'jkartik.in') return;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-      });
-
-      /* light/dark theme toggle */
-      document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-          document.documentElement.dataset.theme = next;
-          try { localStorage.setItem('theme', next); } catch (e) {}
-        });
-      });
-
-      /* reveal the fixed navbar only after the hero — up top it just duplicates
-         the hero's own links, so it stays hidden until you've scrolled past */
-      var nav = document.querySelector('body > nav');
-      if (nav) {
-        if (document.body.classList.contains('has-topnav')) {
-          // nav is shown from the top here — reserve matching space so it never overlaps content
-          var pad = function () { document.body.style.paddingTop = nav.offsetHeight + 'px'; };
-          pad();
-          window.addEventListener('resize', pad);
-          window.addEventListener('load', pad);
-        } else {
-          // homepage: reveal the nav only after you scroll past the hero (it duplicates the
-          // hero's own links up top, so it stays hidden until then)
-          var hero = document.querySelector('header.hero');
-          var navThreshold = 300;
-          var measureNav = function () { navThreshold = hero ? Math.max(hero.offsetHeight - 72, 120) : 300; };
-          measureNav();
-          var onNav = function () { nav.classList.toggle('show', window.scrollY > navThreshold); };
-          document.addEventListener('scroll', onNav, { passive: true });
-          window.addEventListener('resize', measureNav);
-          onNav();
-        }
-      }
-
-      /* reading progress bar (articles) */
-      var bar = document.getElementById('progress');
-      if (bar && !reduced) {
-        var onScroll = function () {
-          var h = document.documentElement;
-          var max = h.scrollHeight - h.clientHeight;
-          bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
-        };
-        document.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
-      }
-
-      /* one-time decode on the hero kicker */
-      var kicker = document.getElementById('kicker');
-      if (kicker && !reduced) {
-        var out0 = kicker.textContent, glyphs = '!<>-_\\/[]{}=+*^?#', frame = 0, total = 24;
-        var iv = setInterval(function () {
-          frame++;
-          var locked = Math.floor((frame / total) * out0.length), s = '';
-          for (var i = 0; i < out0.length; i++) {
-            var c = out0[i];
-            s += (i < locked || c === ' ' || c === '·') ? c : glyphs[Math.floor(Math.random() * glyphs.length)];
-          }
-          kicker.textContent = s;
-          if (frame >= total) { kicker.textContent = out0; clearInterval(iv); }
-        }, 32);
-      }
-
-      /* scroll reveals */
-      var els = document.querySelectorAll('.reveal');
-      if ('IntersectionObserver' in window) {
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-          });
-        }, { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
-        els.forEach(function (n) { io.observe(n); });
-      } else {
-        els.forEach(function (n) { n.classList.add('in'); });
-      }
-    })();
+    import '../scripts/recorder';
   </script>
 </body>
 </html>

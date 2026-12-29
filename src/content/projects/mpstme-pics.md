@@ -1,25 +1,27 @@
 ---
 title: "mpstme.pics"
-description: "A photo-sharing platform for campus clubs — I set up the project and its infrastructure, and built several of the backend access-control features."
+description: "Photo galleries for campus clubs. I set up the codebase and its deployment, and wrote some of the access-control routes."
 tag: "Backend"
-cover: "/projects/mpstme-pics.png"
+cover: "/art/mpstme-pics.png"
 stack: ["Node.js", "Express", "TypeScript", "PostgreSQL", "Redis", "Amazon S3", "Docker"]
-role: "Scaffold, DevOps & backend features"
+role: "Setup, deployment & backend features"
 year: 2025
 status: "Shipped"
 order: 17
 ---
 
-Campus clubs shoot thousands of photos at every event and then have nowhere good to put them. mpstme.pics gives each club its own gallery with real auth and access control. It's a team project — I set the codebase up and owned the deployment side, plus a handful of the backend features.
+Clubs take thousands of photos at an event, and a month later they're scattered across Drive folders and phones. mpstme.pics gave each club a gallery of its own, with control over who could add to it.
 
-## What I actually built
+It was a team project. I was there at the start and at the end of the line.
 
-- **The project scaffold** — I created the repo and its initial structure, so the rest of the team had a shape to build into.
-- **The deployment pipeline** — Dockerized the app and wired up CI/CD (GitHub Actions plus Watchtower for auto-deploys), so merges shipped without manual steps.
-- **Access-control & backend features** — a club photo-count endpoint, a superadmin "list all clubs" route, and album slug editing scoped to club-admins and superadmins (with the Committee→Club rename that went with it).
+## Day one
 
-## How the platform fits together
+I created the repository and its structure: an Express and TypeScript service with Drizzle on PostgreSQL, Redis for caching and S3 for the images. Everyone else's work had a place to go from the first day.
 
-The backend is a modular Express/TypeScript service — Drizzle ORM on PostgreSQL, Redis for caching, and S3 for image storage, behind JWT auth with role-based access (superadmin, club-admin). My contributions sat mostly at the two ends I care about most: the infrastructure that keeps it deployable, and the authorization rules that decide who can touch what.
+## Every merge after that
 
-> Being the person who scaffolds a project and owns its deploy pipeline is underrated — you don't write the most lines, but you set the shape everyone else builds inside.
+I put the app in Docker and set up GitHub Actions and Watchtower, so merged code went live by itself. Nobody on the team had to know how the server worked to ship a feature.
+
+## In between
+
+I also wrote a few of the backend features: photo counts per club, a list of every club for the super-admin, and editable album addresses. A club's admin can change the addresses of their own albums and no one else's. I also renamed "committee" to "club" partway through, which touched the database, the routes and the roles.

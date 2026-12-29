@@ -1,71 +1,97 @@
-// Build-time only. Compiles the résumé .tex sources to PDFs in public/ with tectonic:
+// Compiles the résumés and the portfolio with tectonic, checks them, and only then replaces the PDFs:
 //
-//   resume/Kartik_Resume.tex      -> public/Kartik_Resume.pdf   (the general résumé; URL never changes)
-//   resume/roles/<Name>.tex       -> public/resume/<Name>.pdf   (role-specific résumés)
-//   resume/portfolio/<Name>.tex   -> public/resume/<Name>.pdf   (long-form portfolio document)
+//   resume/Kartik_Resume.tex      -> public/Kartik_Resume.pdf   (the general résumé; this address never changes)
+//   resume/roles/<Name>.tex       -> public/resume/<Name>.pdf   (one per kind of role, listed on /resume/)
+//   resume/portfolio/<Name>.tex   -> public/resume/<Name>.pdf   (the long version)
+//   resume/variants/<Name>.tex    -> resume/variants/<Name>.pdf (tailored to one job; private, ignored by git)
 //
-// Only top-level .tex files in roles/ and portfolio/ are compiled; put \input partials in a subfolder.
-// Pass a substring to build only matching files:  npm run resume -- Security
+// The text a parser reads from each public résumé goes to resume/text/<Name>.txt.
 //
-// Fully non-blocking by design: if a .tex is missing, tectonic isn't installed, or a compile
-// fails, it prints a warning, leaves the existing PDF untouched, and exits 0 — so
-// `npm run build` NEVER breaks over a résumé.
+//   npm run resume               all of them
+//   npm run resume -- AI         only the ones whose name contains "AI"
 //
-// This runs on your machine / CI at build time. It is NOT a server component — nothing here
-// runs per-request; it just produces static PDFs like a compiler would.
-import { existsSync, mkdirSync, copyFileSync, rmSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { basename, dirname, resolve } from 'node:path';
+// Needs tectonic and poppler. A résumé that fails to compile or fails a check is reported and its old PDF stays.
+// This runs on your own machine. The server build uses the PDFs kept in the project.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const run = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const filter = process.argv[2];
+const filter = process.argv[2] ?? '';
+const rel = (p) => p.slice(root.length + 1);
 
-const texIn = (dir) => {
-  const abs = resolve(root, dir);
+const texIn = (dir, to, extra = {}) => {
+  const abs = join(root, dir);
   if (!existsSync(abs)) return [];
-  return readdirSync(abs)
-    .filter((f) => f.endsWith('.tex'))
-    .map((f) => ({ tex: resolve(abs, f), target: resolve(root, 'public/resume', f.replace(/\.tex$/, '.pdf')) }));
+  return readdirSync(abs).filter((f) => f.endsWith('.tex')).map((f) => ({ tex: join(abs, f), pdf: join(root, to, f.replace(/\.tex$/, '.pdf')), ...extra }));
 };
-
 const jobs = [
-  { tex: resolve(root, 'resume/Kartik_Resume.tex'), target: resolve(root, 'public/Kartik_Resume.pdf') },
-  ...texIn('resume/roles'),
-  ...texIn('resume/portfolio'),
-].filter((j) => existsSync(j.tex) && (!filter || basename(j.tex).includes(filter)));
+  { tex: join(root, 'resume/Kartik_Resume.tex'), pdf: join(root, 'public/Kartik_Resume.pdf'), text: true },
+  ...texIn('resume/roles', 'public/resume', { text: true }),
+  ...texIn('resume/variants', 'resume/variants', { own: true }),
+  ...texIn('resume/portfolio', 'public/resume', { long: true }),
+].filter((j) => existsSync(j.tex) && basename(j.tex).includes(filter));
 
-if (jobs.length === 0) {
-  console.log('[resume] nothing to build — keeping the existing PDFs.');
-  process.exit(0);
+if (!jobs.length) {
+  console.log(`[resume] no résumé matches "${filter}".`);
+  process.exit(1);
 }
-
-try {
-  execFileSync('tectonic', ['--version'], { stdio: 'ignore' });
-} catch {
-  console.warn(
-    '\n[resume] tectonic not found on PATH — keeping the existing PDFs.\n' +
-      '         Install it to auto-build the résumés: https://tectonic-typesetting.github.io\n',
-  );
-  process.exit(0);
-}
-
-for (const { tex, target } of jobs) {
-  const name = basename(tex, '.tex');
-  // One output dir per file, so parallel builds of different résumés never collide.
-  const outDir = resolve(root, 'resume/.out', name);
-  const rel = (p) => p.slice(root.length + 1);
-  try {
-    mkdirSync(outDir, { recursive: true });
-    execFileSync('tectonic', ['--outdir', outDir, tex], { stdio: 'inherit' });
-    const built = resolve(outDir, `${name}.pdf`);
-    if (!existsSync(built)) throw new Error(`tectonic ran but produced no ${name}.pdf`);
-    mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(built, target);
-    console.log(`[resume] built ${rel(target)} from ${rel(tex)}`);
-  } catch (err) {
-    console.warn(`\n[resume] ${rel(tex)} failed to compile — keeping the existing PDF.\n         ${err?.message ?? err}\n`);
-  } finally {
-    rmSync(outDir, { recursive: true, force: true });
+for (const [tool, flag] of [['tectonic', '--version'], ['pdftotext', '-v'], ['pdffonts', '-v'], ['pdfinfo', '-v']]) {
+  try { execFileSync(tool, [flag], { stdio: 'ignore' }); } catch {
+    console.warn(`[resume] ${tool} is not installed, so the PDFs stay as they are.`);
+    process.exit(1);
   }
 }
+
+/** What is wrong with a finished PDF. Empty when it is fit to publish. */
+async function problems(job, pdf, log) {
+  const [{ stdout: info }, { stdout: fonts }, { stdout: raw }] = await Promise.all([run('pdfinfo', [pdf]), run('pdffonts', [pdf]), run('pdftotext', ['-enc', 'UTF-8', pdf, '-'], { maxBuffer: 16e6 })]);
+  const text = raw.replaceAll('\f', '');
+  const lines = text.split('\n').map((l) => l.trim());
+  const found = [];
+  const say = (bad, message) => { if (bad) found.push(message); };
+  // a phone number belongs only in a private copy for one application
+  say(!job.own && /\+\d{2}[ -]?\d|\d([ ().-]?\d){9}/.test(text), 'contains a phone number');
+  if (job.long) return { found, text };
+  const pages = info.match(/^Pages:\s+(\d+)/m)?.[1];
+  say(pages !== '1', `${pages} pages`);
+  say(/Overfull/.test(log), 'text runs past the margin');
+  say(/Missing character/.test(log), 'a character is missing from the font, so it was dropped');
+  say(fonts.trim().split('\n').slice(2).some((l) => { const c = l.trim().split(/\s+/); return c.at(-5) !== 'yes' || c.at(-3) !== 'yes'; }), 'a font is not embedded or cannot be copied as text');
+  say(/[\uFB00-\uFB06\uFFFD\uE000-\uF8FF\u200B]/.test(text), 'characters that copy badly');
+  for (const h of ['EDUCATION', 'EXPERIENCE', 'PROJECTS', 'SKILLS']) say(!lines.includes(h), `heading ${h} is not read as its own line`);
+  say(!text.includes('contact@jkartik.in'), 'the email address is not in the text');
+  return { found, text };
+}
+
+mkdirSync(join(root, 'resume/text'), { recursive: true });
+let failed = 0;
+await Promise.all(jobs.map(async (job) => {
+  const name = basename(job.tex, '.tex');
+  const out = join(root, 'resume/.out', name);
+  try {
+    mkdirSync(out, { recursive: true });
+    const { stdout, stderr } = await run('tectonic', ['--chatter', 'minimal', '--keep-logs', '--outdir', out, job.tex], { maxBuffer: 16e6 });
+    const log = [stdout, stderr, existsSync(join(out, `${name}.log`)) ? readFileSync(join(out, `${name}.log`), 'utf8') : ''].join('\n');
+    const built = join(out, `${name}.pdf`);
+    const { found, text } = await problems(job, built, log);
+    if (found.length) throw new Error(found.join('; '));
+    mkdirSync(dirname(job.pdf), { recursive: true });
+    copyFileSync(built, job.pdf);
+    if (job.text) writeFileSync(join(root, 'resume/text', `${name}.txt`), text);
+    console.log(`[resume] ${rel(job.pdf)}`);
+  } catch (error) {
+    failed++;
+    const why = String(error.stderr || '').split('\n').filter((l) => l.startsWith('error')).slice(0, 3).join('\n         ') || error.message;
+    console.warn(`[resume] FAILED ${rel(job.tex)}: ${why}\n         The old PDF stays.`);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+}));
+process.exitCode = failed ? 1 : 0;
+
+// the first-page pictures, sizes and dates on /resume/
+await import('./resume-previews.mjs');
