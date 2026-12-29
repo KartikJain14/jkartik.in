@@ -11,6 +11,16 @@ services:
     labels:
       com.centurylinklabs.watchtower.enable: "true"
 
+  # the previous version, at old.jkartik.in: branch "old" -> image :old
+  old:
+    image: ghcr.io/kartikjain14/jkartik.in:old
+    container_name: jkartik-in-old
+    ports:
+      - "127.0.0.1:8081:80"
+    restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+
   watchtower:
     image: containrrr/watchtower
     container_name: watchtower

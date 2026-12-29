@@ -1,4 +1,8 @@
-# jkartik.in
+# old.jkartik.in
+
+> The previous version of [jkartik.in](https://jkartik.in), kept online at [old.jkartik.in](https://old.jkartik.in).
+> A push to this branch (`old`) publishes the image `:old`, and the server installs it within about a minute.
+> The current site is on `main`.
 
 Personal site, blog, and project showcase. Built with [Astro](https://astro.build) —
 static output, no client framework, the "Ember" design system (warm editorial dark/light,

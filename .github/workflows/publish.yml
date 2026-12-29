@@ -1,18 +1,23 @@
-name: Build & Publish
+# This branch is the previous version of the site, at https://old.jkartik.in. It publishes :old and never :latest,
+# which is jkartik.in and belongs to main.
+name: Build & Publish (old.jkartik.in)
 
 on:
   push:
-    branches: [main]
+    branches: [old]
   pull_request:
+    branches: [old]
   workflow_dispatch:
 
 env:
   IMAGE: ghcr.io/kartikjain14/jkartik.in
 
 jobs:
-  # Build the image and (on main) push :<sha> + :latest to GHCR. That's it — the server's
-  # Watchtower notices the new :latest and updates itself. PRs build only, to verify.
+  # Build the image and (on old) push :old-<sha> + :old to GHCR. That's it — the server's
+  # Watchtower notices the new :old and updates itself. PRs build only, to verify.
   build:
+    # started by hand from another branch, it does nothing
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/old'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,7 +45,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           tags: |
-            ${{ env.IMAGE }}:${{ github.sha }}
-            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:old-${{ github.sha }}
+            ${{ env.IMAGE }}:old
           cache-from: type=gha
           cache-to: type=gha,mode=max
