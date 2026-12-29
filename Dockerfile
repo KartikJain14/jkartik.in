@@ -22,13 +22,15 @@ ARG PUBLIC_UMAMI_WEBSITE_ID=
 ARG PUBLIC_RELEASE=
 RUN npm run build && npm run check:seo \
     && mv dist/.agent-content/index.json /app/agent-index.json \
-    && rmdir dist/.agent-content
+    && rmdir dist/.agent-content \
+    && mv dist/.csp.conf /app/csp.conf
 
 # ---- runtime stage: nginx serves static files and proxies the public agent endpoints ----
 FROM nginx:alpine AS runtime
 RUN apk add --no-cache nodejs
 WORKDIR /app
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/csp.conf /etc/nginx/conf.d/csp.conf
 COPY docker/agent-server.mjs docker/agent-protocols.mjs ./docker/
 COPY src/lib/agent-search.mjs ./src/lib/
 COPY --from=build /app/agent-index.json ./agent-index.json

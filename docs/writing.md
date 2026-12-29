@@ -37,6 +37,7 @@ An engineer explaining their own work to someone they respect. First person, sho
 | `updated` | Only when the substance changed. If something was wrong, say so in the article |
 | Address | Never rename a published file. If you must, add a redirect in `docker/nginx.conf` |
 | Pictures | Alt text says what the picture shows. Made-up data in screenshots, never a real person |
+| Files from elsewhere | Keep pictures and videos in `public/`. Of other addresses only YouTube's embeds are allowed; the build stops on anything else and names it |
 | New article | Add its title and address to `public/llms-full.txt`. The build check tells you if you forget |
 | `short` | One or two words, shown while the page opens: "Storage engine". Needed when the title is longer than two words |
 | Prices | None on the pages for clients. The build check looks for them |

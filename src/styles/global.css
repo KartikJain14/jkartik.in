@@ -505,7 +505,7 @@ h2.t-1 { font-family: var(--worn); }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; mask: none !important; }
 }
 /* ── without scripts, or when they don't arrive: a button that couldn't do anything isn't shown ── */
-html:not(.js) :is(.head-tools, .copy, .foot-egg, .code button) { display: none; }
+html:not(.js) :is(.head-tools, .copy, .foot-egg, .code button, .postcard, [data-brief]) { display: none; }
 
 /* ── on paper, or saved as a PDF: dark on white in either theme, every fold open, and nothing that only works on a screen ── */
 @media print {

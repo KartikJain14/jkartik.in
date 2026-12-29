@@ -21,7 +21,9 @@ if (pick && !briefNeeds.includes(pick)) throw new Error(`"${pick}" is not one of
     <p class="b-plain">Prefer plain email?<br /><a class="link" href={`mailto:${CONTACT_EMAIL}`} data-track="hire-mailto-plain">{CONTACT_EMAIL}</a> <Copy value={CONTACT_EMAIL} label={`Copy ${CONTACT_EMAIL}`} event="hire-copy-email" /></p>
   </div>
   <div class="b-card">
-    <form action={`mailto:${CONTACT_EMAIL}`} method="post" enctype="text/plain" novalidate data-brief>
+    <noscript><p class="lead">This form needs scripts, which are off here. Write to <a class="link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> instead.</p></noscript>
+    {/* no mailto: in `action`: browsers count that as a form on a secure page that sends to an insecure place */}
+    <form method="dialog" data-to={CONTACT_EMAIL} novalidate data-brief>
       <fieldset>
         <legend>You</legend>
         <div class="two">
@@ -76,7 +78,7 @@ if (pick && !briefNeeds.includes(pick)) throw new Error(`"${pick}" is not one of
   import { contact, copyText, reduced, track } from '../../scripts/ui';
   const form = document.querySelector<HTMLFormElement>('[data-brief]')!;
   const done = document.querySelector<HTMLElement>('[data-done]')!;
-  const email = form.action.replace('mailto:', '');
+  const email = form.dataset.to!;
   const name = form.elements.namedItem('name') as HTMLInputElement;
   const site = form.elements.namedItem('website') as HTMLInputElement;
   const has = form.querySelector<HTMLInputElement>('[data-has-site]')!;

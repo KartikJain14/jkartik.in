@@ -19,7 +19,8 @@ const { card = false } = Astro.props;
           <div><dt>Projects, internships and questions</dt><dd><a class="link" href={`mailto:${EMAIL}`} data-magnetic data-track="home-mailto">{EMAIL}</a><Copy value={EMAIL} label={`Copy ${EMAIL}`} event="home-copy-email" /></dd></div>
         </dl>
       </div>
-      <form class="postcard" action={`mailto:${EMAIL}`} method="post" enctype="text/plain">
+      {/* no mailto: in `action`: browsers count that as a form on a secure page that sends to an insecure place */}
+      <form class="postcard" method="dialog" data-to={EMAIL}>
         <div class="pc-note">
           <label for="pc-text">Dear Kartik,</label>
           <textarea id="pc-text" name="message" rows="5" placeholder="Write something here"></textarea>
@@ -84,7 +85,7 @@ const { card = false } = Astro.props;
     e.preventDefault();
     const form = e.currentTarget as HTMLFormElement;
     const text = form.querySelector('textarea')!.value.trim();
-    location.href = `${form.action}?subject=${encodeURIComponent('Hello from jkartik.in')}&body=${encodeURIComponent(`Dear Kartik,\n\n${text}\n`)}`;
+    location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent('Hello from jkartik.in')}&body=${encodeURIComponent(`Dear Kartik,\n\n${text}\n`)}`;
     toast('Opening your mail app. You press send there.');
     track('home-postcard'); contact('postcard');
   });

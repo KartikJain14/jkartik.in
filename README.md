@@ -72,7 +72,7 @@ My own Umami, at `stats.jkartik.in`: page views, events, speed, errors, and, whe
 - `scripts/resume-previews.mjs`: first page, size and date of every PDF.
 - `src/scripts/recorder.ts`: starts Umami's replays and heatmaps, and says who is never recorded. `scripts/paid.mjs`: notes a payment.
 - `scripts/build-agent-content.mjs`: Markdown and search text of every page, at the end of each build.
-- `docker/`, `Dockerfile`, `compose.prod.yml`: the server. Every redirect and security header is in `docker/nginx.conf`.
+- `docker/`, `Dockerfile`, `compose.prod.yml`: the server. Every redirect and security header is in `docker/nginx.conf`, except the security policy (CSP): `scripts/csp.mjs` writes that in every build, from the pages themselves. Browsers block scripts, pictures and videos from any address it doesn't name (YouTube is named), and the build stops if a page uses one.
 - `scripts/og.mjs`: redraws the link-preview images from the real pages: the homepage, `/hire/` and each page under it. Run by hand after a design change or a new service page.
 - `scripts/skeleton.mjs`: draws the skeleton on `/hire/` (poses and frames at the top of the file) into `src/styles/skeleton.png`. Run by hand after changing it.
 - `scripts/favicon.mjs`: draws the tab icon, a pixel face. Run by hand after changing the drawing or the ink.
