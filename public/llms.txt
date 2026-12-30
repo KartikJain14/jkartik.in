@@ -38,6 +38,7 @@ Key facts (as of December 2026):
 - [Railway Concession](https://jkartik.in/projects/railway-concession/): MPSTME's official concession system, maintained by Kartik for ~4,000 students
 - [NeuroTechh](https://jkartik.in/projects/mal-hackathon/): first-prize clinic appointment design and prototype from the MAL 4 hackathon, built by a team of 3; high-level and low-level designs, 19 decision records
 - [bad-db](https://jkartik.in/projects/bad-db/): a storage engine written from scratch in Java, with a B-Tree index and its own query language
+- [lite-mail-mcp](https://jkartik.in/projects/lite-mail-mcp/): a self-hosted MCP server in Go that lets AI assistants send email through the owner's own SMTP provider
 - [Fool The LLM](https://jkartik.in/projects/ftl/): a prompt-injection contest platform
 - [All projects](https://jkartik.in/projects/): backends, security tooling and event systems
 - [Writing](https://jkartik.in/blog/): first-hand articles on storage engines, LLM guardrails, database locks, mail servers and vulnerability research

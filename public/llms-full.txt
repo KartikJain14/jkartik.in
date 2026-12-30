@@ -113,6 +113,9 @@ All write-ups: https://jkartik.in/projects/
 - **bad-db** (solo, 2026): a database storage engine written from scratch in Java, with a custom on-disk
   format, a hand-written B-Tree index, tombstone deletes with compaction, and its own query language (BQL).
   Built to learn from: it has no write-ahead log, so it isn't crash-safe. https://jkartik.in/projects/bad-db/
+- **lite-mail-mcp** (solo, Dec 2026): a self-hosted Model Context Protocol server in Go that lets an AI assistant
+  send email through the owner's own SMTP provider. OAuth sign-in, sending limits, idempotency keys so that a retry
+  doesn't send twice, and a Sent-folder archive over IMAP. Open source, MIT. https://jkartik.in/projects/lite-mail-mcp/
 - **Self-hosted infrastructure for college committees** (as ACM Webmaster, 2025–26): Coolify, and a Mailcow
   mail server with SPF, DKIM and DMARC shared by several college committees; GitHub organization and CI/CD.
   https://jkartik.in/projects/acm-infrastructure/
@@ -161,6 +164,7 @@ All write-ups: https://jkartik.in/projects/
 
 https://jkartik.in/blog/ (RSS: https://jkartik.in/rss.xml)
 
+- Build a storage engine in Java, step by step. https://jkartik.in/blog/build-a-storage-engine-in-java/
 - Using Codex to audit SEO, accessibility and AI search. https://jkartik.in/blog/portfolio-seo-accessibility-ai-search/
 - We won a hackathon where the code was optional. https://jkartik.in/blog/mal4-hackathon-where-code-was-optional/
 - An inbox for every member: running MPSTME ACM on its own infrastructure. https://jkartik.in/blog/running-mpstme-acm-on-its-own-infrastructure/

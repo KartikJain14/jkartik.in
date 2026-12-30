@@ -87,4 +87,4 @@ Mine just writes, and never even asks the operating system to flush. Cut the pow
 
 That's exactly why it was worth building. You don't feel what a write-ahead log is for until you've written the engine that lacks one, and can point at the line where the data would go missing.
 
-The full engine, with its query parser and prompt, is [on GitHub](https://github.com/KartikJain14/bad-db). For the same lesson from the other side, where I lean on Postgres to keep a promise my own code couldn't, there's [the race condition I fixed by accident](/blog/what-conc-qr-taught-me-about-myself/).
+The full engine, with its query parser and prompt, is [on GitHub](https://github.com/KartikJain14/bad-db). To write one yourself, there's [a step-by-step version](/blog/build-a-storage-engine-in-java/). For the same lesson from the other side, where I lean on Postgres to keep a promise my own code couldn't, there's [the race condition I fixed by accident](/blog/what-conc-qr-taught-me-about-myself/).

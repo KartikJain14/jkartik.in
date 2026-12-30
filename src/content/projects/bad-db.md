@@ -23,7 +23,7 @@ The tree lives in memory. Opening a table reads the file from start to end and r
 
 ## The tree
 
-Inserting into a B-Tree means splitting any full node on the way down, before you need the space. That took me the longest to get right, because an off-by-one in the split still gives correct answers for a while. I drew it out and explained it in [Writing a storage engine from scratch](/blog/btree-storage-engine/).
+Inserting into a B-Tree means splitting any full node on the way down, before you need the space. That took me the longest to get right, because an off-by-one in the split still gives correct answers for a while. I drew it out and explained it in [Writing a storage engine from scratch](/blog/btree-storage-engine/), and there's [a step-by-step version](/blog/build-a-storage-engine-in-java/) to type in yourself.
 
 Deletion takes a shortcut: it copies the entries out, drops one and builds the tree again. The result is correct and slow, and a proper B-Tree delete is the obvious next thing to write.
 

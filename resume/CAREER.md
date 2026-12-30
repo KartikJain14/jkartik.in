@@ -597,6 +597,7 @@ CyberCypher); built a freshers' CTF; `template-portfolio` (P18) used by PFE part
 | **WR-8** | An inbox for every member: running MPSTME ACM on its own infrastructure | Oct 2026 | DevOps, email (P14) | jkartik.in/blog/running-mpstme-acm-on-its-own-infrastructure/ |
 | **WR-9** | We won a hackathon where the code was optional | Nov 2026 | System design (P27) | jkartik.in/blog/mal4-hackathon-where-code-was-optional/ |
 | **WR-10** | Using Codex to audit SEO, accessibility and AI search | Dec 2026 | Tooling, web quality | jkartik.in/blog/portfolio-seo-accessibility-ai-search/ |
+| **WR-11** | Build a storage engine in Java, step by step | Dec 2026 | Databases (P5), tutorial | jkartik.in/blog/build-a-storage-engine-in-java/ |
 
 - **WR-a (S):** Write about security, backends and infrastructure at jkartik.in/blog; published a server
   tutorial in the Hetzner Community.
@@ -1185,3 +1186,4 @@ Fool The LLM, Railway Concession source, certificate portal, department classifi
   website's design and includes lite-mail-mcp.
 - **2026-12-30**: P15 describes the rebuilt website: agent endpoints, self-hosted analytics, new Lighthouse results; the image size
   is out, because it changed. §4.3 lists which testimonials are shown where. Sources: the site's code, Lighthouse runs, Kartik.
+- **2026-12-30**: Added WR-11, a step-by-step tutorial. lite-mail-mcp (P29) has its own page, /projects/lite-mail-mcp/. Source: the site.
