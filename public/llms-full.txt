@@ -164,6 +164,7 @@ All write-ups: https://jkartik.in/projects/
 
 https://jkartik.in/blog/ (RSS: https://jkartik.in/rss.xml)
 
+- Freelance web developer vs website development agency in India. https://jkartik.in/blog/freelance-web-developer-vs-agency-india/
 - Build a storage engine in Java, step by step. https://jkartik.in/blog/build-a-storage-engine-in-java/
 - Using Codex to audit SEO, accessibility and AI search. https://jkartik.in/blog/portfolio-seo-accessibility-ai-search/
 - We won a hackathon where the code was optional. https://jkartik.in/blog/mal4-hackathon-where-code-was-optional/

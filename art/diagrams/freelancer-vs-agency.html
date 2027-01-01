@@ -1,0 +1,25 @@
+<meta name="phone">
+<style>
+  .who { font: 400 28px/1 Redaction; margin: 34px 0 14px; }
+  .row { display: flex; align-items: center; }
+  .box { white-space: nowrap; font-size: 21px; }
+  .go { flex: 1; min-width: 14px; height: 2px; background: var(--ink); position: relative; margin: 0 12px 0 6px; }
+  .go::after { content: ''; position: absolute; right: -6px; top: -6px; border: 7px solid transparent; border-left: 11px solid var(--ink); border-right: 0; }
+  .one .go { flex: none; width: 110px; }
+  @media (max-width: 640px) {
+    .who { font-size: 23px; margin: 24px 0 12px; }
+    .box { font-size: 17.5px; padding: 9px 14px; }
+    .one .go { width: 60px; }
+    .many { flex-direction: column; align-items: flex-start; }
+    .many .go { flex: none; width: 2px; min-width: 0; height: 16px; margin: 2px 0 8px 28px; }
+    .many .go::after { right: auto; left: -6px; top: auto; bottom: -8px; border: 7px solid transparent; border-top: 10px solid var(--ink); border-bottom: 0; }
+  }
+</style>
+<main>
+  <h1>“Make the button bigger.”</h1>
+  <p class="sub">Everyone who hears it before somebody does it.</p>
+  <p class="who">Freelancer</p>
+  <div class="row one"><div class="box">You</div><i class="go"></i><div class="box ink">Me</div></div>
+  <p class="who">Agency</p>
+  <div class="row many"><div class="box">You</div><i class="go"></i><div class="box">Sales</div><i class="go"></i><div class="box">Account manager</div><i class="go"></i><div class="box">Project manager</div><i class="go"></i><div class="box">Designer</div><i class="go"></i><div class="box ink">Rahul</div></div>
+</main>
