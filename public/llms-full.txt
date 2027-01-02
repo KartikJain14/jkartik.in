@@ -94,10 +94,11 @@ All write-ups: https://jkartik.in/projects/
   ciphertext and never receives the key. The room password does pass through the server on joining, a
   limit the article explains. Encrypted 5 MiB chunks stream directly to Cloudflare R2 in parallel, with a retry for each chunk;
   Socket.IO with a Redis adapter. Live at https://share.jkartik.in. https://jkartik.in/projects/ghostshare/
-- **Railway Concession** (maintainer, Jul 2026 – present): MPSTME's official railway-concession system,
-  used by ~4,000 students. Took it over and maintains it solo: replaced the Supabase client with PostgreSQL through Drizzle, enforced an
-  IST-aware booking window server-side, and built admin tools and automated daily reports for the college
-  office. Live at https://concession.mpst.me. https://jkartik.in/projects/railway-concession/
+- **MPSTME Railway Concession** (maintainer, Jul 2026 – present): the official booking portal used by
+  about 4,000 students to apply for a Mumbai local train concession and reserve a collection slot.
+  Kartik took over from Team NeuroTechh, moved the data layer to PostgreSQL through Drizzle, and
+  redesigned the student form, office dashboard and emails in January 2027. The portal checks booking
+  dates in IST and reports out-of-schedule collections. https://jkartik.in/projects/railway-concession/
 - **NeuroTechh** (team of 3, Nov 2026): clinic appointment design and prototype that won first prize at the
   MAL 4 hackathon, where architecture was 60% of the score. High-level and low-level designs and 19 decision
   records; Postgres row locks and a partial unique index guard each slot, and 200 concurrent confirms on one
@@ -170,7 +171,7 @@ https://jkartik.in/blog/ (RSS: https://jkartik.in/rss.xml)
 - We won a hackathon where the code was optional. https://jkartik.in/blog/mal4-hackathon-where-code-was-optional/
 - An inbox for every member: running MPSTME ACM on its own infrastructure. https://jkartik.in/blog/running-mpstme-acm-on-its-own-infrastructure/
 - Finding a bug's siblings: what I measured about AI for variant analysis. https://jkartik.in/blog/finding-a-bugs-siblings/
-- When a form becomes infrastructure: maintaining an official railway concession system. https://jkartik.in/blog/when-a-form-becomes-infrastructure/
+- Inside MPSTME’s Railway Concession Portal. https://jkartik.in/blog/when-a-form-becomes-infrastructure/
 - The race condition I fixed by accident: building a QR check-in system. https://jkartik.in/blog/what-conc-qr-taught-me-about-myself/
 - What my server can and can't read: designing GhostShare's encryption. https://jkartik.in/blog/zero-knowledge-sharing/
 - Writing a storage engine from scratch: what happens between INSERT and the disk. https://jkartik.in/blog/btree-storage-engine/

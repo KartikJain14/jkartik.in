@@ -6,8 +6,8 @@ import type { Post, Project } from '../lib/content';
 import { isArt, sizeOf, sizesFor, srcsetFor } from '../lib/content';
 import { projectPhones, projectPhotos } from '../data/home';
 
-interface Props { entry: Post | Project; ratio?: string; eager?: boolean; /** see Plate.astro */ sizes?: string; /** the same for phone screens standing side by side */ screens?: string; class?: string }
-const { entry, ratio = '16/10', eager = false, sizes, screens = '(max-width: 700px) 34vw, 240px', class: cls } = Astro.props;
+interface Props { entry: Post | Project; ratio?: string; eager?: boolean; alt?: string; /** see Plate.astro */ sizes?: string; /** the same for phone screens standing side by side */ screens?: string; class?: string }
+const { entry, ratio = '16/10', eager = false, alt = '', sizes, screens = '(max-width: 700px) 34vw, 240px', class: cls } = Astro.props;
 const project = entry.collection === 'projects';
 const cover = entry.data.cover;
 const photo = project ? (entry as Project).data.photo ?? projectPhotos[entry.id] : undefined;
@@ -17,9 +17,9 @@ const size = cover ? sizeOf(cover) : null;
 const tall = size && size.width / size.height < 1.2;
 const loading = eager ? 'eager' : 'lazy';
 ---
-{photo ? <Plate src={photo} ratio={ratio} position="left top" sizes={sizes} eager={eager} class={cls} travel={travel} />
+{photo ? <Plate src={photo} alt={alt} ratio={ratio} position="left top" sizes={sizes} eager={eager} class={cls} travel={travel} />
   : phones ? <span class:list={['plate plate-whole plate-screens', cls]} style={`--ar:${ratio}`} data-lit data-travel={travel}>{phones.map((src) => <img src={src} srcset={srcsetFor(src)} sizes={sizesFor(screens)} alt="" width="780" height="1688" loading={loading} decoding="async" />)}</span>
   : isArt(cover) ? <span class:list={['plate plate-art', cls]} style={`--ar:${ratio};--art:url(${cover})`} data-travel={travel}><i aria-hidden="true"></i></span>
-  : cover && tall ? <span class:list={['plate plate-whole', cls]} style={`--ar:${ratio}`} data-lit data-travel={travel}><img src={cover} srcset={srcsetFor(cover)} sizes={sizesFor('(max-width: 760px) 40vw, 262px')} alt="" width={size!.width} height={size!.height} loading={loading} decoding="async" /></span>
-  : cover ? <Plate src={cover} ratio={ratio} position="center" sizes={sizes} eager={eager} class={cls} travel={travel} />
+  : cover && tall ? <span class:list={['plate plate-whole', cls]} style={`--ar:${ratio}`} data-lit data-travel={travel}><img src={cover} srcset={srcsetFor(cover)} sizes={sizesFor('(max-width: 760px) 40vw, 262px')} alt={alt} width={size!.width} height={size!.height} loading={loading} decoding="async" /></span>
+  : cover ? <Plate src={cover} alt={alt} ratio={ratio} position="center" sizes={sizes} eager={eager} class={cls} travel={travel} />
   : <span class:list={['plate plate-type', cls]} style={`--ar:${ratio}`} aria-hidden="true" data-travel={travel}><b>{entry.data.title}</b></span>}

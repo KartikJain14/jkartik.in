@@ -183,7 +183,7 @@ export const showcase: ShowcaseItem[] = [
     category: 'platform',
     client: 'MPSTME college office',
     summary:
-      'The college’s official railway-pass system: students apply online and book a collection slot, and the office gets search, exports and a daily report by email.',
+      'MPSTME’s railway concession portal gives students a collection timetable and a booking they can save. The office dashboard tracks pickups and emails a daily report.',
     did: ['Development', 'Hosting', 'Maintenance', 'Security', 'SEO'],
     stack: ['Next.js', 'PostgreSQL', 'Drizzle', 'Nodemailer'],
     year: '2026',
@@ -192,7 +192,7 @@ export const showcase: ShowcaseItem[] = [
     highlight: 'Used by ~4,000 students',
     caseStudy: '/projects/railway-concession/',
     order: 80,
-    images: { ...shots('railway-concession'), alt: 'The office’s side of the MPSTME railway concession system, with sample students, their slots and who has collected' },
+    images: { ...shots('railway-concession'), alt: 'MPSTME railway concession dashboard with sample bookings and pickup counts by time slot' },
   },
   {
     slug: 'ghostshare',

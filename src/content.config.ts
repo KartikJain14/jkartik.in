@@ -21,6 +21,7 @@ const blog = defineCollection({
     socialImage: z.string().optional(),
     tag: z.string().default('Notes'),
     cover: z.string().optional(),
+    coverAlt: z.string().optional(),
     draft: z.boolean().default(false),
   }).refine((post) => !post.updated || post.updated >= post.date, {
     message: 'The revision date must not precede publication.',
@@ -39,7 +40,10 @@ const projects = defineCollection({
     cover: z.string().optional(),
     /** A real screenshot or photo, shown on cards instead of the drawn cover. */
     photo: z.string().optional(),
+    coverAlt: z.string().optional(),
     live: z.url().optional(),
+    /** A named action for readers who arrive looking for the live app. Shows above the cover. */
+    liveAction: z.string().optional(),
     source: z.url().optional(),
     stack: z.array(z.string()).default([]),
     year: z.union([z.string(), z.number()]).optional(),

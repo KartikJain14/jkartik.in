@@ -1,124 +1,78 @@
 ---
-title: "When a form becomes infrastructure: maintaining an official railway concession system"
+title: "Inside MPSTME’s Railway Concession Portal"
 short: "Railway passes"
-description: "About 4,000 students get their train passes through a form I look after. What changes when software becomes official, and someone has to answer for it."
-seoDescription: "Maintaining MPSTME's railway concession system for ~4,000 students: booking rules on the server, PostgreSQL history, admin tools and out-of-schedule cases."
+description: "I redesigned the student form and office dashboard. Here’s how the booking rules, PostgreSQL records and daily reports support the work at the counter."
+seoDescription: "How MPSTME’s railway concession portal handles collection slots, same-tab drafts, PostgreSQL submission history and daily reports for the college office."
 date: 2026-08-23
-updated: 2026-12-29
+updated: 2027-01-02
 tag: "Backend"
-cover: "/art/railway-concession.png"
+cover: "/blog/mpstme-railway-concession-form.webp"
+coverAlt: "Redesigned MPSTME railway concession form with a Mumbai local train illustration and sample student details"
 ---
 
-The first version of the MPSTME Railway Concession system looked like a form. Students entered their details, selected a date and time, and got a confirmation. It would have been easy to call the job finished there.
+At NMIMS MPSTME in Mumbai, students apply online for a railway concession certificate, then collect it from the college office to get a discounted Mumbai local train pass. About 4,000 students use the portal. [Team NeuroTechh](https://neurotechh.mpst.me) built it, and I took over as maintainer in July 2026.
 
-It was becoming official, which is a different job.
+The January 2027 redesign follows the booking all the way to the counter. Students see which slots have room and leave with a record of their booking. Office staff can find a student quickly and see both when they were booked and when they actually collected.
 
-The [NeuroTechh](https://neurotechh.mpst.me) team built the original. I took over [its maintenance](/projects/railway-concession/) in July 2026, and about 4,000 students now depend on it for discounted train passes. A personal project can fail privately. When this one fails, there's a queue outside an office, and the work of that day doesn't wait for the software.
+[Open the official MPSTME concession form](https://concession.mpst.me) to apply. The [project case study](/projects/railway-concession/) gives a shorter tour of the student and office screens. All screenshots here use sample data.
 
-<figure>
-  <img src="/blog/concession-form.jpg" alt="The MPSTME Railway Concession student submission form" />
-  <figcaption>What students see: collect the information, check it, say what happens next.</figcaption>
-</figure>
+## A collection timetable students can read
 
-## The questions a demo never gets asked
-
-For an unofficial tool, the conversation usually ends at "does it work?" For an official one, it keeps going:
-
-- What happens when a student submits twice?
-- When exactly may they collect the slip?
-- How does an administrator find one student's record while that student is standing there?
-- What if the collection date changes?
-- Who helps the person who asks, "I submitted it, but what do I do now?"
-
-Only some of those are software questions. The rest belong to the administration department, the students, and whoever maintains the thing.
-
-So a good part of the work was talking. Anjali Barmukh and Omkar Gholap Sir, who coordinate the process on the college side, explained what the rules are and also why they exist. Booking windows, holidays, blocked records and out-of-schedule collections all came out of those conversations. My part was to turn them into something the server could enforce and the office could change without calling me.
-
-## One set of rules, on the server
-
-Take the collection date. A browser's date picker will happily accept any day. The server has to decide whether that day is valid, given the lead time, weekends, holidays, the last date of the term's process, and which days are currently open. It has to do that in Indian time, wherever the server happens to be.
-
-Those rules used to be written twice, once for the form and once for the server. I moved them into one shared module. The form asks the server which dates are open so that it can guide the student, and the submission endpoint checks again before writing anything:
-
-```js
-const bookingSettings = await getBookingSettings();
-const result = validateBookingDate(
-  formData.collectiondate,
-  bookingSettings,
-);
-
-if (!result.valid) {
-  errors.collectiondate = result.reason;
-}
-```
-
-An administrator can edit the lead time, the size of the window, the blocked weekdays, the holidays and the final date. The window slides forward by itself, so nobody has to deploy anything in the morning to open a new day.
+The new application is one page, with sections for personal details, course, pass and collection. The collection picker works like a timetable. Days run down the left, time slots run across the top, and each open slot shows how many places are left. A holiday gets a labelled row and a full slot is disabled. Students choose the day and time together, then review their answers before sending.
 
 <figure>
-  <img src="/blog/concession-settings.jpg" alt="Railway Concession system settings showing booking rules and blocked SAP IDs" />
-  <figcaption>The settings panel. Policy changes happen here, without a code change.</figcaption>
+  <img src="/blog/railway-concession-slot-booking.webp" alt="Railway concession booking timetable with a selected January collection slot, available places and full slots" />
+  <figcaption>The table shows available places before the student chooses when to visit the office.</figcaption>
 </figure>
 
-## What's true now, and how we got here
-
-One of the first big changes I made was moving the data to PostgreSQL with Drizzle ORM. The database holds student submissions, contact details and the state of a physical handover, and I wanted its structure to be explicit and under our control. The indexes match the searches the office really does: by student, by date, and by date and slot.
-
-```sql
-CREATE INDEX IF NOT EXISTS idx_form_submissions_sapid
-  ON form_submissions (sapid);
-
-CREATE INDEX IF NOT EXISTS idx_form_submissions_slot
-  ON form_submissions (collectiondate, timeslot);
-```
-
-A student can submit again later, and an administrator may need to know what changed. So there's one current row for each student, and beside it a history that is only ever added to. The current row answers "what should we do now?" The history answers "how did we get here?" You need both when somebody at the counter says that isn't what they entered.
-
-## The side with the queue
-
-Students use the form for a few minutes. The office runs the whole process from the admin pages, so that's where most of the features are.
-
-Administrators can filter by date and slot, export to Excel, or look up one student by SAP ID and see everything: details, pass information, whether the slip was collected, and every past submission.
+A draft lives in the current browser tab so a refresh keeps the answers. Reusing details on a later visit is a separate, opt-in setting, with a reminder to leave it off on a shared computer. Once submitted, the booking page puts the date and time first. Students can save it as an image or download a calendar event, even while they’re waiting for the confirmation email.
 
 <figure>
-  <img src="/blog/concession-admin.jpg" alt="Admin dashboard showing synthetic railway concession submissions filtered by date" />
-  <figcaption>Built for the person handling the queue: filter, see the important fields, export when a spreadsheet is still needed.</figcaption>
+  <img src="/blog/railway-concession-booking-confirmation.webp" alt="Sample booking confirmation with collection date, time, deposit and buttons to save an image or add a calendar event" />
+  <figcaption>The confirmation gives students the information they’ll need when they head to the office.</figcaption>
 </figure>
+
+## The server checks dates and capacity
+
+Anjali Barmukh and Omkar Gholap, who coordinate the process at MPSTME, helped turn the office’s booking policy into settings staff can change. They can set how much notice a booking needs, how many days are offered at a time, which weekdays and holidays to close, and when the term’s window ends.
+
+The browser fetches the dates and slot counts to build the timetable. Those counts can change while somebody fills in the form, so the server checks the chosen date and checks capacity again before saving. Both the displayed dates and the date validation use Indian Standard Time. If the office closes all seven weekdays, the form shows that bookings are closed.
+
+The redesign also fixed an off-by-one error in the capacity check. With a cap of 30, a slot with 29 other bookings still has one place. At 30 it’s full. An existing booking by the same student doesn’t count against them when the server makes that check.
 
 <figure>
-  <img src="/blog/concession-profile.jpg" alt="Admin student profile showing submission details and collection status" />
-  <figcaption>One search answers the student's question, without a hunt across several screens.</figcaption>
+  <img src="/blog/railway-concession-booking-settings.webp" alt="Office settings for booking notice, rolling window, collection weekdays and a preview of open dates" />
+  <figcaption>Staff can preview the next bookable dates before saving changes to the collection window.</figcaption>
 </figure>
 
-It also has to fail sensibly. Every admin request carries a token that the server checks, personal details are masked where the full value isn't needed, and an expired session says that it has expired. If an administrator ticks "collected" and the server refuses, the tick comes off again, because a dashboard that shows something the database doesn't believe is worse than a slow one.
+## The dashboard follows the queue
 
-## An email must not decide what happened
+Staff start with a day’s Collections view and can narrow it by slot or collection status. The search box looks across the day by name, SAP ID or mobile number. A full SAP ID can also find a student booked for a different day. Pressing <kbd>/</kbd> focuses search, and the student panel opens with the current booking and its history.
 
-Students now get a confirmation email with their SAP ID, date, slot and deposit. The order matters. The record is saved first and the email is sent after. If the mail server is down, the student must not see an error that suggests their submission failed, because it didn't, and they'd submit again.
+The dashboard lets staff mark a certificate collected and undo that action. The interface updates as soon as they click, then reverses the change and shows an error if the server rejects it. Staff can also export the list they’re looking at to Excel.
 
 <figure>
-  <img src="/blog/concession-confirmation-email.jpg" alt="Synthetic railway concession form confirmation email showing a SAP ID, collection date, and time slot" />
-  <figcaption>Something to look back at after the page is closed.</figcaption>
+  <img src="/hire/shots/railway-concession-desktop.webp" alt="Collections dashboard with date navigation, per-slot pickup counts, search and sample student rows" />
+  <figcaption>The office can see how far through the day’s queue it is and look up the next student from the same screen.</figcaption>
 </figure>
 
-The office gets a report every day. A scheduled job calls an endpoint that only it may call, and the day begins and ends at midnight in India, not wherever the server is. The report is built around what someone would do with it: how many were scheduled, who didn't come, who did, and who came on a day that wasn't theirs. If there's nothing to report, no email is sent. People stop opening reports that are usually empty.
+## PostgreSQL keeps the current booking and its history
+
+I moved the data layer off the hosted Supabase client to a PostgreSQL connection through Drizzle ORM. The main table holds the current application for each student. Indexes cover the searches staff actually make, including lookups by SAP ID and filtering by collection date and time slot.
+
+When a student applies again, the current row gives the office the latest information. A separate history table records snapshots from inserts and updates so staff can see what the student submitted earlier. The main record is saved first. Logging a snapshot is a separate, best-effort write.
+
+There are also two dates worth keeping. If a student was booked on Monday and the office makes an exception on Thursday, Monday stays on the booking. The collection timestamp records Thursday. Staff can see both facts, and the Thursday report can explain the extra pickup.
+
+## Confirmation email and the daily report
+
+The server saves the application before it attempts to send the confirmation. If SMTP fails, the student still gets the booking page and can save the details from there. Showing a failed submission after the record is already saved would send the student back to the form and invite a duplicate.
+
+The office’s scheduled email counts who was booked that day and who was marked collected, using the start and end of the day in IST. It lists missed pickups and collections originally scheduled for other dates. A day with no bookings or collections generates no report.
 
 <figure>
-  <img src="/blog/concession-daily-report-email.jpg" alt="Synthetic daily railway concession collection report email with collection totals and exception lists" />
-  <figcaption>The day's exceptions, in a form an administrator can act on.</figcaption>
+  <img src="/blog/railway-concession-office-report.webp" alt="Sample daily email with booked, collected and missed totals and an out-of-schedule pickup list" />
+  <figcaption>A separate list accounts for students who collected on a different day from their booking.</figcaption>
 </figure>
 
-## When someone turns up three days late
-
-On paper the process is simple. Submit, choose a slot, arrive. In practice somebody forgets, or falls ill, and comes back three days later with a reasonable explanation. They still need the slip.
-
-A strict system would refuse, which is easy for the software and miserable for everyone else. A sloppy one would quietly change the date, and the record would now describe something that never happened.
-
-This one keeps the scheduled date and the actual collection separate. The administrator marks the slip as collected, the record keeps the real time, and the daily report lists it as out of schedule. A report that only counted the original schedule would add up perfectly and still mislead the person reading it. People handle the exception, and the system remembers that it was one.
-
-## What I'd tell someone taking over a system like this
-
-Support is where the requirements come from. When a student can't find their record, the cause might be validation, timing, a duplicate, or simply a confusing message. Each has a different fix, and some of the fixes aren't code.
-
-And a feature isn't finished when it's merged. It's finished when the person who has to use it understands it, and knows who to ask when it surprises them. For this one, that's me.
-
-The public system is at [concession.mpst.me](https://concession.mpst.me). All screenshots and emails here use made-up data. If the idea of a rule that holds under pressure interests you, [the QR check-in system](/blog/what-conc-qr-taught-me-about-myself/) has the same problem with a shorter queue and hungrier people.
+The college office sees the awkward cases first. A student who says they’ve already submitted might be dealing with a full slot, a missing email or a booking from last month. Listening to what staff need to answer at the counter helped me decide what belongs in the form, what the server should check and what the office needs to see.

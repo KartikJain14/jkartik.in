@@ -31,6 +31,7 @@ const ogImage = cardFor(project);
 // `live:` is a web address, or ssh:// for something you play in a terminal: then the command is offered to copy
 const ssh = d.live?.startsWith('ssh://') ? `ssh ${d.live.slice(6).replace(/\/+$/, '')}` : null;
 const web = d.live && !ssh ? d.live : null;
+const introAction = web && d.liveAction;
 const webLabel = web && new URL(web).hostname === 'play.google.com' ? 'Google Play' : `Open ${web && new URL(web).hostname.replace(/^www\./, '')}`;
 const facts = [['Role', d.role && plain(d.role)], ['Year', d.year], ['Status', d.status], ['Area', d.tag], ['Built with', d.stack.join(', ')]].filter(([, v]) => v) as [string, string][];
 // a real picture fills the width; a small object gets a shallower field
@@ -63,15 +64,18 @@ const long = d.title.length > 14 || d.title.split(' ').some((w) => w.length > 11
       <Trail items={[['Home', '/'], ['Projects', '/projects/']]} />
       <div class="entry-head">
         <h1 class:list={['entry-title', { long }]}>{d.title}</h1>
-        <p class="lead">{d.description}</p>
+        <div class="entry-intro">
+          <p class="lead">{d.description}</p>
+          {introAction && web && <Button href={web} data-track="project-live" data-track-what={project.id}>{introAction}</Button>}
+        </div>
       </div>
-      <div id="picture"><Cover entry={project} ratio={pictured ? '16/9' : '3/1'} eager sizes="(max-width: 760px) 100vw, 1200px" class="entry-pic" /></div>
+      <div id="picture"><Cover entry={project} alt={d.coverAlt} ratio={pictured ? '16/9' : '3/1'} eager sizes="(max-width: 760px) 100vw, 1200px" class="entry-pic" /></div>
       <div class="read">
         <div class="read-side">
           <dl class="fact-list">{facts.map(([k, v]) => <div class:list={{ wide: k === 'Built with' }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          {(web || ssh || d.source) && (
+          {((web && !introAction) || ssh || d.source) && (
             <div class="entry-actions">
-              {web && <Button href={web} data-track="project-live" data-track-what={project.id}>{webLabel}</Button>}
+              {web && !introAction && <Button href={web} data-track="project-live" data-track-what={project.id}>{webLabel}</Button>}
               {ssh && <span class="ssh-copy mono"><span aria-hidden="true">$</span> <code>{ssh}</code><Copy value={ssh} label="Copy the command" /></span>}
               {d.source && <Button href={d.source} quiet={!!(web || ssh)} data-track="project-source" data-track-what={project.id}>Source code</Button>}
             </div>
@@ -99,6 +103,7 @@ const long = d.title.length > 14 || d.title.split(' ').some((w) => w.length > 11
 </Base>
 <style>
   main { outline: 0; }
+  .entry-intro > :global(.btn) { margin-top: 16px; }
   .project-pager { margin-top: clamp(56px, 7vw, 112px); }
   .ssh-copy { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 4px 0 18px; background: #14161c; color: #f0f0ea; font-size: 1.0625rem; }
   :global([data-theme='dark']) .ssh-copy { background: var(--paper-up); }
